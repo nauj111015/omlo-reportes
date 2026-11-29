@@ -1,6 +1,6 @@
 {
- "enviado": "2026-11-29T11:03:33.185Z",
- "motivo": "auto: 3 errores nuevos",
+ "enviado": "2026-11-29T11:08:38.172Z",
+ "motivo": "auto: 5 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 40,
@@ -13,9 +13,9 @@
   },
   "erroresMapa": {
    "parseErrors": 0,
-   "rechazados": 3,
+   "rechazados": 5,
    "porOpcode": {
-    "237": 3
+    "237": 5
    },
    "muestrasRechazo": {
     "237": {
@@ -33,7 +33,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 223,
+   "segundos": 0,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -71,8 +71,8 @@
     "activo": true,
     "soportado": true,
     "nota": "pantalla fija encendida",
-    "intentos": 1,
-    "logrados": 1,
+    "intentos": 3,
+    "logrados": 3,
     "bloqueado": true
    },
    "presencia": {
@@ -327,6 +327,30 @@
       "s": 10,
       "id": null,
       "fp": "1s0axym:816"
+     },
+     {
+      "w": 3,
+      "s": 0,
+      "id": 3054,
+      "fp": "17q0dpd:145"
+     },
+     {
+      "w": 3,
+      "s": 1,
+      "id": 3054,
+      "fp": "17q0dpd:145"
+     },
+     {
+      "w": 3,
+      "s": 2,
+      "id": null,
+      "fp": "1y6ugvd:215"
+     },
+     {
+      "w": 3,
+      "s": 3,
+      "id": 3277,
+      "fp": "8ro1t0:116"
      }
     ]
    },
@@ -334,13 +358,13 @@
     "activo": false,
     "tecla": "F11",
     "umbral": 300,
-    "segundos": 223,
+    "segundos": 0,
     "pulsaciones": 0,
     "fallos": 0,
     "nota": "apagado",
     "metodo": null,
     "casilleroEncontrado": null,
-    "textoFood": "03:43",
+    "textoFood": "00:00",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -405,7 +429,7 @@
     ". 4515Gg+3655 4527Gg 4515Gg 4518Gg 4524Gg+3682Ww 4528Gg 4516Gg+1294Ww 429Gg+2321Ww+3499Ww 429Gg+2321Ww 429Gg+2321Ww+3499Ww 429Gg+1294Ww 429Gg+2321Ww+3499Ww 429Gg+2321Ww 429Gg+2321Ww+3499Ww 429Gg+1294Ww 870Gg 870Gg 870Gg 870Gg+4532+1294Ww .",
     ". 4515Gg+1734Ww 4515Gg+1282Ww 4515Gg+1734Ww 4515Gg+1282Ww+2597 4515Gg+1284Ww 4515Gg 4526Gg+1294Ww 431Gg 429Gg+2164Ww 430Gg*C 429Gg+1294Ww 431Gg 429Gg+2164Ww 430Gg*C 429Gg+1294Ww 870Gg 870Gg 870Gg 870Gg+4532+1294Ww .",
     ". 429Gg+2472Ww 429Gg+2472Ww 429Gg+2472Ww 429Gg 429Gg+1281Ww 4522Gg 4528Gg+1294Ww+2908 429Gg 429Gg+2164Ww 429Gg 429Gg+1294Ww+2908 429Gg 429Gg+2164Ww 429Gg 429Gg+1294Ww 870Gg 870Gg 870Gg 870Gg+4532+1301Ww .",
-    ". 429Gg 429Gg*C 429Gg 429Gg 429Gg+1735Ww 4518Gg 4518Gg+1294Ww 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+1294Ww 870Gg 870Gg 870Gg 870Gg+4532+1294Ww .",
+    ". 429Gg*C 429Gg 429Gg 429Gg 429Gg+1735Ww 4518Gg 4518Gg+1294Ww 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+1294Ww 870Gg 870Gg 870Gg 870Gg+4532+1294Ww .",
     ". 429Gg+2318Ww 429Gg+2318Ww 429Gg+2318Ww+2927 429Gg 429Gg+1281Ww 4515Gg 4515Gg+1294Ww 414Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+1303Ww 429Gg+1300Ww 870Gg 870Gg 870Gg 870Gg+4532+1294Ww .",
     ". 409Gg 409Gg 409Gg 409Gg 409Gg+1735Ww 4518Gg 4530Gg+1294Ww+2908 429Gg+2526Ww 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+1947 429Gg+1294Ww+2908 870Gg 870Gg 870Gg 870Gg+4532+1294Ww+2908 .",
     ". 409Gg 409Gg 409Gg 409Gg 409Gg+1281Ww 4526Gg 4515Gg+1294Ww 429Gg+2326Ww+2981 429Gg+2331Ww 429Gg+3501Ww 429Gg 429Gg 429Gg 429Gg 429Gg 870Gg 870Gg 870Gg 870Gg+4532+1294Ww .",
