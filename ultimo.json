@@ -1,14 +1,14 @@
 {
- "enviado": "2026-11-30T02:01:53.143Z",
- "motivo": "manual",
+ "enviado": "2026-11-30T02:02:15.338Z",
+ "motivo": "auto: 3 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 40,
   "mapLoads": 1,
   "tiles": 4282,
   "posicion": {
-   "x": 32111,
-   "y": 31624,
+   "x": 32112,
+   "y": 31622,
    "z": 8
   },
   "erroresMapa": {
@@ -44,7 +44,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 649,
+   "segundos": 626,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -485,19 +485,19 @@
      }
     ],
     "alerta": "",
-    "nota": "nada que tirar",
+    "nota": "esperando a que se detenga",
     "enMochila": [
      {
       "w": 1,
       "s": 0,
-      "id": 3578,
-      "fp": "19wwcg5:232"
+      "id": 3577,
+      "fp": "e8bdjo:171"
      },
      {
       "w": 1,
       "s": 1,
-      "id": 3031,
-      "fp": "q0jvf4:408"
+      "id": 3578,
+      "fp": "19wwcg5:232"
      },
      {
       "w": 1,
@@ -514,24 +514,30 @@
      {
       "w": 1,
       "s": 4,
+      "id": 3031,
+      "fp": "q0jvf4:408"
+     },
+     {
+      "w": 1,
+      "s": 5,
       "id": 3300,
       "fp": "16wnl0r:132"
      },
      {
       "w": 1,
-      "s": 5,
+      "s": 6,
       "id": 2868,
       "fp": "irh8vo:592"
      },
      {
       "w": 1,
-      "s": 6,
+      "s": 7,
       "id": 2973,
       "fp": "9t4eie:131"
      },
      {
       "w": 1,
-      "s": 7,
+      "s": 8,
       "id": 3457,
       "fp": "1vfnhuv:242"
      }
@@ -541,58 +547,39 @@
     "activo": true,
     "tecla": "F10",
     "umbral": 500,
-    "segundos": 649,
+    "segundos": 626,
     "pulsaciones": 13,
     "fallos": 0,
     "nota": "Food ok",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "10:49",
+    "textoFood": "10:26",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
   },
   "explorador": {
-   "activo": false,
-   "pasos": 22,
-   "espera": "",
-   "atasco": 0,
+   "activo": true,
+   "pasos": 32,
+   "espera": "tirando objetos",
+   "atasco": 1,
    "evitarRaras": true,
    "plan": {
-    "nodes": 1,
-    "wall": 3,
+    "nodes": 0,
+    "wall": 13,
     "rare": 0,
-    "empty": 0,
-    "blocked": 1
+    "empty": 0
    },
    "peligros": 0,
-   "visitadas": 1,
-   "destino": null,
+   "visitadas": 3,
+   "destino": {
+    "x": 32112,
+    "y": 31619,
+    "z": 8
+   },
    "tiposInseguros": [],
    "casillasPeligro": 0,
    "log": [
-    "23:00:43  Autorreparación: se olvidó lo aprendido ({\"nodes\":1,\"wall\":3,\"rare\":0,\"empty\":0,\"blocked\":1}) y se reintenta.",
-    "23:00:44  Explorando hacia 32107, 31623 · faltan 5 casillas · clic",
-    "23:00:45  Explorando hacia 32107, 31623 · faltan 5 casillas · teclas",
-    "23:00:46  Casilla bloqueada 32111,31623: se busca otro camino.",
-    "23:00:46  Exploración completa. Reiniciando en 3 s…",
-    "23:00:49  Meta nueva 32112,31620 (a 5 pasos, estoy en 32111,31624)",
-    "23:00:49  Explorando hacia 32112, 31620 · faltan 5 casillas · clic",
-    "23:00:50  Explorando hacia 32112, 31620 · faltan 5 casillas · teclas",
-    "23:00:51  Casilla bloqueada 32111,31623: se busca otro camino.",
-    "23:00:51  Exploración completa. Reiniciando en 3 s…",
-    "23:00:54  Explorando hacia 32112, 31620 · faltan 5 casillas · clic",
-    "23:00:55  Explorando hacia 32112, 31620 · faltan 5 casillas · teclas",
-    "23:00:55  Exploración en pausa.",
-    "23:00:56  Exploración detenida.",
-    "23:00:57  Memoria de exploración borrada.",
-    "23:00:58  Explorando el piso 8. No subirá ni bajará escaleras.",
-    "23:00:58  Explorando hacia 32112, 31620 · faltan 5 casillas · clic",
-    "23:00:59  Explorando hacia 32112, 31620 · faltan 5 casillas · teclas",
-    "23:01:00  Casilla bloqueada 32111,31623: se busca otro camino.",
-    "23:01:00  Esperando datos del mapa… (1/10)",
-    "23:01:01  Explorando hacia 32112, 31620 · faltan 5 casillas · clic",
-    "23:01:02  Explorando hacia 32112, 31620 · faltan 5 casillas · teclas",
     "23:01:02  Casilla bloqueada 32111,31623: se busca otro camino.",
     "23:01:02  Esperando datos del mapa… (2/10)",
     "23:01:03  Explorando hacia 32112, 31620 · faltan 5 casillas · clic",
@@ -630,7 +617,29 @@
     "23:01:26  Explorando hacia 32112, 31620 · faltan 5 casillas · clic",
     "23:01:27  Explorando hacia 32112, 31620 · faltan 5 casillas · teclas",
     "23:01:28  Casilla bloqueada 32111,31623: se busca otro camino.",
-    "23:01:28  No encuentro por dónde explorar (22 intentos con teclas y clic, 1 casillas bloqueadas, 1 alcanzables). Pulsa «Exportar diagnóstico» si necesitas revisarlo."
+    "23:01:28  No encuentro por dónde explorar (22 intentos con teclas y clic, 1 casillas bloqueadas, 1 alcanzables). Pulsa «Exportar diagnóstico» si necesitas revisarlo.",
+    "23:02:01  Explorando el piso 8. No subirá ni bajará escaleras.",
+    "23:02:01  Explorando hacia 32112, 31620 · faltan 5 casillas · clic",
+    "23:02:02  Explorando hacia 32112, 31620 · faltan 5 casillas · teclas",
+    "23:02:03  Casilla bloqueada 32111,31623: se busca otro camino.",
+    "23:02:03  Autorreparación: se olvidó lo aprendido ({\"nodes\":1,\"wall\":3,\"rare\":0,\"empty\":0,\"blocked\":1}) y se reintenta.",
+    "23:02:04  Explorando hacia 32112, 31620 · faltan 5 casillas · clic",
+    "23:02:05  Explorando hacia 32112, 31620 · faltan 5 casillas · teclas",
+    "23:02:06  Casilla bloqueada 32111,31623: se busca otro camino.",
+    "23:02:06  Esperando datos del mapa… (1/10)",
+    "23:02:07  Explorando hacia 32112, 31620 · faltan 5 casillas · clic",
+    "23:02:08  Explorando hacia 32112, 31620 · faltan 5 casillas · teclas",
+    "23:02:09  Casilla bloqueada 32111,31623: se busca otro camino.",
+    "23:02:09  Esperando datos del mapa… (2/10)",
+    "23:02:10  Explorando hacia 32112, 31620 · faltan 5 casillas · clic",
+    "23:02:11  Explorando hacia 32112, 31620 · faltan 5 casillas · teclas",
+    "23:02:11  Casilla bloqueada 32111,31623: se busca otro camino.",
+    "23:02:11  Esperando datos del mapa… (3/10)",
+    "23:02:12  Meta nueva 32112,31619 (a 4 pasos, estoy en 32112,31623)",
+    "23:02:12  Explorando hacia 32112, 31619 · faltan 4 casillas · clic",
+    "23:02:13  Explorando hacia 32112, 31619 · faltan 4 casillas · teclas",
+    "23:02:14  En espera: tirando objetos",
+    "23:02:14  En espera: tirando objetos. Continúa sola al terminar."
    ]
   },
   "lootUI": {
@@ -642,8 +651,6 @@
   "combate": {
    "ignorados": [],
    "historial": [
-    "22:57:06 Desactivado.",
-    "22:57:20 Activado.",
     "22:57:20 tecla F11 → troll",
     "22:57:20 2 monstruos cerca · tecla F11 → troll",
     "22:57:20 2 monstruos cerca · atacando troll",
@@ -671,7 +678,9 @@
     "22:58:23 Loot: tecla F12",
     "22:58:29 Sin monstruos a 3 casillas.",
     "23:00:58 Activado.",
-    "23:00:58 Sin monstruos a 3 casillas."
+    "23:00:58 Sin monstruos a 3 casillas.",
+    "23:02:01 Activado.",
+    "23:02:01 Sin monstruos a 3 casillas."
    ],
    "ataque": true,
    "loot": true,
@@ -710,7 +719,7 @@
      "level": 19,
      "magicLevel": 11,
      "experience": 83540,
-     "capacity": 117
+     "capacity": 104
     },
     "player": {
      "id": 6400
@@ -718,8 +727,8 @@
     "noTrap": {
      "id": 6400,
      "pos": [
-      32111,
-      31624,
+      32112,
+      31622,
       8
      ]
     }
@@ -829,7 +838,7 @@
    "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
    "mana": 315,
    "manaMax": 285,
-   "comida": 649,
+   "comida": 626,
    "manoVacia": false,
    "blankRune": false,
    "contenedores": 1,
@@ -838,29 +847,29 @@
   },
   "mapa": {
    "pos": {
-    "x": 32111,
-    "y": 31624,
+    "x": 32112,
+    "y": 31622,
     "z": 8
    },
    "legend": "W/G=tabla vieja (pared/suelo), w/g=DAT real, ?=id desconocido, *C=criatura, .=sin dato",
    "rows": [
-    "101Ww 101Ww 101Ww 101Ww 360Ww 356Ww 351Gg 353Gg 353Gg 351Gg 366Ww 357Ww 357Ww 357Ww 367Ww 354Gg 366Ww 357Ww 357Ww 362Ww 101Ww",
-    "361Ww 101Ww 101Ww 360Ww 364Ww 354Gg 354Gg 354Gg 353Gg 366Ww 362Ww 360Ww 356Ww 356Ww 364Ww 351Gg 359Ww 101Ww 101Ww 101Ww 101Ww",
-    "359Ww 360Ww 356Ww 364Ww 355Gg 351Gg 353Gg 351Gg 366Ww 362Ww 360Ww 364Ww+2931 354Gg+2888 351Gg+2888+3987 351Gg+3277+3412+3336+3268+3552 352Gg+2888+3987 359Ww 101Ww 101Ww 101Ww 101Ww",
-    "359Ww 358Ww 355Gg 354Gg 355Gg 353Gg 366Ww 357Ww 362Ww 101Ww 358Ww 351Gg 354Gg+2888+3492 366Ww 367Ww 352Gg 359Ww 101Ww 101Ww 101Ww 101Ww",
-    "359Ww 363Ww 367Ww 355Gg 354Gg 351Gg 362Ww 101Ww 101Ww 101Ww 358Ww 353Gg+3577+3492*C 366Ww 362Ww 358Ww 351Gg 365Ww 361Ww 101Ww 101Ww 101Ww",
-    "365Ww 101Ww 363Ww 357Ww 357Ww 357Ww 101Ww 101Ww 101Ww 101Ww 358Ww 353Gg+2888+3987+3577*C 359Ww 101Ww 358Ww 354Gg 352Gg 365Ww 361Ww 101Ww 101Ww",
-    "353Gg 356Ww+2929 361Ww 101Ww 101Ww 101Ww 356Ww 356Ww 356Ww 356Ww+2929 364Ww 354Gg 359Ww 101Ww 363Ww 367Ww 354Gg 351Gg 365Ww 356Ww 356Ww+2929",
-    "367Ww 351Gg 365Ww 356Ww 356Ww 356Ww 351Gg 353Gg 353Gg 353Gg 354Gg*C 354Gg 359Ww 360Ww 356Ww 364Ww 354Gg 351Gg 351Gg 354Gg*C 351Gg",
-    "363Ww 354Gg 351Gg 354Gg 351Gg 353Gg 357Ww 357Ww 357Ww 357Ww 357Ww 357Ww 362Ww 358Ww 354Gg 351Gg*C 352Gg 352Gg 354Gg 351Gg 351Gg",
-    "101Ww 357Ww 357Ww 357Ww 357Ww 357Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 358Ww+2931 351Gg+2491Ww 351Gg 352Gg 352Gg 351Gg 353Gg 354Gg",
-    "101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 358Ww 351Gg+2492Ww 354Gg 352Gg 351Gg 354Gg 353Gg 353Gg",
-    "101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 358Ww 351Gg+2492Ww 354Gg 352Gg 351Gg 354Gg 353Gg 353Gg",
-    "101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 363Ww 367Ww 355Gg+2920+2473 355Gg 354Gg 351Gg+2319Ww 353Gg 353Gg+3117",
-    "101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 358Ww 355Gg+2491Ww 355Gg 355Gg 353Gg 354Gg 351Gg+2491Ww",
-    "101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 358Ww+2931 354Gg+2492Ww 355Gg 354Gg 353Gg 353Gg 351Gg+2492Ww",
-    ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 363Ww 367Ww 355Gg 355Gg+2489Ww 353Gg+2490Ww 351Gg 366Ww",
-    ". . . . . . . . . . . . . . . . . . . . ."
+    "101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 358Ww 351Gg 359Ww 363Ww 357Ww 357Ww 357Ww 357Ww 367Ww 353Gg 366Ww 357Ww 357Ww",
+    "101Ww 101Ww 101Ww 101Ww 101Ww 360Ww 356Ww 356Ww 364Ww 351Gg 365Ww 356Ww 356Ww 356Ww 356Ww+2929 356Ww 364Ww 353Gg 359Ww 101Ww 101Ww",
+    "101Ww 101Ww 101Ww 360Ww 356Ww 364Ww+2929 351Gg 354Gg 354Gg 351Gg 351Gg 351Gg 354Gg 351Gg 354Gg 351Gg 354Gg 351Gg 359Ww 101Ww 101Ww",
+    "101Ww 101Ww 360Ww 364Ww 354Gg 354Gg 354Gg 353Gg 366Ww 362Ww 360Ww 356Ww 356Ww 364Ww 351Gg 359Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
+    "360Ww 356Ww 364Ww 355Gg 351Gg 353Gg 351Gg 366Ww 362Ww 360Ww 364Ww+2931 354Gg+2888 351Gg+2888+3987 351Gg+3277+3412+3336+3268+3552 352Gg+2888+3987 359Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
+    "358Ww 355Gg 354Gg 355Gg 353Gg 366Ww 357Ww 362Ww 101Ww 358Ww 351Gg 354Gg+2888+3492 366Ww 367Ww 352Gg 359Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
+    "363Ww 367Ww 355Gg 354Gg 351Gg 362Ww 101Ww 101Ww 101Ww 358Ww 353Gg+3577+3492*C 366Ww 362Ww 358Ww 351Gg 365Ww 361Ww 101Ww 101Ww 101Ww 101Ww",
+    "101Ww 363Ww 357Ww 357Ww 357Ww 101Ww 101Ww 101Ww 101Ww 358Ww 353Gg+2888+3577*C 359Ww 101Ww 358Ww 354Gg 352Gg 365Ww 361Ww 101Ww 101Ww 101Ww",
+    "356Ww+2929 361Ww 101Ww 101Ww 101Ww 356Ww 356Ww 356Ww 356Ww+2929 364Ww 354Gg 359Ww 101Ww 363Ww 367Ww 354Gg 351Gg 365Ww 356Ww 101Ww 101Ww",
+    "351Gg 365Ww 356Ww 356Ww 356Ww 351Gg 353Gg 353Gg 353Gg 354Gg 354Gg 359Ww 360Ww 356Ww 364Ww 354Gg 351Gg 351Gg 354Gg*C 356Ww+2929 356Ww",
+    "354Gg 351Gg 354Gg 351Gg 353Gg 357Ww 357Ww 357Ww 357Ww 357Ww 357Ww 362Ww 358Ww 354Gg 351Gg*C 352Gg 352Gg 354Gg 351Gg 351Gg 354Gg+2524Ww",
+    "357Ww 357Ww 357Ww 357Ww 357Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 358Ww+2931 351Gg+2491Ww 351Gg 352Gg 352Gg 351Gg 353Gg 351Gg 354Gg",
+    "101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 358Ww 351Gg+2492Ww 354Gg 352Gg 351Gg 354Gg 353Gg 354Gg 354Gg+2491Ww",
+    "101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 358Ww 351Gg+2492Ww 354Gg 352Gg 351Gg 354Gg 353Gg 353Gg 355Gg+2492Ww",
+    "101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 363Ww 367Ww 355Gg+2920+2473 355Gg 354Gg 351Gg+2319Ww 353Gg 353Gg+3117 366Ww",
+    "101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 358Ww 355Gg+2491Ww 355Gg 355Gg 353Gg 354Gg 351Gg+2491Ww .",
+    "101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 358Ww+2931 354Gg+2492Ww 355Gg 354Gg 353Gg 353Gg 351Gg+2492Ww ."
    ]
   },
   "fallosJS": []
