@@ -1,14 +1,14 @@
 {
- "enviado": "2026-12-01T14:36:34.135Z",
- "motivo": "manual",
+ "enviado": "2026-12-01T14:36:36.872Z",
+ "motivo": "auto: 12 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 41,
   "mapLoads": 1,
-  "tiles": 9454,
+  "tiles": 9492,
   "posicion": {
    "x": 32633,
-   "y": 31931,
+   "y": 31932,
    "z": 10
   },
   "erroresMapa": {
@@ -74,7 +74,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 293,
+   "segundos": 398,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -314,13 +314,13 @@
      }
     ],
     "alerta": "",
-    "nota": "esperando a que se detenga",
+    "nota": "nada que tirar",
     "enMochila": [
      {
       "w": 0,
       "s": 0,
       "id": 3492,
-      "fp": "1axgbjr:173"
+      "fp": "1totnwi:171"
      },
      {
       "w": 0,
@@ -370,20 +370,20 @@
     "activo": true,
     "tecla": "F11",
     "umbral": 300,
-    "segundos": 293,
+    "segundos": 398,
     "pulsaciones": 9,
-    "fallos": 1,
-    "nota": "esperando reintento",
+    "fallos": 0,
+    "nota": "Food ok",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "04:53",
+    "textoFood": "06:38",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
   },
   "explorador": {
    "activo": true,
-   "pasos": 558,
+   "pasos": 561,
    "espera": "",
    "atasco": 0,
    "evitarRaras": true,
@@ -394,7 +394,7 @@
     "empty": 22
    },
    "peligros": 0,
-   "visitadas": 345,
+   "visitadas": 346,
    "destino": {
     "x": 32629,
     "y": 31907,
@@ -403,9 +403,6 @@
    "tiposInseguros": [],
    "casillasPeligro": 0,
    "log": [
-    "11:35:30  Explorando hacia 32648, 31907 · faltan 34 casillas · clic",
-    "11:35:31  Explorando hacia 32648, 31907 · faltan 33 casillas · clic",
-    "11:35:32  Explorando hacia 32648, 31907 · faltan 32 casillas · clic",
     "11:35:32  Explorando hacia 32648, 31907 · faltan 31 casillas · clic",
     "11:35:33  Explorando hacia 32648, 31907 · faltan 31 casillas · teclas",
     "11:35:34  Explorando hacia 32648, 31907 · faltan 30 casillas · teclas",
@@ -462,7 +459,10 @@
     "11:36:32  Explorando hacia 32629, 31907 · faltan 45 casillas · teclas",
     "11:36:32  Explorando hacia 32629, 31907 · faltan 44 casillas · teclas",
     "11:36:33  Explorando hacia 32629, 31907 · faltan 43 casillas · teclas",
-    "11:36:33  Explorando hacia 32629, 31907 · faltan 42 casillas · teclas"
+    "11:36:33  Explorando hacia 32629, 31907 · faltan 42 casillas · teclas",
+    "11:36:34  Explorando hacia 32629, 31907 · faltan 41 casillas · teclas",
+    "11:36:35  Explorando hacia 32629, 31907 · faltan 42 casillas · teclas",
+    "11:36:36  Explorando hacia 32629, 31907 · faltan 43 casillas · teclas"
    ]
   },
   "lootUI": {
@@ -544,7 +544,7 @@
      "id": 6400,
      "pos": [
       32633,
-      31931,
+      31932,
       10
      ]
     }
@@ -662,7 +662,7 @@
    "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
    "mana": 315,
    "manaMax": 315,
-   "comida": 293,
+   "comida": 398,
    "manoVacia": false,
    "blankRune": false,
    "mochilaIds": [
@@ -683,12 +683,11 @@
   "mapa": {
    "pos": {
     "x": 32633,
-    "y": 31931,
+    "y": 31932,
     "z": 10
    },
    "legend": "W/G=tabla vieja (pared/suelo), w/g=DAT real, ?=id desconocido, *C=criatura, .=sin dato",
    "rows": [
-    "376Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 375Ww 355Gg 355Gg+3274 353Gg 355Gg 354Gg 376Ww",
     "376Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 375Ww 355Gg+1866 354Gg 355Gg 383Ww 374Ww 379Ww",
     "376Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 377Ww 381Ww 355Gg 354Gg 355Gg+1865 382Ww 373Ww 373Ww",
     "382Ww 373Ww 373Ww 373Ww 378Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 375Ww 355Gg+3559+3507+3492+3456+3505+3559+3492+3274+3507 355Gg 355Gg 355Gg 353Gg+6379?+1636 355Gg+1858+3559 355Gg+6378?+1857",
@@ -700,11 +699,12 @@
     "380Ww 374Ww 374Ww 374Ww 384Ww 355Gg 355Gg 355Gg+3505 353Gg+3505+3274+3274+3492 355Gg+3559+3559+3274+3559+3559+3456+3456 354Gg+3559+3274 354Gg+3505 355Gg+3274 355Gg 383Ww 374Ww 374Ww 379Ww 101Ww 101Ww 101Ww",
     "378Ww 101Ww 101Ww 377Ww 381Ww 354Gg+1854 354Gg 354Gg+1855 355Gg+1856+3456 354Gg+4141+3274+3274 354Gg+1857 354Gg+4141+3559+3559 355Gg 383Ww 379Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
     "376Ww 101Ww 101Ww 375Ww 355Gg+1867+3505 355Gg+3274+3559 355Gg+4141+3274 355Gg+3274 355Gg+3559+3559+3559+3559+3559+3559+3559+3559+3274 355Gg+1866+3559 355Gg+1856+3456 354Gg 355Gg+1867 376Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww 375Ww 355Gg+3378+3276+3274 355Gg+3274+3274+3274+3559+3559+2913 353Gg+1866 355Gg+3274 383Ww 384Ww 355Gg 355Gg 355Gg 382Ww 373Ww 373Ww 373Ww 373Ww 373Ww+5561? 373Ww 373Ww",
-    ". 101Ww 101Ww 375Ww+5560? 355Gg+3559 355Gg 355Gg+3456+3456 355Gg+3507 376Ww 375Ww 355Gg+3456 353Gg+3274+3274 355Gg+1858 355Gg+2014Ww 355Gg+1867+3559 355Gg+3456+3456+3456+3505+3456 355Gg+3559+3559+3505+3505 355Gg+3505+3505+3559+3274+3274+3456+3274+3274+3559 355Gg+3505+3505 355Gg+1867 355Gg",
-    ". 101Ww 101Ww 375Ww 355Gg+3456+3559+3274+3456+3456+3505+3505+3274+3559 369Gg 355Gg+3456+3274+3456+3274+3274+3412+3505+3559+3456 383Ww 379Ww 375Ww 355Gg+2853+3505+5296? 355Gg+1855+3274 355Gg+3559 355Gg+1865+3456+3456+3456+3505+3505+3559 355Gg+2913+3274+3559+3456+3456 355Gg+2853+3274 355Gg+3505+3559+3559+3492+3456+3505 355Gg+1865+3559+3274+3274+3505 355Gg+3274+3559+3559+3456+3274+3456+3274+3559+3505 355Gg 355Gg",
-    ". 101Ww 101Ww 375Ww 355Gg+1855+3274+3505+3457+3456+3456+3505+3430+3505 355Gg 355Gg 376Ww 101Ww 375Ww 355Gg+5301?+3456+3559+3430+3378+3430+3430+3430+3430 355Gg 355Gg+3274+3559+3559 355Gg+4141 355Gg+1867+3505 355Gg+3559+3274 355Gg 355Gg+3559+3276+3456+3559+3559+3456 355Gg+3456+3559+3559+3277+3559+3505+3505+3559+3505 355Gg+3559+3456+3559 355Gg",
-    ". 101Ww 101Ww 380Ww 374Ww 374Ww 374Ww 379Ww 101Ww 380Ww 374Ww 374Ww 374Ww 374Ww . . . . . . 2888"
+    "376Ww 101Ww 101Ww 375Ww 355Gg+3378+3276+3274 355Gg+3274+3274+3274+3559+3559+2913 353Gg+1866 355Gg+3274 383Ww 384Ww 355Gg 355Gg 355Gg 382Ww 373Ww 373Ww 373Ww 373Ww 373Ww+5561? 373Ww 373Ww",
+    "376Ww 101Ww 101Ww 375Ww+5560? 355Gg+3559 355Gg 355Gg+3456+3456 355Gg+3507 376Ww 375Ww 355Gg+3456 353Gg+3274+3274 355Gg+1858 355Gg+2014Ww 355Gg+1867+3559 355Gg+3456+3456+3456+3505+3456 355Gg+3559+3559+3505+3505 355Gg+3505+3505+3559+3274+3274+3456+3274+3274+3559 355Gg+3505+3505 355Gg+1867 355Gg",
+    "376Ww 101Ww 101Ww 375Ww 355Gg+3456+3559+3274+3456+3456+3505+3505+3274+3559 369Gg 355Gg+3456+3274+3456+3274+3274+3412+3505+3559+3456 383Ww 379Ww 375Ww 355Gg+2853+3505+5296? 355Gg+1855+3274 355Gg+3559 355Gg+1865+3456+3456+3456+3505+3505+3559 355Gg+2913+3274+3559+3456+3456 355Gg+2853+3274 355Gg+3505+3559+3559+3492+3456+3505 355Gg+1865+3559+3274+3274+3505 355Gg+3274+3559+3559+3456+3274+3456+3274+3559+3505 355Gg 355Gg",
+    "376Ww 101Ww 101Ww 375Ww 355Gg+1855+3274+3505+3457+3456+3456+3505+3430+3505 355Gg 355Gg 376Ww 101Ww 375Ww 355Gg+5301?+3456+3559+3430+3378+3430+3430+3430+3430 355Gg 355Gg+3274+3559+3559 355Gg+4141 355Gg+1867+3505 355Gg+3559+3274 355Gg 355Gg+3559+3276+3456+3559+3559+3456 355Gg+3456+3559+3559+3277+3559+3505+3505+3559+3505 355Gg+3559+3456+3559 355Gg",
+    "376Ww 101Ww 101Ww 380Ww 374Ww 374Ww 374Ww 379Ww 101Ww 380Ww 374Ww 374Ww 374Ww 374Ww . . . . . . 355Gg+2888+4141+3456+3559",
+    ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 375Ww 355Gg+3559+3456+3505+3456+3274+3559+3456+3274+3559 355Gg+3505+3559 355Gg"
    ]
   },
   "fallosJS": []
