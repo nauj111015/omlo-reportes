@@ -1,6 +1,6 @@
 {
- "enviado": "2026-12-01T08:34:01.715Z",
- "motivo": "auto: 14 errores nuevos",
+ "enviado": "2026-12-01T08:39:06.706Z",
+ "motivo": "auto: 15 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 40,
@@ -13,14 +13,14 @@
   },
   "erroresMapa": {
    "parseErrors": 0,
-   "rechazados": 15,
+   "rechazados": 16,
    "porOpcode": {
     "0": 4,
     "11": 2,
     "16": 2,
     "150": 3,
     "217": 1,
-    "219": 3
+    "219": 4
    },
    "muestrasRechazo": {
     "0": {
@@ -92,7 +92,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 336,
+   "segundos": 309,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -165,80 +165,19 @@
     "ultimosTirados": [],
     "alerta": "",
     "nota": "esperando",
-    "enMochila": [
-     {
-      "w": 0,
-      "s": 0,
-      "id": 3031,
-      "fp": "q0jvf4:408"
-     },
-     {
-      "w": 0,
-      "s": 1,
-      "id": 3031,
-      "fp": "q0jvf4:408"
-     },
-     {
-      "w": 0,
-      "s": 2,
-      "id": 3425,
-      "fp": "ho2xno:668"
-     },
-     {
-      "w": 0,
-      "s": 3,
-      "id": 3031,
-      "fp": "q0jvf4:408"
-     },
-     {
-      "w": 0,
-      "s": 4,
-      "id": null,
-      "fp": "rav8oh:223"
-     },
-     {
-      "w": 0,
-      "s": 5,
-      "id": 3031,
-      "fp": "q0jvf4:408"
-     },
-     {
-      "w": 0,
-      "s": 6,
-      "id": 3003,
-      "fp": "1u16wu9:505"
-     },
-     {
-      "w": 0,
-      "s": 7,
-      "id": 3457,
-      "fp": "1vfnhuv:242"
-     },
-     {
-      "w": 0,
-      "s": 8,
-      "id": 3723,
-      "fp": "1tclzyn:300"
-     },
-     {
-      "w": 0,
-      "s": 9,
-      "id": 2870,
-      "fp": "1dq8hu:592"
-     }
-    ]
+    "enMochila": []
    },
    "autoEatTecla": {
     "activo": true,
     "tecla": "F5",
     "umbral": 400,
-    "segundos": 336,
+    "segundos": 309,
     "pulsaciones": 79,
     "fallos": 0,
     "nota": "pausa por presencia",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "05:36",
+    "textoFood": "05:09",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -409,6 +348,7 @@
      "capacity": 426
     },
     "player": {
+     "__openedContainers": [],
      "id": 4426
     },
     "noTrap": {
@@ -489,7 +429,7 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": false
+    "firstInHealTab": true
    }
   },
   "descansoMana": {
@@ -533,23 +473,12 @@
    "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
    "mana": 130,
    "manaMax": 130,
-   "comida": 336,
+   "comida": 309,
    "manoVacia": false,
    "blankRune": false,
-   "mochilaIds": [
-    3031,
-    3031,
-    3425,
-    3031,
-    0,
-    3031,
-    3003,
-    3457,
-    3723,
-    2870
-   ],
+   "mochilaIds": [],
    "manoId": 3425,
-   "contenedores": 1,
+   "contenedores": 0,
    "chat": true,
    "tick": "function"
   },
