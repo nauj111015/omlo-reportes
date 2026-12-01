@@ -1,5 +1,5 @@
 {
- "enviado": "2026-12-01T23:50:50.591Z",
+ "enviado": "2026-12-01T23:55:55.614Z",
  "motivo": "auto: 2 errores nuevos",
  "resumen": {
   "version": "3.2.4",
@@ -49,7 +49,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 947,
+   "segundos": 453,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -85,8 +85,8 @@
     "activo": true,
     "soportado": true,
     "nota": "pantalla no visible",
-    "intentos": 4,
-    "logrados": 4,
+    "intentos": 6,
+    "logrados": 6,
     "bloqueado": false
    },
    "presencia": {
@@ -299,8 +299,8 @@
      {
       "w": 0,
       "s": 5,
-      "id": 3147,
-      "fp": "19fx1zg:268"
+      "id": 3152,
+      "fp": "1hsyv6u:337"
      },
      {
       "w": 0,
@@ -488,13 +488,13 @@
     "activo": false,
     "tecla": "F10",
     "umbral": 500,
-    "segundos": 947,
+    "segundos": 453,
     "pulsaciones": 0,
     "fallos": 0,
     "nota": "apagado",
     "metodo": null,
     "casilleroEncontrado": null,
-    "textoFood": "15:47",
+    "textoFood": "07:33",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -561,8 +561,8 @@
     "state": {
      "health": 240,
      "maxHealth": 240,
-     "mana": 133,
-     "maxMana": 313,
+     "mana": 77,
+     "maxMana": 315,
      "level": 19,
      "magicLevel": 12,
      "experience": 95975,
@@ -583,10 +583,10 @@
    "vitales": {
     "hp": 240,
     "maxHp": 240,
-    "mana": 133,
+    "mana": 77,
     "maxMana": 315,
     "hpPercent": 100,
-    "manaPercent": 42.22222222222222,
+    "manaPercent": 24.444444444444443,
     "fuenteMax": "mana máx. manual"
    },
    "acciones": [
@@ -636,7 +636,7 @@
     "sidebar-manager-right=",
     "btn-managecontainers=",
     "bb-manage=",
-    "skill-mana=133",
+    "skill-mana=77",
     "omlo-heal-mana-0=",
     "omlo-heal-mana-1=",
     "omlo-heal-mana-2=",
@@ -649,14 +649,14 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": true
+    "firstInHealTab": false
    }
   },
   "descansoMana": {
    "activo": true,
-   "descansando": true,
-   "mana": 42.22222222222222,
-   "nota": "Descansando: mana 42% (vuelvo al 50%)",
+   "descansando": false,
+   "mana": 24.444444444444443,
+   "nota": "mana 24%: ok",
    "descansos": 1,
    "bajo": 20,
    "retomar": 50
@@ -685,15 +685,15 @@
    "spell": "adura gran",
    "manaMin": 240,
    "busy": false,
-   "nextAttemptAt": 0,
-   "lastAction": "Esperando mana: 133/240.",
+   "nextAttemptAt": 1796169092048,
+   "lastAction": "Esperando mana: 77/240.",
    "lastError": null,
-   "attempts": 0,
-   "casts": 0,
-   "listo": "Esperando mana: 133/240.",
-   "mana": 133,
+   "attempts": 2,
+   "casts": 1,
+   "listo": "Esperando mana: 77/240.",
+   "mana": 77,
    "manaMax": 315,
-   "comida": 947,
+   "comida": 453,
    "manoVacia": true,
    "blankRune": true,
    "mochilaIds": [
@@ -702,7 +702,7 @@
     3152,
     3152,
     3152,
-    3147,
+    3152,
     3152,
     3152,
     3152,
