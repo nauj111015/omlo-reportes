@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.02.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.03.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.02.0
+// @version      5.03.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -221,7 +221,7 @@
   let lastAuto=0;
   window.__omloReportUpload=uploadReport;
   // Aviso de errores nuevos: el botón se pone rojo con el número de fallos desde la última exportación.
-  const errCount=()=>{try{const m=window.__omloMapTranslator?.status?.()||{};const harmless=new Set([145,200,225,236]);let rej=0;const oc=m.rejectedOpcodeCounts||{};for(const k of Object.keys(oc)){if(!harmless.has(Number(k)))rej+=Number(oc[k])||0;}return (m.parseErrors||0)+rej+faults.length;}catch{return 0;}};
+  const errCount=()=>{try{const m=window.__omloMapTranslator?.status?.()||{};const harmless=new Set([200,236,237]);let rej=0;const oc=m.rejectedOpcodeCounts||{};for(const k of Object.keys(oc)){if(!harmless.has(Number(k)))rej+=Number(oc[k])||0;}return (m.parseErrors||0)+rej+faults.length;}catch{return 0;}};
   let errBase=null;
   function errBadge(){
     const b=document.getElementById('omlo-auto-diagnostic');if(!b)return;
@@ -726,6 +726,7 @@
             break;
           }
           case 172: r.u16(); r.str(); break; // status text
+          case 144: case 145: r.skip(5); break; // calavera / escudo de grupo de una criatura: id(u32)+valor(u8)
           case 224: r.skip(53); break; // estado de grupo/experiencia: tamaño fijo, siempre al final del paquete
           case 225: { const n=r.u8(); for(let k=0;k<n;k++){ r.skip(4); const l=r.u16(); r.skip(l+22); } if(r.remaining>0) r.skip(1); break; } // lista de grupo (party)
           case 160: r.skip(state.extLevel>=32?29:20); break; // player stats (ext>=32: 9 bytes más)
@@ -3342,7 +3343,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.0</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.1</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
