@@ -1,6 +1,6 @@
 {
- "enviado": "2026-12-02T23:11:13.073Z",
- "motivo": "auto: 484 errores nuevos",
+ "enviado": "2026-12-02T23:16:18.085Z",
+ "motivo": "auto: 687 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 41,
@@ -13,10 +13,10 @@
   },
   "erroresMapa": {
    "parseErrors": 0,
-   "rechazados": 509,
+   "rechazados": 712,
    "porOpcode": {
-    "224": 175,
-    "225": 334
+    "224": 195,
+    "225": 517
    },
    "muestrasRechazo": {
     "224": {
@@ -70,7 +70,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 500,
+   "segundos": 555,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -347,13 +347,13 @@
     "activo": true,
     "tecla": "F10",
     "umbral": 500,
-    "segundos": 500,
-    "pulsaciones": 2,
+    "segundos": 555,
+    "pulsaciones": 4,
     "fallos": 0,
     "nota": "Food ok",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "08:20",
+    "textoFood": "09:15",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -404,7 +404,7 @@
   "curacion": {
    "version": "1.0.0",
    "enabled": true,
-   "status": "healthy-78.7%",
+   "status": "healthy-79.7%",
    "lastError": null,
    "casts": 32,
    "mobileAdapterEnabled": false,
@@ -418,14 +418,14 @@
    },
    "claves": {
     "state": {
-     "health": 188,
+     "health": 183,
      "maxHealth": 239,
-     "mana": 58,
-     "maxMana": 321,
+     "mana": 260,
+     "maxMana": 313,
      "level": 19,
      "magicLevel": 13,
      "experience": 88126,
-     "capacity": 70
+     "capacity": 96
     },
     "player": {
      "id": 6400
@@ -440,12 +440,12 @@
     }
    },
    "vitales": {
-    "hp": 188,
+    "hp": 183,
     "maxHp": 239,
-    "mana": 58,
+    "mana": 260,
     "maxMana": 315,
-    "hpPercent": 78.66108786610879,
-    "manaPercent": 18.412698412698415,
+    "hpPercent": 76.56903765690377,
+    "manaPercent": 82.53968253968253,
     "fuenteMax": "mana máx. manual"
    },
    "acciones": [
@@ -495,7 +495,7 @@
     "sidebar-manager-right=",
     "btn-managecontainers=",
     "bb-manage=",
-    "skill-mana=58",
+    "skill-mana=260",
     "omlo-heal-mana-0=",
     "omlo-heal-mana-1=",
     "omlo-heal-mana-2=",
@@ -513,9 +513,9 @@
   },
   "descansoMana": {
    "activo": true,
-   "descansando": true,
-   "mana": 17.77777777777778,
-   "nota": "Descansando: mana 18% (vuelvo al 50%)",
+   "descansando": false,
+   "mana": 82.53968253968253,
+   "nota": "mana 83%: ok",
    "descansos": 2,
    "bajo": 20,
    "retomar": 50
@@ -524,8 +524,8 @@
    "activa": true,
    "alarmaSonando": false,
    "silenciada": false,
-   "vida": 188,
-   "nota": "vida 188 (alarma ≤ 72)",
+   "vida": 192,
+   "nota": "vida 192 (alarma ≤ 72)",
    "alarmas": 0,
    "umbral": 30,
    "unidad": "%",
@@ -550,9 +550,9 @@
    "attempts": 0,
    "casts": 0,
    "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
-   "mana": 58,
+   "mana": 260,
    "manaMax": 315,
-   "comida": 500,
+   "comida": 555,
    "manoVacia": false,
    "blankRune": false,
    "mochilaIds": [
@@ -587,8 +587,8 @@
     ". 727Ww 727Ww+4463Ww 727Ww+4460Ww 727Ww+4460Ww 727Ww+4467Ww 101Ww+7650? 410Gg+7646? 410Gg+7646? 410Gg+7648? 410Gg 410Gg 410Gg+7650? 101Ww+7690? 101Ww+7648? 101Ww 101Ww 4403Gg+4466Ww 4394Gg+4468Ww 101Ww 101Ww",
     ". 727Ww 727Ww 727Ww 727Ww 727Ww+4457Ww 101Ww 101Ww 101Ww 101Ww+7676? 429Gg 429Gg 429Gg 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
     ". 727Ww+4458Ww 727Ww+4462Ww 727Ww 727Ww 727Ww+4463Ww 727Ww+4460Ww 727Ww+4467Ww 101Ww 101Ww+7645? 429Gg 429Gg 429Gg+7646? 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 727Ww+4466Ww 727Ww+4458Ww 727Ww+4458Ww 727Ww+4462Ww 727Ww 727Ww+4457Ww 101Ww 101Ww+7645?+2907 429Gg+2889+2889 429Gg 429Gg+1947 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww 101Ww 101Ww 727Ww+4461Ww 727Ww 727Ww+4457Ww 101Ww 101Ww+7645? 429Gg 429Gg 429Gg 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
+    ". 101Ww 727Ww+4466Ww 727Ww+4458Ww 727Ww+4458Ww 727Ww+4462Ww 727Ww 727Ww+4457Ww 101Ww 101Ww+7645?+2907 429Gg+3277+3277+3277 429Gg 429Gg+1947 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
+    ". 101Ww 101Ww 101Ww 101Ww 727Ww+4461Ww 727Ww 727Ww+4457Ww 101Ww 101Ww+7645? 429Gg*C 429Gg 429Gg 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
     ". 101Ww 101Ww 101Ww 101Ww 727Ww+4466Ww 727Ww+4458Ww 727Ww+4468Ww 101Ww 101Ww+7650? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7649? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
     ". 101Ww+7647? 101Ww+7646? 101Ww+7682? 101Ww+7683? 101Ww+7679?+2928 101Ww+7688? 101Ww+7680?+2928 101Ww+7682? 101Ww+7683? 101Ww+7646? 101Ww+7654? 101Ww+7646? 101Ww+7688? 101Ww+7646?+2928 101Ww+7654? 101Ww+7682? 101Ww+7695? 101Ww+7695?+2928 101Ww+7683? 101Ww+7654?",
     ". 101Ww+7645? 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg+7645? 409Gg 409Gg 409Gg+2491Ww 409Gg+7645? 409Gg+2491Ww 409Gg 409Gg 409Gg+2491Ww 409Gg+7645?",
