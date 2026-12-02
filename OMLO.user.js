@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 4.92.0 - Primibia (PC)
+// @name         OMLO Ordenado 4.93.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      4.92.0
+// @version      4.93.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3334,7 +3334,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v2.0</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v2.1</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -11512,7 +11512,7 @@ window.__omloNativeFollowDiagnostics = () => ({
   const defOf=id=>{try{return window.__omloTranslator?.getItemDefinition?.(id)||null;}catch(_){return null;}};
   function floorSpears(p){
     const mt=window.__omloMapTranslator;if(!mt?.getTileWorld)return [];
-    const learning=Date.now()<(st.spLearnUntil||0),ids=spIds(),found=[];let cov=0,seen=0;st.spUnder=[];
+    const learning=Date.now()<(st.spLearnUntil||0),ids=spIds(),found=[];let cov=0,seen=0,occN=0;st.spUnder=[];
     for(let dx=-7;dx<=7;dx++)for(let dy=-5;dy<=5;dy++){
       const x=p.x+dx,y=p.y+dy,key=x+','+y+','+p.z,now=stackIds(mt,x,y,p.z),before=spBase.get(key);
       if(before&&learning){
@@ -11532,11 +11532,13 @@ window.__omloNativeFollowDiagnostics = () => ({
         let last=-1;now.forEach((id,i)=>{if(ids.has(id))last=i;});
         // Un cadáver (u otro objeto fijo) encima de la lanza impide recogerla: no cuenta hasta que desaparezca.
         const covered=last>=0&&now.slice(last+1).some(id=>{let d=null;try{d=window.__omloTranslator?.getItemDefinition?.(id);}catch(_){}return d&&(d.isContainer||d.isUnmovable)&&!d.isPickupable;});
-        if(last>=0){seen++;if(covered){cov++;st.spUnder.push({x,y,z:p.z});}}
-        if(last>=0&&!covered)found.push({x,y,z:p.z});
+        // Otro personaje (p. ej. mi druida) o una criatura encima de la lanza: no se puede arrastrar desde esa casilla; se espera a que se mueva.
+        let occ=false;if(last>=0&&!covered){try{const tt=mt.getTileWorld(x,y,p.z);occ=!!(tt&&tt.creatures&&tt.creatures.length&&!(x===p.x&&y===p.y));}catch(_){}}
+        if(last>=0){seen++;if(covered){cov++;st.spUnder.push({x,y,z:p.z});}if(occ)occN++;}
+        if(last>=0&&!covered&&!occ)found.push({x,y,z:p.z});
       }
     }
-    st.spSeen=seen;st.spCovered=cov;
+    st.spSeen=seen;st.spCovered=cov;st.spOcc=occN;
     if(spBase.size>2500)for(const k of spBase.keys()){const [kx,ky]=k.split(',').map(Number);if(Math.abs(kx-p.x)>12||Math.abs(ky-p.y)>12)spBase.delete(k);}
     return found.sort((a,b)=>dist(a,p)-dist(b,p));
   }
@@ -11643,7 +11645,7 @@ window.__omloNativeFollowDiagnostics = () => ({
       return false;
     }
     st.spEmptyAt=0;
-    if(isSpear)sp('Lanzas en mano: '+count+(spears.length?' · en el suelo: '+spears.length:''));
+    if(isSpear)sp('Lanzas en mano: '+count+(spears.length?' · en el suelo: '+spears.length:'')+(st.spOcc?' · bajo otro personaje/criatura: '+st.spOcc+' (espero a que se mueva)':''));
     else if(isSword)sp('Espada de respaldo equipada'+(spears.length?' · hay '+spears.length+' lanza(s) en el suelo':'')+'.');
     else sp('En la mano hay otra cosa; no se toca.');
     return false;
@@ -11943,7 +11945,7 @@ window.__omloNativeFollowDiagnostics = () => ({
   if(window.__omloBg)window.__omloBg.every(loop,450);else setInterval(loop,450);
   window.__omloCombat={config:cfg,
     ignorados:()=>[...badAtk.entries()].filter(([,b])=>b.until>Date.now()).map(([id,b])=>({id,name:b.name,seg:Math.round((b.until-Date.now())/1000)})),
-    spearDiag:()=>({pendientes:st.spPending||0,msg:st.spMsg||'',ids:[...spIds()],mano:cfg.spHand||5,fallos:st.spFail||0,registro:st.spLog||[],via:st.spVia||'',candidatos:st.spCand||[],aprendidos:cfg.spearIds||[],vistas:st.spSeen||0,tapadas:st.spCovered||0,aparecidas:st.spAppeared||[],ignoradas:Object.keys(st.spSkip||{}).length,pausaHasta:st.spPauseUntil||0,lootWalk:cfg.lootWalk,chase:cfg.chase,modo:cfg.fightMode,monstruos:st.monsters.length}),
+    spearDiag:()=>({pendientes:st.spPending||0,msg:st.spMsg||'',ids:[...spIds()],mano:cfg.spHand||5,fallos:st.spFail||0,registro:st.spLog||[],via:st.spVia||'',candidatos:st.spCand||[],aprendidos:cfg.spearIds||[],vistas:st.spSeen||0,tapadas:st.spCovered||0,ocupadas:st.spOcc||0,aparecidas:st.spAppeared||[],ignoradas:Object.keys(st.spSkip||{}).length,pausaHasta:st.spPauseUntil||0,lootWalk:cfg.lootWalk,chase:cfg.chase,modo:cfg.fightMode,monstruos:st.monsters.length}),
     setAttackKey:k=>{k=String(k||'').trim().toUpperCase();cfg.attackKey=k;cfg.method=k?'hotkey':'menu';st.keyFails=0;st.keyPressedAt=0;st.target=null;st.nextAttack=0;save();if(root){const a=root.querySelector('#omc-key'),b=root.querySelector('#omc-method');if(a)a.value=k;if(b)b.value=cfg.method;}},
     setFightMode:m=>{if(!['offensive','balanced','defensive'].includes(m))return;cfg.fightMode=m;st.nextMode=0;save();const sel=root&&root.querySelector('#omc-mode');if(sel)sel.value=m;},
     pickHand:hand=>{try{hand=Number(hand);const input=I();const row=input.equipment().find(r=>Number(r.slot)===hand);
