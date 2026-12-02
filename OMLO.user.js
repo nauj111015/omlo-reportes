@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 4.99.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.00.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      4.99.0
+// @version      5.00.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3342,7 +3342,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v2.7</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v2.8</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -11245,7 +11245,7 @@ window.__omloNativeFollowDiagnostics = () => ({
   const LOOT_STORE='omlo.loot.allowed.v1';
   const cfg={attack:false,method:'hotkey',attackKey:'',spellKey:'',keyMs:2000,maxDist:5,names:'',fightMode:'offensive',chase:'keep',loot:false,lootMode:'click',lootKey:'',lootWalk:true,
     train:false,keep:2,trainMode:'defensive',reduceMode:'offensive',hand:6,trainWeapon:null,reduceWeapon:null,
-    spearOn:false,spearWeapon:null,swordWeapon:null,spearIds:[],spHand:6,spearKey:'F'};
+    spearOn:false,spearWeapon:null,swordWeapon:null,spearIds:[],spHand:6,spearKey:'F9'};
   try{Object.assign(cfg,JSON.parse(localStorage.getItem(STORE)||'{}'));}catch(_){}
   cfg.attack=false;cfg.train=false;cfg.spearOn=false; // nunca arrancan solos al recargar la página
   const save=()=>{try{localStorage.setItem(STORE,JSON.stringify({...cfg,attack:false,train:false,spearOn:false}));}catch(_){}};
@@ -11592,10 +11592,13 @@ window.__omloNativeFollowDiagnostics = () => ({
   }
   function thumbOf(el){try{const cv=el&&el.querySelector('canvas');if(!cv||!cv.width)return null;const t=document.createElement('canvas');t.width=32;t.height=32;t.getContext('2d').drawImage(cv,0,0,32,32);return t.toDataURL('image/png');}catch(_){return null;}}
   function pressSpKey(k){
-    const ch=String(k||'').trim().slice(0,1);if(!ch)return false;
-    const up=ch.toUpperCase(),code=/[A-Z]/.test(up)?'Key'+up:(/[0-9]/.test(up)?'Digit'+up:up);
+    const raw=String(k||'').trim().toUpperCase();if(!raw)return false;
+    const fm=/^F([1-9]|1[0-2])$/.exec(raw);
+    let code,key,kc;
+    if(fm){code=raw;key=raw;kc=111+Number(fm[1]);}
+    else{const ch=raw.slice(0,1);code=/[A-Z]/.test(ch)?'Key'+ch:(/[0-9]/.test(ch)?'Digit'+ch:ch);key=ch.toLowerCase();kc=ch.charCodeAt(0);}
     const t=document.getElementById('game')||document.querySelector('canvas')||document.body;
-    const kc=up.charCodeAt(0),o={code,key:ch.toLowerCase(),keyCode:kc,which:kc,bubbles:true,cancelable:true,composed:true,view:window,repeat:false};
+    const o={code,key,keyCode:kc,which:kc,bubbles:true,cancelable:true,composed:true,view:window,repeat:false};
     try{t.dispatchEvent(new KeyboardEvent('keydown',o));t.dispatchEvent(new KeyboardEvent('keyup',o));return true;}catch(_){return false;}
   }
   async function spearTick(p,list){
@@ -11606,7 +11609,7 @@ window.__omloNativeFollowDiagnostics = () => ({
     const isSpear=matches(cfg.spearWeapon,row,el),isSword=matches(cfg.swordWeapon,row,el),empty=!row?.occupied;
     const count=Number(row?.count)||0;
     // Equipar con la tecla del juego (por defecto F): se prueba y, si 3 veces seguidas no cambia nada en la mano, se vuelve a arrastrar.
-    const spKey=(cfg.spearKey===undefined?'F':String(cfg.spearKey||'')).trim().slice(0,1);
+    const spKey=(cfg.spearKey===undefined||cfg.spearKey==='F'?'F9':String(cfg.spearKey||'')).trim().slice(0,3).toUpperCase();
     const keyEquip=()=>{
       if(!spKey)return null;
       if(st.spKeyFail>=3){if(now-(st.spKeyFailAt||0)<60000)return null;st.spKeyFail=0;}
