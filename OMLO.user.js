@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 4.89.0 - Primibia (PC)
+// @name         OMLO Ordenado 4.90.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      4.89.0
+// @version      4.90.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -221,7 +221,7 @@
   let lastAuto=0;
   window.__omloReportUpload=uploadReport;
   // Aviso de errores nuevos: el botón se pone rojo con el número de fallos desde la última exportación.
-  const errCount=()=>{try{const m=window.__omloMapTranslator?.status?.()||{};return (m.parseErrors||0)+(m.rejectedPackets||0)+faults.length;}catch{return 0;}};
+  const errCount=()=>{try{const m=window.__omloMapTranslator?.status?.()||{};const harmless=new Set([145,200,225,236]);let rej=0;const oc=m.rejectedOpcodeCounts||{};for(const k of Object.keys(oc)){if(!harmless.has(Number(k)))rej+=Number(oc[k])||0;}return (m.parseErrors||0)+rej+faults.length;}catch{return 0;}};
   let errBase=null;
   function errBadge(){
     const b=document.getElementById('omlo-auto-diagnostic');if(!b)return;
@@ -3334,7 +3334,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v1.7</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v1.8</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -11518,6 +11518,7 @@ window.__omloNativeFollowDiagnostics = () => ({
       if(before&&learning){
         // Tras lanzar, lo que aparece en el suelo y se puede recoger son las lanzas: se aprende su id.
         for(const id of new Set(now)){
+          if(ids.has(id)&&now.filter(v=>v===id).length>before.filter(v=>v===id).length){(st.spAppeared||(st.spAppeared=[])).push({id,x,y,h:new Date().toTimeString().slice(0,8)});if(st.spAppeared.length>8)st.spAppeared.shift();}
           if(now.filter(v=>v===id).length<=before.filter(v=>v===id).length||ids.has(id))continue;
           const d=defOf(id),wd=cfg.spearWeapon?.itemId?defOf(Number(cfg.spearWeapon.itemId)):null;
           const nm=nameOfId(id),wn=cfg.spearWeapon?.itemId?nameOfId(cfg.spearWeapon.itemId):null;
@@ -11931,7 +11932,7 @@ window.__omloNativeFollowDiagnostics = () => ({
   if(window.__omloBg)window.__omloBg.every(loop,450);else setInterval(loop,450);
   window.__omloCombat={config:cfg,
     ignorados:()=>[...badAtk.entries()].filter(([,b])=>b.until>Date.now()).map(([id,b])=>({id,name:b.name,seg:Math.round((b.until-Date.now())/1000)})),
-    spearDiag:()=>({pendientes:st.spPending||0,msg:st.spMsg||'',ids:[...spIds()],mano:cfg.spHand||5,fallos:st.spFail||0,registro:st.spLog||[],via:st.spVia||'',candidatos:st.spCand||[],aprendidos:cfg.spearIds||[],vistas:st.spSeen||0,tapadas:st.spCovered||0,ignoradas:Object.keys(st.spSkip||{}).length,pausaHasta:st.spPauseUntil||0,lootWalk:cfg.lootWalk,chase:cfg.chase,modo:cfg.fightMode,monstruos:st.monsters.length}),
+    spearDiag:()=>({pendientes:st.spPending||0,msg:st.spMsg||'',ids:[...spIds()],mano:cfg.spHand||5,fallos:st.spFail||0,registro:st.spLog||[],via:st.spVia||'',candidatos:st.spCand||[],aprendidos:cfg.spearIds||[],vistas:st.spSeen||0,tapadas:st.spCovered||0,aparecidas:st.spAppeared||[],ignoradas:Object.keys(st.spSkip||{}).length,pausaHasta:st.spPauseUntil||0,lootWalk:cfg.lootWalk,chase:cfg.chase,modo:cfg.fightMode,monstruos:st.monsters.length}),
     setAttackKey:k=>{k=String(k||'').trim().toUpperCase();cfg.attackKey=k;cfg.method=k?'hotkey':'menu';st.keyFails=0;st.keyPressedAt=0;st.target=null;st.nextAttack=0;save();if(root){const a=root.querySelector('#omc-key'),b=root.querySelector('#omc-method');if(a)a.value=k;if(b)b.value=cfg.method;}},
     setFightMode:m=>{if(!['offensive','balanced','defensive'].includes(m))return;cfg.fightMode=m;st.nextMode=0;save();const sel=root&&root.querySelector('#omc-mode');if(sel)sel.value=m;},
     pickHand:hand=>{try{hand=Number(hand);const input=I();const row=input.equipment().find(r=>Number(r.slot)===hand);
