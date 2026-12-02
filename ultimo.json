@@ -1,6 +1,6 @@
 {
- "enviado": "2026-12-02T00:16:05.594Z",
- "motivo": "auto: 2 errores nuevos",
+ "enviado": "2026-12-02T00:21:10.602Z",
+ "motivo": "auto: 3 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 41,
@@ -13,11 +13,23 @@
   },
   "erroresMapa": {
    "parseErrors": 0,
-   "rechazados": 2,
+   "rechazados": 3,
    "porOpcode": {
+    "1": 1,
     "236": 2
    },
    "muestrasRechazo": {
+    "1": {
+     "at": 10,
+     "len": 11,
+     "hex": "6a 87 7f a8 7c 08 f8 16 00 00 01",
+     "marca": 10,
+     "trail": [
+      "106@0",
+      "1@10"
+     ],
+     "ini": "6a 87 7f a8 7c 08 f8 16 00 00 01"
+    },
     "236": {
      "at": 853,
      "len": 890,
@@ -43,13 +55,25 @@
       "z": 8
      },
      "hex": "6d857fae7c0801857faf7c08676804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff680400003d04000006ffffff6911000000ffffff6804000000ffffff6804000000ffffff670000006b11000000ffffff670000007411000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff680400003d04000000ffffff670000006511000000ffffff670000006111000000ffffff6700000000ffffff6700000000ffffff6700000000ffffffa31100006911000000ffffff6804000000ffffffad010000dd1d000000ffffffad01000000ffffffad01000000ffffffad0100001409000000ffffffad01000000ffffffad01000000ffffffad01000000ffffffad01000000ffffffad010000dd1d000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffffa0010000251e000000ffffffad01000000ffffffad01000000ffffffad010000251e000000ffffffa001000000ffffffa001000000ffffffa0010000bb09000000ffffffa0010000dd1d000000ffffff331100006d11000000ffffff33110000811e000000ffffff331100006911000000ffffff650000000d1e000000ffffffad010000a01e000000ffffffad01000000ffffffad01000000ffffffad010000dd1d000000ffffff65000000dd1d000000ffffffad01000000ffffffad01000000ffffffad01000000ffffff6500000000ffffff6500000000ffffff7901000000ffffff7d01000000ffffff6301000000ffffff6201000000ffffff630100004907000000ffffff7e01000000ffffff7501000000ffffff7501000000ffffff7501000000ffffff7d01000000ffffff6301000000ffffff6101000000ffffff6301000000ffffff6301000000ffffff7f01000000ffffff7601000000ffffff7601000000ffffff7b01000000ffffffec020000b4151d00596f7572206465706f7420636f6e7461696e73203438206974656d732e"
+    },
+    {
+     "op": 1,
+     "at": 10,
+     "ext": 41,
+     "extra": true,
+     "pos": {
+      "x": 32643,
+      "y": 31916,
+      "z": 8
+     },
+     "hex": "6a877fa87c08f816000001"
     }
    ],
    "ultimoError": null,
    "ultimos": []
   },
   "comida": {
-   "segundos": 85,
+   "segundos": 0,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -85,8 +109,8 @@
     "activo": true,
     "soportado": true,
     "nota": "pantalla fija encendida",
-    "intentos": 23,
-    "logrados": 23,
+    "intentos": 25,
+    "logrados": 25,
     "bloqueado": true
    },
    "presencia": {
@@ -482,13 +506,13 @@
     "activo": false,
     "tecla": "F10",
     "umbral": 500,
-    "segundos": 85,
+    "segundos": 0,
     "pulsaciones": 0,
     "fallos": 0,
     "nota": "apagado",
     "metodo": null,
     "casilleroEncontrado": null,
-    "textoFood": "01:25",
+    "textoFood": "00:00",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -555,8 +579,8 @@
     "state": {
      "health": 240,
      "maxHealth": 240,
-     "mana": 83,
-     "maxMana": 312,
+     "mana": 141,
+     "maxMana": 316,
      "level": 19,
      "magicLevel": 12,
      "experience": 95975,
@@ -577,10 +601,10 @@
    "vitales": {
     "hp": 240,
     "maxHp": 240,
-    "mana": 83,
+    "mana": 141,
     "maxMana": 315,
     "hpPercent": 100,
-    "manaPercent": 26.34920634920635,
+    "manaPercent": 44.761904761904766,
     "fuenteMax": "mana máx. manual"
    },
    "acciones": [
@@ -630,7 +654,7 @@
     "sidebar-manager-right=",
     "btn-managecontainers=",
     "bb-manage=",
-    "skill-mana=83",
+    "skill-mana=141",
     "omlo-heal-mana-0=",
     "omlo-heal-mana-1=",
     "omlo-heal-mana-2=",
@@ -649,8 +673,8 @@
   "descansoMana": {
    "activo": true,
    "descansando": true,
-   "mana": 26.34920634920635,
-   "nota": "Descansando: mana 26% (vuelvo al 50%)",
+   "mana": 44.761904761904766,
+   "nota": "Descansando: mana 45% (vuelvo al 50%)",
    "descansos": 5,
    "bajo": 20,
    "retomar": 50
@@ -680,14 +704,14 @@
    "manaMin": 240,
    "busy": false,
    "nextAttemptAt": 1796170445036,
-   "lastAction": "Esperando mana: 83/240.",
+   "lastAction": "Esperando mana: 141/240.",
    "lastError": null,
    "attempts": 10,
    "casts": 5,
-   "listo": "Esperando mana: 83/240.",
-   "mana": 83,
+   "listo": "Esperando mana: 141/240.",
+   "mana": 141,
    "manaMax": 315,
-   "comida": 85,
+   "comida": 0,
    "manoVacia": true,
    "blankRune": true,
    "mochilaIds": [
