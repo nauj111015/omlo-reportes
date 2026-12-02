@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 4.97.0 - Primibia (PC)
+// @name         OMLO Ordenado 4.98.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      4.97.0
+// @version      4.98.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -729,7 +729,7 @@
           case 224: r.skip(53); break; // estado de grupo/experiencia: tamaño fijo, siempre al final del paquete
           case 225: { const n=r.u8(); for(let k=0;k<n;k++){ r.skip(4); const l=r.u16(); r.skip(l+22); } if(r.remaining>0) r.skip(1); break; } // lista de grupo (party)
           case 160: r.skip(state.extLevel>=32?29:20); break; // player stats (ext>=32: 9 bytes más)
-          case 133: r.skip(state.extLevel>=37?12:11); break; // projectile effect (ext 37+: tipo de 2 bytes)
+          case 133: { const n0=state.extLevel>=37?12:11; const p0=r.p; try{ r.u16();r.u16();r.u8(); const tx=r.u16(),ty=r.u16(),tz=r.u8(); state.lastShot={x:tx,y:ty,z:tz,t:Date.now()}; }catch(_){} r.p=p0; r.skip(n0); break; } // projectile effect (ext 37+: tipo de 2 bytes)
           case 222: r.u8(); r.str(); break; // text message (type, text)
           case 30: break; // latido de 1 byte
           case 243: case 240: r.skip(2); break; // marcador de lote (2 bytes)
@@ -895,6 +895,7 @@
   }
   function status() { state.tileCount=tiles.size; state.creatureCount=creatures.size; return snapshot(); }
   const api={version:state.version,getObservedMove:()=>observedMove && {...observedMove,position:{...observedMove.position}},definitions,getMapCoverage,getPosition:()=>isValidWorldPosition(state.position)?{...state.position}:null,getPlayerId:()=>state.playerId,getTileWorld,getLoadedTiles,getCreatures,status,ingestPacket:ingest,lastTargetCancel:()=>state.targetCancelAt||0};
+  api.getLastShot=()=>state.lastShot?{...state.lastShot}:null;
   window.__omloMapTranslator=api;
   window.__primibiaMapStreamTranslator=api;
   window.__primibiaDefinitionsCaptureStatus={ok:true,source:"embedded-primibia-dat-flags",size:definitions.size,candidateCount:1,datLoaded:null,gateDatLoaded:null};
@@ -3341,7 +3342,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v2.5</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v2.6</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -9710,6 +9711,33 @@ window.__omloNativeFollowDiagnostics = () => ({
     pe('pointerup',b.el,b);te('touchend',a.el,b,true);
     await wait(160);await confirmAmount();return true;
   }
+  // Aprende de TU arrastre real: cuando arrastras algo del mapa a una mochila, guarda cómo lo haces (táctil o ratón, Ctrl, punto de agarre) para repetirlo.
+  const LEARN_KEY='omlo.dragLearn.v1';let learnedDrag=null;
+  try{const v=JSON.parse(localStorage.getItem(LEARN_KEY)||'null');if(v&&v.kind)learnedDrag=v;}catch(_){}
+  (function(){
+    let s=null;
+    const begin=(e,kind)=>{try{if(!e.isTrusted)return;const g=canvas();if(!g||e.target!==g){s=null;return;}const t=(e.touches&&e.touches[0])||e;s={kind,x:t.clientX,y:t.clientY,t:Date.now(),pos:playerPos()};}catch(_){s=null;}};
+    const finish=(e,kind)=>{try{
+      if(!e.isTrusted||!s||s.kind!==kind){return;}
+      const a=s;s=null;const t=(e.changedTouches&&e.changedTouches[0])||e;
+      if(Math.hypot(t.clientX-a.x,t.clientY-a.y)<25||Date.now()-a.t>6000)return;
+      const dst=document.elementFromPoint(t.clientX,t.clientY);if(!dst||!dst.closest||!dst.closest('[id^="container-window-"]'))return;
+      const p=a.pos;if(!p)return;
+      let best=null;for(let dx=-7;dx<=7;dx++)for(let dy=-5;dy<=5;dy++){const tp=tilePoint({x:p.x+dx,y:p.y+dy,z:p.z});if(!tp)continue;const d=Math.hypot(tp.x-a.x,tp.y-a.y);if(!best||d<best.d)best={d,dx,dy,ox:a.x-tp.x,oy:a.y-tp.y};}
+      if(!best||best.d>30)return;
+      learnedDrag={kind:kind==='touch'?'touch':'mouse',ctrl:!!e.ctrlKey,ox:Math.round(best.ox),oy:Math.round(best.oy),hold:Math.min(900,Math.max(60,Date.now()-a.t)),n:((learnedDrag&&learnedDrag.n)||0)+1,at:Date.now()};
+      try{localStorage.setItem(LEARN_KEY,JSON.stringify(learnedDrag));}catch(_){}
+    }catch(_){}};
+    window.addEventListener('mousedown',e=>begin(e,'mouse'),true);window.addEventListener('mouseup',e=>finish(e,'mouse'),true);
+    window.addEventListener('touchstart',e=>begin(e,'touch'),{capture:true,passive:true});window.addEventListener('touchend',e=>finish(e,'touch'),{capture:true,passive:true});
+  })();
+  // Repite el arrastre aprendido desde una casilla (aunque el bot no vea nada en ella) hasta un destino.
+  async function dragLearned(tile,dest){
+    const tp=tilePoint(tile);if(!tp)return false;
+    const L=learnedDrag||{kind:'mouse',ctrl:false,ox:0,oy:0};
+    const from={x:tp.x+(L.ox||0),y:tp.y+(L.oy||0),el:tp.el};
+    return L.kind==='touch'?touchDrag(from,dest):drag(from,dest,{ctrl:!!L.ctrl});
+  }
   // Si el cliente pregunta cuántas unidades mover, se acepta el máximo propuesto.
   async function confirmAmount(){
     for(const dlg of document.querySelectorAll('.tdlg-overlay')){
@@ -9865,7 +9893,7 @@ window.__omloNativeFollowDiagnostics = () => ({
     window.addEventListener('omlopip',syncPip);
     setInterval(()=>{syncPip();keepPanelReachable();},1500);
   }
-  window.__omloInput={version:'3.1',run,click,rightClick,drag,touchDrag,openMenu,menuAction,closeMenu,menuItems,detectControls,
+  window.__omloInput={version:'3.1',run,click,rightClick,drag,touchDrag,dragLearned,learned:()=>learnedDrag,openMenu,menuAction,closeMenu,menuItems,detectControls,
     tilePoint,playerPos,containers,equipment,slotEl,bodyEl,equipEl,fingerprint,isCorpse,isBag,nameOf,creatures,visible,wait,
     busy:()=>busy>0,controls:()=>controls};
 
@@ -11557,7 +11585,7 @@ window.__omloNativeFollowDiagnostics = () => ({
         if(last>=0&&!covered&&!occ)found.push({x,y,z:p.z});
       }
     }
-    st.spSeen=seen;st.spCovered=cov;st.spOcc=occN;
+    st.spSeen=seen;st.spCovered=cov;st.spOcc=occN;if(found.length)st.spLastTile={...found[0]};
     try{const P=[];for(let dx=-3;dx<=3;dx++)for(let dy=-3;dy<=3;dy++){const t=mt.getTileWorld(p.x+dx,p.y+dy,p.z);if(!t)continue;const ids2=stackIds(mt,p.x+dx,p.y+dy,p.z);if((t.creatures&&t.creatures.length)||ids2.some(i=>{const d=defOf(i);return d&&d.isLiquidPool;}))P.push({dx,dy,c:(t.creatures||[]).length,ids:ids2.slice(-6)});}st.spStacks=P.slice(0,12);}catch(_){}
     if(spBase.size>2500)for(const k of spBase.keys()){const [kx,ky]=k.split(',').map(Number);if(Math.abs(kx-p.x)>12||Math.abs(ky-p.y)>12)spBase.delete(k);}
     return found.sort((a,b)=>dist(a,p)-dist(b,p));
@@ -11622,6 +11650,7 @@ window.__omloNativeFollowDiagnostics = () => ({
         else if(viaMenu)await act(1200,'Recogiendo lanza (menú)…',async()=>{const r=await input.menuAction({x:q.x,y:q.y,z:q.z},/pick|take|grab|recog|coger|tomar|loot/i);if(!r.ok)sp('Menú de la casilla: '+(r.options||[]).join(' | ')+' (sin opción de recoger)');});
         else if(stage===1&&input.touchDrag)await act(1000,'Recogiendo lanza (arrastre táctil)…',()=>input.touchDrag(q,toBag?bagEl:el));
         else if(stage===2)await act(1000,'Recogiendo lanza (sin Ctrl)…',()=>input.drag(q,toBag?bagEl:el,{}));
+        else if(stage===0&&input.learned&&input.learned())await act(1000,'Recogiendo lanza (como tú lo haces)…',()=>input.dragLearned(q,toBag?bagEl:el));
         else await act(1000,'Recogiendo lanza…',()=>input.drag(q,toBag?bagEl:el,{ctrl:true}));
         await input.wait(800);
         const r2=input.equipment().find(e=>Number(e.slot)===hand);
@@ -11652,6 +11681,19 @@ window.__omloNativeFollowDiagnostics = () => ({
     if(st.spHome&&dist(st.spHome,p)===0){st.spHomeTry=0;st.spWalked=false;}
     // 1b) quedan pocas lanzas en la mano y hay más en la mochila (las recogidas del suelo van a la mochila): se pasan a la mano
     if(isSpear&&count<=2&&el){const src0=findWeapon(cfg.spearWeapon);if(src0)return act(1800,'Pasando lanzas de la mochila a la mano…',()=>input.drag(src0,el,{ctrl:true}));}
+    // 1c) a ciegas: mano vacía y ninguna lanza en la mochila → se arrastra a la mochila desde donde cayó el último tiro, vea el bot algo o no
+    if(empty&&!isSword&&safe&&input.dragLearned&&!findWeapon(cfg.spearWeapon)&&now>=(st.spBlindAt||0)&&now>=(st.spBlindPause||0)){
+      let tgt=null;try{const ls=window.__omloMapTranslator?.getLastShot?.();if(ls&&ls.z===p.z&&Math.abs(ls.x-p.x)<=7&&Math.abs(ls.y-p.y)<=5&&Date.now()-ls.t<600000)tgt={x:ls.x,y:ls.y,z:ls.z};}catch(_){}
+      if(!tgt&&st.spLastTile&&st.spLastTile.z===p.z)tgt=st.spLastTile;
+      const bagC2=input.containers().find(c=>input.isBag(c)),bagEl2=bagC2?(input.bodyEl(bagC2.windowId)||input.slotEl(bagC2.windowId,0)):null;
+      if(tgt&&bagEl2&&dist(tgt,p)<=1&&!(dist(tgt,p)===0)){
+        st.spBlindN=(st.spBlindN||0)+1;
+        if(st.spBlindN>6){st.spBlindN=0;st.spBlindPause=now+30000;sp('Nada que recoger a ciegas; reintento en 30 s.');return false;}
+        st.spBlindAt=now+3200;
+        return act(1200,'Recogiendo a ciegas desde el último tiro ('+tgt.x+','+tgt.y+')…',()=>input.dragLearned(tgt,bagEl2));
+      }
+    }
+    if(!empty)st.spBlindN=0;
     // 2) mano vacía: lanza de la mochila o, si no hay, la espada de respaldo
     if(empty){
       const src=findWeapon(cfg.spearWeapon);
@@ -11967,7 +12009,7 @@ window.__omloNativeFollowDiagnostics = () => ({
   if(window.__omloBg)window.__omloBg.every(loop,450);else setInterval(loop,450);
   window.__omloCombat={config:cfg,
     ignorados:()=>[...badAtk.entries()].filter(([,b])=>b.until>Date.now()).map(([id,b])=>({id,name:b.name,seg:Math.round((b.until-Date.now())/1000)})),
-    spearDiag:()=>({pendientes:st.spPending||0,msg:st.spMsg||'',ids:[...spIds()],mano:cfg.spHand||5,fallos:st.spFail||0,registro:st.spLog||[],via:st.spVia||'',candidatos:st.spCand||[],aprendidos:cfg.spearIds||[],vistas:st.spSeen||0,tapadas:st.spCovered||0,ocupadas:st.spOcc||0,aparecidas:st.spAppeared||[],pilas:st.spStacks||[],ignoradas:Object.keys(st.spSkip||{}).length,pausaHasta:st.spPauseUntil||0,lootWalk:cfg.lootWalk,chase:cfg.chase,modo:cfg.fightMode,monstruos:st.monsters.length}),
+    spearDiag:()=>({pendientes:st.spPending||0,msg:st.spMsg||'',ids:[...spIds()],mano:cfg.spHand||5,fallos:st.spFail||0,registro:st.spLog||[],via:st.spVia||'',candidatos:st.spCand||[],aprendidos:cfg.spearIds||[],vistas:st.spSeen||0,tapadas:st.spCovered||0,ocupadas:st.spOcc||0,aparecidas:st.spAppeared||[],pilas:st.spStacks||[],aprendido:(()=>{try{return I().learned?I().learned():null;}catch(_){return null;}})(),ignoradas:Object.keys(st.spSkip||{}).length,pausaHasta:st.spPauseUntil||0,lootWalk:cfg.lootWalk,chase:cfg.chase,modo:cfg.fightMode,monstruos:st.monsters.length}),
     setAttackKey:k=>{k=String(k||'').trim().toUpperCase();cfg.attackKey=k;cfg.method=k?'hotkey':'menu';st.keyFails=0;st.keyPressedAt=0;st.target=null;st.nextAttack=0;save();if(root){const a=root.querySelector('#omc-key'),b=root.querySelector('#omc-method');if(a)a.value=k;if(b)b.value=cfg.method;}},
     setFightMode:m=>{if(!['offensive','balanced','defensive'].includes(m))return;cfg.fightMode=m;st.nextMode=0;save();const sel=root&&root.querySelector('#omc-mode');if(sel)sel.value=m;},
     pickHand:hand=>{try{hand=Number(hand);const input=I();const row=input.equipment().find(r=>Number(r.slot)===hand);
