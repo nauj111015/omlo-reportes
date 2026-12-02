@@ -1,11 +1,11 @@
 {
- "enviado": "2026-12-02T06:06:39.070Z",
- "motivo": "auto: 8 errores nuevos",
+ "enviado": "2026-12-02T06:11:44.059Z",
+ "motivo": "auto: 9 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 41,
   "mapLoads": 2,
-  "tiles": 6183,
+  "tiles": 6215,
   "posicion": {
    "x": 32654,
    "y": 31923,
@@ -13,10 +13,10 @@
   },
   "erroresMapa": {
    "parseErrors": 0,
-   "rechazados": 9,
+   "rechazados": 10,
    "porOpcode": {
     "0": 1,
-    "1": 4,
+    "1": 5,
     "16": 2,
     "200": 1,
     "247": 1
@@ -133,7 +133,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 787,
+   "segundos": 707,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -168,10 +168,10 @@
    "pantalla": {
     "activo": true,
     "soportado": true,
-    "nota": "pantalla fija encendida",
-    "intentos": 2,
-    "logrados": 2,
-    "bloqueado": true
+    "nota": "pantalla no visible",
+    "intentos": 4,
+    "logrados": 4,
+    "bloqueado": false
    },
    "presencia": {
     "active": false,
@@ -207,13 +207,13 @@
     "activo": false,
     "tecla": "F5",
     "umbral": 400,
-    "segundos": 787,
+    "segundos": 707,
     "pulsaciones": 2,
     "fallos": 0,
     "nota": "apagado",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "13:07",
+    "textoFood": "11:47",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -286,12 +286,12 @@
     "state": {
      "health": 440,
      "maxHealth": 0,
-     "mana": 75,
+     "mana": 101,
      "maxMana": 0,
      "level": 25,
      "magicLevel": 3,
      "experience": 230747,
-     "capacity": 175
+     "capacity": 505
     },
     "player": {
      "__openedContainers": [],
@@ -309,10 +309,10 @@
    "vitales": {
     "hp": 440,
     "maxHp": 470,
-    "mana": 75,
+    "mana": 101,
     "maxMana": 130,
     "hpPercent": 93.61702127659575,
-    "manaPercent": 57.692307692307686,
+    "manaPercent": 77.6923076923077,
     "fuenteMax": "mayor visto"
    },
    "acciones": [
@@ -362,7 +362,7 @@
     "sidebar-manager-right=",
     "btn-managecontainers=",
     "bb-manage=",
-    "skill-mana=75",
+    "skill-mana=101",
     "omlo-heal-mana-0=",
     "omlo-heal-mana-1=",
     "omlo-heal-mana-2=",
@@ -381,8 +381,8 @@
   "descansoMana": {
    "activo": true,
    "descansando": false,
-   "mana": 57.692307692307686,
-   "nota": "mana 58%: ok",
+   "mana": 77.6923076923077,
+   "nota": "mana 78%: ok",
    "descansos": 3,
    "bajo": 20,
    "retomar": 50
@@ -430,9 +430,9 @@
    "attempts": 0,
    "casts": 0,
    "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
-   "mana": 75,
+   "mana": 101,
    "manaMax": 130,
-   "comida": 787,
+   "comida": 707,
    "manoVacia": false,
    "blankRune": false,
    "mochilaIds": [],
@@ -449,7 +449,7 @@
    },
    "legend": "W/G=tabla vieja (pared/suelo), w/g=DAT real, ?=id desconocido, *C=criatura, .=sin dato",
    "rows": [
-    ". . . . . . . . . . . . . . . . . . . . .",
+    "4403Gg+4466Ww 4408Gg+4468Ww 101Ww+7670? 429Gg+7840? 429Gg 429Gg 429Gg+7645? 101Ww 101Ww 101Ww+7650? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646?",
     "101Ww+7646? 101Ww+7646? 101Ww+7649?+2931 429Gg+7840? 429Gg 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww . 101Ww",
     "429Gg+7813? 429Gg+7822?+7845? 429Gg+7839? 429Gg+7838? 429Gg 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww . 101Ww",
     "429Gg+7817?+7844? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7645? 101Ww+7647? 101Ww+7646? 101Ww+7646? 101Ww+7646? 101Ww+7646? 101Ww+7646?+2929 101Ww+7646? 101Ww+7654? 101Ww+7646? 101Ww+7646? 101Ww+7648? 101Ww . 101Ww",
@@ -458,14 +458,14 @@
     "101Ww 101Ww 101Ww+7645? 429Gg+7840? 429Gg 429Gg 429Gg+7650? 101Ww+7649?+2931 429Gg 429Gg 429Gg 429Gg+2320Ww 429Gg 429Gg 429Gg+7711? 429Gg 429Gg 429Gg+7645? 101Ww . 101Ww",
     "4406Gg+4465Ww 4403Gg+4467Ww 101Ww+7645? 429Gg+7840? 429Gg 429Gg 429Gg+7707? 429Gg+5368? 429Gg 429Gg 429Gg 429Gg+2320Ww 429Gg 429Gg 429Gg+7645? 429Gg 429Gg+2469 429Gg+7645? 101Ww . 101Ww",
     "4403Gg+7810? 4399Gg+4457Ww 101Ww+7645?+2931 429Gg+7840? 429Gg 429Gg 429Gg+7707? 429Gg 429Gg 429Gg 429Gg 429Gg+2320Ww 429Gg 429Gg 429Gg+7645? 429Gg 429Gg+2469 429Gg+7645? 101Ww . 101Ww",
-    "4394Gg+7809? 4401Gg+4457Ww 101Ww+7669? 429Gg+7840? 429Gg 429Gg 429Gg+7647?+7707? 429Gg+7648? 429Gg 429Gg 429Gg 429Gg+2320Ww 429Gg*C 429Gg 429Gg+7645? 429Gg 429Gg+2472Ww 429Gg+7645? 101Ww . 101Ww",
+    "4394Gg+7809? 4401Gg+4457Ww 101Ww+7669? 429Gg+7840? 429Gg 429Gg 429Gg+7647?+7707? 429Gg+7648? 429Gg 429Gg 429Gg 429Gg+2320Ww 429Gg 429Gg*C 429Gg+7645? 429Gg 429Gg+2472Ww 429Gg+7645? 101Ww . 101Ww",
     "4403Gg+7805? 4408Gg+4457Ww 101Ww+7692? 429Gg+7840? 429Gg 429Gg 429Gg+7645? 101Ww+7645?+2931 429Gg 429Gg 429Gg 429Gg+2320Ww 429Gg 429Gg 429Gg+7645? 429Gg 429Gg+2472Ww 429Gg+7645? 101Ww . 101Ww",
     "4403Gg+7809? 4403Gg+4457Ww 101Ww+7693? 429Gg+7840? 429Gg 429Gg 429Gg+7645? 101Ww+7645? 429Gg 429Gg 429Gg 429Gg+2320Ww 429Gg 429Gg+2317Ww 429Gg+7645? 429Gg 429Gg+2472Ww 429Gg+7645? 101Ww . 101Ww",
     "4408Gg 4405Gg+4457Ww 101Ww+7692? 429Gg+7840? 429Gg 429Gg 429Gg+7645? 101Ww+7645? 429Gg 429Gg 429Gg 429Gg+2320Ww 429Gg 429Gg+2317Ww 429Gg+7645? 429Gg+2472Ww 429Gg+2472Ww 429Gg+7645? 101Ww . 101Ww",
     "4396Gg+4466Ww 4405Gg+4468Ww 101Ww+7670? 429Gg+7840? 429Gg 429Gg 429Gg+7645? 101Ww+7650? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7653? 429Gg+7646? 429Gg+7646? 429Gg+7649? 101Ww . 101Ww",
     "101Ww 101Ww 101Ww+7645?+2931 429Gg+7840? 429Gg 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww . 101Ww",
     "101Ww 101Ww 101Ww+7669? 429Gg+7840? 429Gg 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww . 101Ww",
-    "101Ww 101Ww 101Ww+7692? 429Gg+7840? . 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww . 101Ww 101Ww 101Ww . 101Ww"
+    "101Ww 101Ww 101Ww+7692? 429Gg+7840? 429Gg 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww . 101Ww"
    ]
   },
   "fallosJS": []
