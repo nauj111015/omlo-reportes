@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 4.94.0 - Primibia (PC)
+// @name         OMLO Ordenado 4.95.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      4.94.0
+// @version      4.95.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -117,7 +117,7 @@
   function buildResumen(){try{
       const m=window.__omloMapTranslator?.status?.()||{},f=window.__omloFoodSelectorStatus?.()||{},c=window.__omloStudio28?.status?.()||{},k=window.__omloCombat?.status?.()||{};
       return {version:window.__omloBuildVersion??null,ext:m.extLevel,mapLoads:m.mapLoads,tiles:m.tileCount,posicion:window.__omloMapTranslator?.getPosition?.()??null,
-        erroresMapa:{parseErrors:m.parseErrors,rechazados:m.rejectedPackets,porOpcode:m.rejectedOpcodeCounts,muestrasRechazo:m.rejectSamples,paquetesCompletos:m.fullSamples,ultimosAgregados:m.addLog,ultimoError:m.lastError,ultimos:(m.errorLog||[]).slice(-8)},
+        erroresMapa:{parseErrors:m.parseErrors,rechazados:m.rejectedPackets,porOpcode:m.rejectedOpcodeCounts,muestrasRechazo:m.rejectSamples,paquetesCompletos:m.fullSamples,ultimosAgregados:m.addLog,tramasLanza:m.frameTrace,ultimoError:m.lastError,ultimos:(m.errorLog||[]).slice(-8)},
         comida:{segundos:f.timerSeconds,intentos:f.attempts,confirmados:f.eatenConfirmed,accion:f.lastAction,error:f.lastError,gesto:window.__omloLastFoodUseGesture??null,entrenar:window.__omloPaladinTrain?.status?.()??null,pantalla:window.__omloWake?.status?.()??null,presencia:window.__omloPresence?.status?.()??null,paladin:window.__omloPaladin?.status?.()??null,autoDrop:window.__omloAutoDrop?.status?.()??null,autoEatTecla:window.__omloAutoEat?.status?.()??null},
         explorador:{activo:c.running,pasos:c.steps,espera:c.holdReason,atasco:c.stuck,evitarRaras:c.avoidRare,plan:c.planStats,peligros:c.hazards,visitadas:c.visited,destino:c.target,tiposInseguros:c.unsafeTypes,casillasPeligro:c.hazards,log:String(c.log||'').split('\n').slice(-60)},
         lootUI:{loot:document.getElementById('omc-loot')?.checked??null,caminar:document.getElementById('omc-walk')?.checked??null,maestro:window.__omloMaster?.status?.()?.apagado??null,presencia:window.__omloPresence?.status?.()?.active??null},
@@ -325,7 +325,7 @@
   const snapshot = () => ({
     version: state.version, hooked: state.hooked, packetCount: state.packetCount,
     parsedPackets: state.parsedPackets, mapLoads: state.mapLoads, tileUpdates: state.tileUpdates,
-    movementUpdates: state.movementUpdates, rejectedPackets: state.rejectedPackets, addLog: (state.addLog||[]).slice(),
+    movementUpdates: state.movementUpdates, rejectedPackets: state.rejectedPackets, addLog: (state.addLog||[]).slice(), frameTrace: (state.frameTrace||[]).slice(),
     shiftCounts: { ...state.shiftCounts }, shiftDecodedTiles: { ...state.shiftDecodedTiles },
     playerCreatureMoves: state.playerCreatureMoves, opcodeCounts: { ...state.opcodeCounts },
     lastShift: state.lastShift ? { ...state.lastShift } : null,
@@ -656,10 +656,10 @@
     else return false;
     if(!bytes.length) return false;
     state.packetCount++; state.lastPacketAt=Date.now();
-    const r=new Reader(bytes); let touched=false, firstOpcode=null, currentOpcode=null; const trail=[];
+    const r=new Reader(bytes); let touched=false, firstOpcode=null, currentOpcode=null; const trail=[], allOps=[]; const traceFrame=(rej)=>{try{if(allOps.indexOf(133)<0)return;const T=state.frameTrace||(state.frameTrace=[]);T.push({h:new Date().toTimeString().slice(0,8),n:bytes.length,rej:rej||0,ops:allOps.join(','),hex:Array.from(bytes.slice(0,70),v=>v.toString(16).padStart(2,'0')).join('')});if(T.length>8)T.shift();}catch(_){}};
     try {
       while(r.remaining>0) {
-        const opAt=r.p; const op=r.u8(); currentOpcode=op; if(firstOpcode===null) firstOpcode=op; state.lastOpcode=op; (trail.length>=10&&trail.shift(),trail.push(op+'@'+opAt));
+        const opAt=r.p; const op=r.u8(); currentOpcode=op; if(firstOpcode===null) firstOpcode=op; state.lastOpcode=op; (allOps.length<40&&allOps.push(op)); (trail.length>=10&&trail.shift(),trail.push(op+'@'+opAt));
         state.opcodeCounts[op] = (state.opcodeCounts[op] || 0) + 1;
         switch(op) {
           // Player/session bootstrap and Primibia native settings packets.
@@ -723,6 +723,7 @@
             break;
           }
           case 172: r.u16(); r.str(); break; // status text
+          case 224: r.skip(53); break; // estado de grupo/experiencia: tamaño fijo, siempre al final del paquete
           case 225: { const n=r.u8(); for(let k=0;k<n;k++){ r.skip(4); const l=r.u16(); r.skip(l+22); } if(r.remaining>0) r.skip(1); break; } // lista de grupo (party)
           case 160: r.skip(state.extLevel>=32?29:20); break; // player stats (ext>=32: 9 bytes más)
           case 133: r.skip(state.extLevel>=37?12:11); break; // projectile effect (ext 37+: tipo de 2 bytes)
@@ -824,11 +825,13 @@
               const fs=state.fullSamples||(state.fullSamples=[]);
               if(fs.length<4&&!fs.some(f=>f.op===op)&&bytes.length<=1400)fs.push({op,at:r.p-1,ext:state.extLevel,extra:state.thingExtra,pos:state.position?{...state.position}:null,hex:Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('')});
             }catch(_){}
+            traceFrame(op);
             if(touched) state.parsedPackets++;
             state.tileCount=tiles.size; state.creatureCount=creatures.size;
             return touched;
         }
       }
+      traceFrame(0);
       if(touched) state.parsedPackets++;
       state.tileCount=tiles.size; state.creatureCount=creatures.size;
       return touched;
@@ -3335,7 +3338,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v2.2</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v2.3</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
