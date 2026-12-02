@@ -1,11 +1,11 @@
 {
- "enviado": "2026-12-02T05:01:35.872Z",
- "motivo": "auto: 3 errores nuevos",
+ "enviado": "2026-12-02T05:04:24.368Z",
+ "motivo": "manual",
  "resumen": {
   "version": "3.2.4",
   "ext": 41,
   "mapLoads": 1,
-  "tiles": 3948,
+  "tiles": 1575,
   "posicion": {
    "x": 32607,
    "y": 31948,
@@ -13,80 +13,28 @@
   },
   "erroresMapa": {
    "parseErrors": 0,
-   "rechazados": 78,
+   "rechazados": 1,
    "porOpcode": {
-    "145": 2,
-    "224": 3,
-    "225": 73
+    "224": 1
    },
    "muestrasRechazo": {
-    "145": {
-     "at": 29,
-     "len": 125,
-     "hex": "b4 16 19 00 55 7a 75 6d 61 6b 69 20 68 61 73 20 62 65 65 6e 20 69 6e 76 69 74 65 64 2e 91 6e 18 00 00 04 90 6e 18 00 00 02 91 00 19 00 00 02 e1 01 6e 18 00 00 04 00 4e 61 75 6a",
-     "marca": 29,
-     "trail": [
-      "180@0",
-      "145@29"
-     ],
-     "ini": "b4 16 19 00 55 7a 75 6d 61 6b 69 20"
-    },
     "224": {
-     "at": 32,
-     "len": 86,
-     "hex": "a1 1a 60 13 2f 1d 50 0a 00 33 05 2b 5a 0a 00 dc 06 1a 13 1d 0a 33 2b 0a 83 60 7f cc 7c 09 03 00 e0 2d 00 00 00 02 6e 18 00 00 02 6e 18 00 00 01 00 00 00 00 78 00 00 00 00 00 00 00 00 00",
-     "marca": 32,
+     "at": 9,
+     "len": 63,
+     "hex": "f5 83 60 7f cc 7c 09 03 00 e0 32 03 00 00 02 6e 18 00 00 02 6e 18 00 00 01 00 00 00 00 16 03 00 00 00 00 00 00 00 00",
+     "marca": 9,
      "trail": [
-      "161@0",
-      "220@15",
-      "131@24",
-      "224@32"
+      "245@0",
+      "131@1",
+      "224@9"
      ],
-     "ini": "a1 1a 60 13 2f 1d 50 0a 00 33 05 2b"
-    },
-    "225": {
-     "at": 53,
-     "len": 177,
-     "hex": "8c 00 19 00 00 53 83 60 7f cc 7c 09 0d 00 eb 13 00 07 00 55 7a 75 6d 61 6b 69 aa 00 00 00 00 07 00 55 7a 75 6d 61 6b 69 01 60 7f cc 7c 09 05 00 65 78 75 72 61 e1 02 6e 18 00 00 04 00 4e 61 75 6a 07 02 12 00 5f 64 5f 7f cc 7c 09 04 02 cc 03 72 7e 7e",
-     "marca": 53,
-     "trail": [
-      "140@0",
-      "131@6",
-      "235@14",
-      "170@26",
-      "225@53"
-     ],
-     "ini": "8c 00 19 00 00 53 83 60 7f cc 7c 09"
+     "ini": "f5 83 60 7f cc 7c 09 03 00 e0 32 03"
     }
    },
    "paquetesCompletos": [
     {
-     "op": 145,
-     "at": 29,
-     "ext": 41,
-     "extra": true,
-     "pos": {
-      "x": 32607,
-      "y": 31948,
-      "z": 9
-     },
-     "hex": "b4161900557a756d616b6920686173206265656e20696e76697465642e916e18000004906e18000002910019000002e1016e18000004004e61756a070212005f645f7fcc7c090402cc03727e7e0000000000e000000000026e180000016e1800000100000000000000000000000000000000016e18000004004e61756a"
-    },
-    {
-     "op": 225,
-     "at": 53,
-     "ext": 41,
-     "extra": true,
-     "pos": {
-      "x": 32607,
-      "y": 31948,
-      "z": 9
-     },
-     "hex": "8c001900005383607fcc7c090d00eb13000700557a756d616b69aa000000000700557a756d616b6901607fcc7c0905006578757261e1026e18000004004e61756a070212005f645f7fcc7c090402cc03727e7e00000000001900000700557a756d616b6905041300533b607fcc7c090302ce034e453a4c00000000e61c607fcc7c091d000000c22800557a756d616b69206865616c65642068696d73656c6620666f7220323920686974706f696e74732e"
-    },
-    {
      "op": 224,
-     "at": 32,
+     "at": 9,
      "ext": 41,
      "extra": true,
      "pos": {
@@ -94,12 +42,12 @@
       "y": 31948,
       "z": 9
      },
-     "hex": "a11a60132f1d500a0033052b5a0a00dc061a131d0a332b0a83607fcc7c090300e02d000000026e180000026e180000010000000078000000000000000000000000190000010000000000000000000000003b00000000"
+     "hex": "f583607fcc7c090300e032030000026e180000026e18000001000000001603000000000000000000000019000001000000000000000000000000ee00000000"
     }
    ],
    "ultimosAgregados": [
     {
-     "h": "01:58:16",
+     "h": "02:03:26",
      "x": 1,
      "y": 0,
      "z": 9,
@@ -109,7 +57,7 @@
      "liq": true
     },
     {
-     "h": "01:58:24",
+     "h": "02:03:28",
      "x": 1,
      "y": 0,
      "z": 9,
@@ -119,7 +67,17 @@
      "liq": true
     },
     {
-     "h": "01:59:27",
+     "h": "02:03:30",
+     "x": 1,
+     "y": 0,
+     "z": 9,
+     "id": 2889,
+     "ex": 0,
+     "st": false,
+     "liq": true
+    },
+    {
+     "h": "02:04:01",
      "x": 0,
      "y": 0,
      "z": 9,
@@ -129,7 +87,7 @@
      "liq": false
     },
     {
-     "h": "01:59:35",
+     "h": "02:04:06",
      "x": 1,
      "y": 0,
      "z": 9,
@@ -139,7 +97,7 @@
      "liq": true
     },
     {
-     "h": "01:59:39",
+     "h": "02:04:12",
      "x": 1,
      "y": 0,
      "z": 9,
@@ -149,87 +107,7 @@
      "liq": true
     },
     {
-     "h": "01:59:41",
-     "x": 1,
-     "y": 0,
-     "z": 9,
-     "id": 2889,
-     "ex": 0,
-     "st": false,
-     "liq": true
-    },
-    {
-     "h": "01:59:48",
-     "x": 0,
-     "y": 0,
-     "z": 9,
-     "id": 3277,
-     "ex": 0,
-     "st": true,
-     "liq": false
-    },
-    {
-     "h": "01:59:52",
-     "x": 1,
-     "y": 0,
-     "z": 9,
-     "id": 2889,
-     "ex": 0,
-     "st": false,
-     "liq": true
-    },
-    {
-     "h": "01:59:56",
-     "x": 1,
-     "y": 0,
-     "z": 9,
-     "id": 2889,
-     "ex": 0,
-     "st": false,
-     "liq": true
-    },
-    {
-     "h": "02:00:00",
-     "x": 1,
-     "y": 0,
-     "z": 9,
-     "id": 2889,
-     "ex": 0,
-     "st": false,
-     "liq": true
-    },
-    {
-     "h": "02:01:18",
-     "x": 0,
-     "y": -1,
-     "z": 9,
-     "id": 3277,
-     "ex": 0,
-     "st": true,
-     "liq": false
-    },
-    {
-     "h": "02:01:22",
-     "x": 1,
-     "y": 0,
-     "z": 9,
-     "id": 2889,
-     "ex": 0,
-     "st": false,
-     "liq": true
-    },
-    {
-     "h": "02:01:29",
-     "x": 1,
-     "y": 0,
-     "z": 9,
-     "id": 2889,
-     "ex": 0,
-     "st": false,
-     "liq": true
-    },
-    {
-     "h": "02:01:31",
+     "h": "02:04:18",
      "x": 1,
      "y": 0,
      "z": 9,
@@ -253,54 +131,30 @@
     "activo": true,
     "diag": {
      "pendientes": 0,
-     "msg": "Lanzas en mano: 6",
+     "msg": "Sin lanzas y no encuentro la espada en una mochila abierta.",
      "ids": [
       3277
      ],
      "mano": 6,
      "fallos": 0,
      "registro": [
-      "01:59:42 Lanzas en mano: 1",
-      "01:59:44 Sin lanzas; buscando en el suelo…",
-      "01:59:47 Sin lanzas y no encuentro la espada en una mochila abierta.",
-      "01:59:48 Recogiendo lanza…",
-      "01:59:50 Lanza recogida.",
-      "01:59:50 Equipando una lanza de la mochila…",
-      "01:59:53 Lanzas en mano: 6",
-      "01:59:55 Lanzas en mano: 5",
-      "02:01:02 Sin lanzas; buscando en el suelo…",
-      "02:01:06 Sin lanzas y no encuentro la espada en una mochila abierta.",
-      "02:01:19 Recogiendo lanza…",
-      "02:01:20 Lanza recogida.",
-      "02:01:20 Equipando una lanza de la mochila…",
-      "02:01:23 Lanzas en mano: 6"
+      "02:03:33 Sin lanzas; buscando en el suelo…",
+      "02:03:36 Sin lanzas y no encuentro la espada en una mochila abierta.",
+      "02:04:02 Recogiendo lanza…",
+      "02:04:03 Lanza recogida.",
+      "02:04:03 Equipando una lanza de la mochila…",
+      "02:04:06 Lanzas en mano: 7",
+      "02:04:06 Lanzas en mano: 6",
+      "02:04:08 Lanzas en mano: 5",
+      "02:04:10 Lanzas en mano: 4",
+      "02:04:12 Lanzas en mano: 3",
+      "02:04:14 Lanzas en mano: 2",
+      "02:04:16 Lanzas en mano: 1",
+      "02:04:18 Sin lanzas; buscando en el suelo…",
+      "02:04:22 Sin lanzas y no encuentro la espada en una mochila abierta."
      ],
      "via": "mochila",
      "candidatos": [
-      {
-       "id": 2889,
-       "nombre": null,
-       "pick": false,
-       "stack": false,
-       "wStack": true,
-       "wNombre": null
-      },
-      {
-       "id": 2889,
-       "nombre": null,
-       "pick": false,
-       "stack": false,
-       "wStack": true,
-       "wNombre": null
-      },
-      {
-       "id": 2889,
-       "nombre": null,
-       "pick": false,
-       "stack": false,
-       "wStack": true,
-       "wNombre": null
-      },
       {
        "id": 2889,
        "nombre": null,
@@ -314,36 +168,25 @@
      "vistas": 0,
      "tapadas": 0,
      "ocupadas": 0,
-     "aparecidas": [
+     "aparecidas": [],
+     "pilas": [
       {
-       "id": 3277,
-       "x": 32608,
-       "y": 31947,
-       "h": "01:51:02"
+       "dx": 0,
+       "dy": 0,
+       "c": 1,
+       "ids": [
+        410
+       ]
       },
       {
-       "id": 3277,
-       "x": 32608,
-       "y": 31948,
-       "h": "01:51:02"
-      },
-      {
-       "id": 3277,
-       "x": 32607,
-       "y": 31948,
-       "h": "01:57:41"
-      },
-      {
-       "id": 3277,
-       "x": 32607,
-       "y": 31948,
-       "h": "01:58:06"
-      },
-      {
-       "id": 3277,
-       "x": 32607,
-       "y": 31948,
-       "h": "01:59:27"
+       "dx": 1,
+       "dy": 0,
+       "c": 0,
+       "ids": [
+        410,
+        2889,
+        2889
+       ]
       }
      ],
      "ignoradas": 0,
@@ -356,15 +199,15 @@
     "explorador": false,
     "nota": "entrenando quieto: ataca, recoge y rearma",
     "municion": "ID 3277",
-    "msg": "Lanzas en mano: 6"
+    "msg": "Sin lanzas y no encuentro la espada en una mochila abierta."
    },
    "pantalla": {
     "activo": true,
     "soportado": true,
-    "nota": "pantalla no visible",
-    "intentos": 9,
-    "logrados": 9,
-    "bloqueado": false
+    "nota": "pantalla fija encendida",
+    "intentos": 1,
+    "logrados": 1,
+    "bloqueado": true
    },
    "presencia": {
     "active": false,
@@ -415,7 +258,7 @@
     "tirados": 0,
     "ultimosTirados": [],
     "alerta": "",
-    "nota": "pantalla no visible: espero",
+    "nota": "nada que tirar",
     "enMochila": [
      {
       "w": 0,
@@ -478,8 +321,8 @@
    "evitarRaras": true,
    "plan": {
     "nodes": 0,
-    "wall": 12,
-    "rare": 42,
+    "wall": 3,
+    "rare": 5,
     "empty": 0
    },
    "peligros": 0,
@@ -500,9 +343,25 @@
   "combate": {
    "ignorados": [],
    "historial": [
-    "01:49:51 Esperando posición del personaje…",
-    "01:50:32 Activado.",
-    "01:50:32 Sin monstruos a 5 casillas."
+    "02:02:24 Esperando posición del personaje…",
+    "02:02:37 Activado.",
+    "02:02:37 Sin monstruos a 5 casillas.",
+    "02:02:37 Desactivado.",
+    "02:02:43 Activado.",
+    "02:02:43 Desactivado.",
+    "02:02:45 Activado.",
+    "02:02:45 Desactivado.",
+    "02:02:51 Activado.",
+    "02:02:51 Desactivado.",
+    "02:02:53 Activado.",
+    "02:02:53 Sin monstruos a 5 casillas.",
+    "02:02:53 Desactivado.",
+    "02:02:55 Arma de lanza: ID 3430",
+    "02:02:57 Arma de lanza: ID 3277",
+    "02:03:01 Activado.",
+    "02:03:01 Desactivado.",
+    "02:03:14 Activado.",
+    "02:03:14 Sin monstruos a 5 casillas."
    ],
    "ataque": true,
    "loot": true,
@@ -534,7 +393,7 @@
      "level": 18,
      "magicLevel": 6,
      "experience": 72895,
-     "capacity": 74
+     "capacity": 194
     },
     "player": {
      "id": 6254
@@ -617,7 +476,7 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": false
+    "firstInHealTab": true
    }
   },
   "descansoMana": {
@@ -685,7 +544,7 @@
    },
    "legend": "W/G=tabla vieja (pared/suelo), w/g=DAT real, ?=id desconocido, *C=criatura, .=sin dato",
    "rows": [
-    ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
+    ". . . . . . . . . . . . . . . . . . . . .",
     ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
     ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7647? 101Ww+7687? 101Ww+7687?+2910 101Ww+7687? 101Ww+7687? 101Ww+7687?+2910 101Ww+7687? 101Ww 101Ww 101Ww 101Ww 101Ww",
     ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7674? 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww",
