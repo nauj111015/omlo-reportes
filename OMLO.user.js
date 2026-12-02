@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 4.90.0 - Primibia (PC)
+// @name         OMLO Ordenado 4.91.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      4.90.0
+// @version      4.91.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -117,7 +117,7 @@
   function buildResumen(){try{
       const m=window.__omloMapTranslator?.status?.()||{},f=window.__omloFoodSelectorStatus?.()||{},c=window.__omloStudio28?.status?.()||{},k=window.__omloCombat?.status?.()||{};
       return {version:window.__omloBuildVersion??null,ext:m.extLevel,mapLoads:m.mapLoads,tiles:m.tileCount,posicion:window.__omloMapTranslator?.getPosition?.()??null,
-        erroresMapa:{parseErrors:m.parseErrors,rechazados:m.rejectedPackets,porOpcode:m.rejectedOpcodeCounts,muestrasRechazo:m.rejectSamples,paquetesCompletos:m.fullSamples,ultimoError:m.lastError,ultimos:(m.errorLog||[]).slice(-8)},
+        erroresMapa:{parseErrors:m.parseErrors,rechazados:m.rejectedPackets,porOpcode:m.rejectedOpcodeCounts,muestrasRechazo:m.rejectSamples,paquetesCompletos:m.fullSamples,ultimosAgregados:m.addLog,ultimoError:m.lastError,ultimos:(m.errorLog||[]).slice(-8)},
         comida:{segundos:f.timerSeconds,intentos:f.attempts,confirmados:f.eatenConfirmed,accion:f.lastAction,error:f.lastError,gesto:window.__omloLastFoodUseGesture??null,entrenar:window.__omloPaladinTrain?.status?.()??null,pantalla:window.__omloWake?.status?.()??null,presencia:window.__omloPresence?.status?.()??null,paladin:window.__omloPaladin?.status?.()??null,autoDrop:window.__omloAutoDrop?.status?.()??null,autoEatTecla:window.__omloAutoEat?.status?.()??null},
         explorador:{activo:c.running,pasos:c.steps,espera:c.holdReason,atasco:c.stuck,evitarRaras:c.avoidRare,plan:c.planStats,peligros:c.hazards,visitadas:c.visited,destino:c.target,tiposInseguros:c.unsafeTypes,casillasPeligro:c.hazards,log:String(c.log||'').split('\n').slice(-60)},
         lootUI:{loot:document.getElementById('omc-loot')?.checked??null,caminar:document.getElementById('omc-walk')?.checked??null,maestro:window.__omloMaster?.status?.()?.apagado??null,presencia:window.__omloPresence?.status?.()?.active??null},
@@ -325,7 +325,7 @@
   const snapshot = () => ({
     version: state.version, hooked: state.hooked, packetCount: state.packetCount,
     parsedPackets: state.parsedPackets, mapLoads: state.mapLoads, tileUpdates: state.tileUpdates,
-    movementUpdates: state.movementUpdates, rejectedPackets: state.rejectedPackets,
+    movementUpdates: state.movementUpdates, rejectedPackets: state.rejectedPackets, addLog: (state.addLog||[]).slice(),
     shiftCounts: { ...state.shiftCounts }, shiftDecodedTiles: { ...state.shiftDecodedTiles },
     playerCreatureMoves: state.playerCreatureMoves, opcodeCounts: { ...state.opcodeCounts },
     lastShift: state.lastShift ? { ...state.lastShift } : null,
@@ -789,7 +789,7 @@
           case 103: if(!shiftAndDecode(r,2)) return touched; touched=true; break;
           case 104: if(!shiftAndDecode(r,3)) return touched; touched=true; break;
           case 105: { const x=r.u16(),y=r.u16(),z=r.u8(); parseSingleTile(r,x,y,z); touched=true; break; }
-          case 106: { const x=r.u16(),y=r.u16(),z=r.u8(),id=r.u16(); if(state.thingExtra) r.u16(); addStackItem(r,x,y,z,id); touched=true; break; }
+          case 106: { const x=r.u16(),y=r.u16(),z=r.u8(),id=r.u16(); let ex=0; if(state.thingExtra) ex=r.u16(); addStackItem(r,x,y,z,id); try{const pp=state.position;if(pp&&Math.abs(x-pp.x)<=9&&Math.abs(y-pp.y)<=7){const L=state.addLog||(state.addLog=[]);const df=definitions.get(id);L.push({h:new Date().toTimeString().slice(0,8),x:x-pp.x,y:y-pp.y,z,id,ex,st:!!(df&&df.isStackable),liq:!!(df&&df.isLiquidPool)});if(L.length>14)L.shift();}}catch(_){} touched=true; break; }
           case 107: { const x=r.u16(),y=r.u16(),z=r.u8(),index=r.u8(),id=r.u16(); if(state.thingExtra) r.u16(); replaceStackItem(r,x,y,z,index,id); touched=true; break; }
           case 108: { const x=r.u16(),y=r.u16(),z=r.u8(),index=r.u8(),tile=getTile(x,y,z); if(tile && index<tile.order.length){tile.order.splice(index,1);syncTile(tile);state.tileUpdates++;} touched=true; break; }
           case 109: { const sx=r.u16(),sy=r.u16(),sz=r.u8(),index=r.u8(),tx=r.u16(),ty=r.u16(),tz=r.u8(); handleMoveCreature(r,sx,sy,sz,index,tx,ty,tz); touched=true; break; }
@@ -3334,7 +3334,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v1.8</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v1.9</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
