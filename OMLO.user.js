@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.01.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.02.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.01.0
+// @version      5.02.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3342,7 +3342,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v2.9</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.0</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -11708,6 +11708,18 @@ window.__omloNativeFollowDiagnostics = () => ({
       let tgt=null;try{const ls=window.__omloMapTranslator?.getLastShot?.();if(ls&&ls.z===p.z&&Math.abs(ls.x-p.x)<=7&&Math.abs(ls.y-p.y)<=5&&Date.now()-ls.t<600000)tgt={x:ls.x,y:ls.y,z:ls.z};}catch(_){}
       if(!tgt&&st.spLastTile&&st.spLastTile.z===p.z)tgt=st.spLastTile;
       const bagC2=input.containers().find(c=>input.isBag(c)),bagEl2=bagC2?(input.bodyEl(bagC2.windowId)||input.slotEl(bagC2.windowId,0)):null;
+      if(tgt&&bagEl2&&dist(tgt,p)>1&&dist(tgt,p)<=6&&(st.spBlindWalk||0)<6){
+        // Estoy lejos del último tiro (me moví): camino hasta una casilla vecina a ella y luego recojo
+        const ex=window.__omloExplorer;let best=null,bd=99;
+        for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+          if(!dx&&!dy)continue;const n={x:tgt.x+dx,y:tgt.y+dy,z:tgt.z};
+          if(list.some(m=>m.x===n.x&&m.y===n.y&&m.z===n.z))continue;
+          let ok=true;try{ok=ex?.walkableAt?ex.walkableAt(n.x,n.y,n.z)!==false:true;}catch(_){}
+          const d=dist(n,p);if(ok&&d<bd){bd=d;best=n;}
+        }
+        if(best){st.spBlindWalk=(st.spBlindWalk||0)+1;st.spBlindAt=now+1500;return act(1100,'Voy junto al último tiro para recoger…',()=>input.click(best,{force:true}));}
+      }
+      if(dist(tgt||p,p)<=1)st.spBlindWalk=0;
       if(tgt&&bagEl2&&dist(tgt,p)<=1&&!(dist(tgt,p)===0)){
         st.spBlindN=(st.spBlindN||0)+1;
         if(st.spBlindN>6){st.spBlindN=0;st.spBlindPause=now+30000;sp('Nada que recoger a ciegas; reintento en 30 s.');return false;}
@@ -11715,7 +11727,7 @@ window.__omloNativeFollowDiagnostics = () => ({
         return act(1200,'Recogiendo a ciegas desde el último tiro ('+tgt.x+','+tgt.y+')…',()=>input.dragLearned(tgt,bagEl2));
       }
     }
-    if(!empty)st.spBlindN=0;
+    if(!empty){st.spBlindN=0;st.spBlindWalk=0;}
     // 2) mano vacía: lanza de la mochila o, si no hay, la espada de respaldo
     if(empty){
       const src=findWeapon(cfg.spearWeapon);
