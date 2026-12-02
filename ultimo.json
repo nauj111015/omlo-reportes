@@ -1,11 +1,11 @@
 {
- "enviado": "2026-12-02T02:00:54.031Z",
+ "enviado": "2026-12-02T02:05:59.027Z",
  "motivo": "auto: 4 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 41,
   "mapLoads": 1,
-  "tiles": 5467,
+  "tiles": 5468,
   "posicion": {
    "x": 32645,
    "y": 31917,
@@ -71,7 +71,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 336,
+   "segundos": 31,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -372,13 +372,13 @@
     "activo": true,
     "tecla": "F10",
     "umbral": 500,
-    "segundos": 336,
-    "pulsaciones": 15,
-    "fallos": 4,
+    "segundos": 31,
+    "pulsaciones": 20,
+    "fallos": 9,
     "nota": "esperando reintento",
-    "metodo": "tecla",
+    "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "05:36",
+    "textoFood": "00:31",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -533,7 +533,7 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": true
+    "firstInHealTab": false
    }
   },
   "descansoMana": {
@@ -577,7 +577,7 @@
    "listo": "Esperando mana: 19/240.",
    "mana": 19,
    "manaMax": 315,
-   "comida": 336,
+   "comida": 31,
    "manoVacia": true,
    "blankRune": true,
    "mochilaIds": [
