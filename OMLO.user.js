@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 4.95.0 - Primibia (PC)
+// @name         OMLO Ordenado 4.96.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      4.95.0
+// @version      4.96.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -705,7 +705,10 @@
           case 180: r.skip(1); r.str(); break; // text message
           case 20: r.str(); break; // mensaje de texto simple
           case 143: r.skip(6); break; // marcador de 6 bytes
-          case 221: case 232: case 234: r.p=r.b.length; break; // paquetes informativos: se descarta el resto
+          case 221: { // tras lanzar: id(u16) extra(u16) + 3 bytes; el resto del paquete (actualización de la pila del suelo) SÍ importa
+            const okNext=new Set([106,107,108,109,120,121,131,132,133,140,160,161,180,220,245,163,164]);
+            if(r.remaining===7||(r.remaining>7&&okNext.has(r.b[r.p+7]))) r.skip(7); else r.p=r.b.length; break; }
+          case 232: case 234: r.p=r.b.length; break; // paquetes informativos: se descarta el resto
           case 122: case 123: case 142: case 233: r.p=r.b.length; break; // tienda/NPC: se descarta el resto del paquete
           case 218: r.skip(9); break; // marcador de 9 bytes (visto en ext 33)
           case 251: r.skip(3); break; // marcador de 3 bytes (visto en ext 33)
@@ -3338,7 +3341,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v2.3</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v2.4</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
