@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 4.93.0 - Primibia (PC)
+// @name         OMLO Ordenado 4.94.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      4.93.0
+// @version      4.94.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -723,6 +723,7 @@
             break;
           }
           case 172: r.u16(); r.str(); break; // status text
+          case 225: { const n=r.u8(); for(let k=0;k<n;k++){ r.skip(4); const l=r.u16(); r.skip(l+22); } if(r.remaining>0) r.skip(1); break; } // lista de grupo (party)
           case 160: r.skip(state.extLevel>=32?29:20); break; // player stats (ext>=32: 9 bytes más)
           case 133: r.skip(state.extLevel>=37?12:11); break; // projectile effect (ext 37+: tipo de 2 bytes)
           case 222: r.u8(); r.str(); break; // text message (type, text)
@@ -789,8 +790,8 @@
           case 103: if(!shiftAndDecode(r,2)) return touched; touched=true; break;
           case 104: if(!shiftAndDecode(r,3)) return touched; touched=true; break;
           case 105: { const x=r.u16(),y=r.u16(),z=r.u8(); parseSingleTile(r,x,y,z); touched=true; break; }
-          case 106: { const x=r.u16(),y=r.u16(),z=r.u8(),id=r.u16(); let ex=0; if(state.thingExtra) ex=r.u16(); addStackItem(r,x,y,z,id); try{const pp=state.position;if(pp&&Math.abs(x-pp.x)<=9&&Math.abs(y-pp.y)<=7){const L=state.addLog||(state.addLog=[]);const df=definitions.get(id);L.push({h:new Date().toTimeString().slice(0,8),x:x-pp.x,y:y-pp.y,z,id,ex,st:!!(df&&df.isStackable),liq:!!(df&&df.isLiquidPool)});if(L.length>14)L.shift();}}catch(_){} touched=true; break; }
-          case 107: { const x=r.u16(),y=r.u16(),z=r.u8(),index=r.u8(),id=r.u16(); if(state.thingExtra) r.u16(); replaceStackItem(r,x,y,z,index,id); touched=true; break; }
+          case 106: { const x=r.u16(),y=r.u16(),z=r.u8(),id=r.u16(); let ex=0; if(state.thingExtra) ex=r.u16(); addStackItem(r,x,y,z,id); try{const pp=state.position;if(pp&&Math.abs(x-pp.x)<=9&&Math.abs(y-pp.y)<=7){const L=state.addLog||(state.addLog=[]);const df=definitions.get(id);L.push({h:new Date().toTimeString().slice(0,8),x:x-pp.x,y:y-pp.y,z,id,ex,st:!!(df&&df.isStackable),liq:!!(df&&df.isLiquidPool)});if(L.length>20)L.shift();}}catch(_){} touched=true; break; }
+          case 107: { const x=r.u16(),y=r.u16(),z=r.u8(),index=r.u8(),id=r.u16(); if(state.thingExtra) r.u16(); replaceStackItem(r,x,y,z,index,id); try{const pp=state.position;if(pp&&Math.abs(x-pp.x)<=9&&Math.abs(y-pp.y)<=7){const L=state.addLog||(state.addLog=[]);const df=definitions.get(id);L.push({h:new Date().toTimeString().slice(0,8),op:107,x:x-pp.x,y:y-pp.y,z,i:index,id,st:!!(df&&df.isStackable),liq:!!(df&&df.isLiquidPool)});if(L.length>20)L.shift();}}catch(_){} touched=true; break; }
           case 108: { const x=r.u16(),y=r.u16(),z=r.u8(),index=r.u8(),tile=getTile(x,y,z); if(tile && index<tile.order.length){tile.order.splice(index,1);syncTile(tile);state.tileUpdates++;} touched=true; break; }
           case 109: { const sx=r.u16(),sy=r.u16(),sz=r.u8(),index=r.u8(),tx=r.u16(),ty=r.u16(),tz=r.u8(); handleMoveCreature(r,sx,sy,sz,index,tx,ty,tz); touched=true; break; }
           case 131: r.skip(state.extLevel>=37?7:6); break; // magic effect (ext 37+: tipo de 2 bytes)
@@ -3334,7 +3335,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v2.1</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v2.2</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -11539,6 +11540,7 @@ window.__omloNativeFollowDiagnostics = () => ({
       }
     }
     st.spSeen=seen;st.spCovered=cov;st.spOcc=occN;
+    try{const P=[];for(let dx=-3;dx<=3;dx++)for(let dy=-3;dy<=3;dy++){const t=mt.getTileWorld(p.x+dx,p.y+dy,p.z);if(!t)continue;const ids2=stackIds(mt,p.x+dx,p.y+dy,p.z);if((t.creatures&&t.creatures.length)||ids2.some(i=>{const d=defOf(i);return d&&d.isLiquidPool;}))P.push({dx,dy,c:(t.creatures||[]).length,ids:ids2.slice(-6)});}st.spStacks=P.slice(0,12);}catch(_){}
     if(spBase.size>2500)for(const k of spBase.keys()){const [kx,ky]=k.split(',').map(Number);if(Math.abs(kx-p.x)>12||Math.abs(ky-p.y)>12)spBase.delete(k);}
     return found.sort((a,b)=>dist(a,p)-dist(b,p));
   }
@@ -11945,7 +11947,7 @@ window.__omloNativeFollowDiagnostics = () => ({
   if(window.__omloBg)window.__omloBg.every(loop,450);else setInterval(loop,450);
   window.__omloCombat={config:cfg,
     ignorados:()=>[...badAtk.entries()].filter(([,b])=>b.until>Date.now()).map(([id,b])=>({id,name:b.name,seg:Math.round((b.until-Date.now())/1000)})),
-    spearDiag:()=>({pendientes:st.spPending||0,msg:st.spMsg||'',ids:[...spIds()],mano:cfg.spHand||5,fallos:st.spFail||0,registro:st.spLog||[],via:st.spVia||'',candidatos:st.spCand||[],aprendidos:cfg.spearIds||[],vistas:st.spSeen||0,tapadas:st.spCovered||0,ocupadas:st.spOcc||0,aparecidas:st.spAppeared||[],ignoradas:Object.keys(st.spSkip||{}).length,pausaHasta:st.spPauseUntil||0,lootWalk:cfg.lootWalk,chase:cfg.chase,modo:cfg.fightMode,monstruos:st.monsters.length}),
+    spearDiag:()=>({pendientes:st.spPending||0,msg:st.spMsg||'',ids:[...spIds()],mano:cfg.spHand||5,fallos:st.spFail||0,registro:st.spLog||[],via:st.spVia||'',candidatos:st.spCand||[],aprendidos:cfg.spearIds||[],vistas:st.spSeen||0,tapadas:st.spCovered||0,ocupadas:st.spOcc||0,aparecidas:st.spAppeared||[],pilas:st.spStacks||[],ignoradas:Object.keys(st.spSkip||{}).length,pausaHasta:st.spPauseUntil||0,lootWalk:cfg.lootWalk,chase:cfg.chase,modo:cfg.fightMode,monstruos:st.monsters.length}),
     setAttackKey:k=>{k=String(k||'').trim().toUpperCase();cfg.attackKey=k;cfg.method=k?'hotkey':'menu';st.keyFails=0;st.keyPressedAt=0;st.target=null;st.nextAttack=0;save();if(root){const a=root.querySelector('#omc-key'),b=root.querySelector('#omc-method');if(a)a.value=k;if(b)b.value=cfg.method;}},
     setFightMode:m=>{if(!['offensive','balanced','defensive'].includes(m))return;cfg.fightMode=m;st.nextMode=0;save();const sel=root&&root.querySelector('#omc-mode');if(sel)sel.value=m;},
     pickHand:hand=>{try{hand=Number(hand);const input=I();const row=input.equipment().find(r=>Number(r.slot)===hand);
