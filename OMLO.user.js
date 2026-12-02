@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 4.91.0 - Primibia (PC)
+// @name         OMLO Ordenado 4.92.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      4.91.0
+// @version      4.92.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3334,7 +3334,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v1.9</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v2.0</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -11575,6 +11575,17 @@ window.__omloNativeFollowDiagnostics = () => ({
         if(bag&&el)return act(1600,'Guardando la espada para volver a las lanzas…',()=>input.drag(el,bag,{ctrl:true}));
       }else{
         const q=pickList[0],key=q.x+','+q.y;
+        // Lanza justo bajo mis pies (no se puede arrastrar desde la casilla propia): me aparto un paso y la recojo desde la casilla vecina.
+        if(dist(q,p)===0&&(st.spFail||0)<3&&(st.spStep||0)<now&&!list.some(m=>dist(m,p)<=1)){
+          const ex=window.__omloExplorer;let best=null;
+          for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]]){
+            const n={x:p.x+dx,y:p.y+dy,z:p.z};
+            if(list.some(m=>m.x===n.x&&m.y===n.y&&m.z===n.z))continue;
+            let ok=true;try{ok=ex?.walkableAt?ex.walkableAt(n.x,n.y,n.z)!==false:true;}catch(_){}
+            if(ok){best=n;break;}
+          }
+          if(best){st.spStep=now+4000;st.spWalked=true;return act(1100,'Lanza bajo mis pies: me aparto un paso…',()=>input.click(best,{force:true}));}
+        }
         if(dist(q,p)>((st.spFail||0)>=3?0:1)){   // último intento (fase 3): pararse encima de la lanza y arrastrarla desde la propia casilla
           const w=(st.spWalk=st.spWalk||{});
           if((w[key]=(w[key]||0)+1)>6){const n=((st.spSkipN=st.spSkipN||{})[key]=(st.spSkipN[key]||0)+1);skip[key]=now+Math.min(600000,20000*Math.pow(3,n-1));w[key]=0;sp('No llego a esa lanza; la ignoro un rato.');return false;}
