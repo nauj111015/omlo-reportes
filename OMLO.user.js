@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 4.96.0 - Primibia (PC)
+// @name         OMLO Ordenado 4.97.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      4.96.0
+// @version      4.97.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3341,7 +3341,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v2.4</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v2.5</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -9698,6 +9698,18 @@ window.__omloNativeFollowDiagnostics = () => ({
     await confirmAmount();
     return true;
   }
+  // Arrastre con eventos táctiles (como tu dedo): el cliente puede tratar distinto el toque y el ratón cuando hay otro personaje en la casilla.
+  async function touchDrag(from,to,o={}){
+    const a=point(from),b=point(to);if(!a||!b||typeof Touch==='undefined')return false;
+    blurTyping();await spacing();
+    const mk=(el,p)=>new Touch({identifier:7,target:el,clientX:p.x,clientY:p.y,pageX:p.x,pageY:p.y,screenX:p.x,screenY:p.y,radiusX:6,radiusY:6,force:1});
+    const te=(type,el,p,end)=>{const t=mk(el,p);el.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,composed:true,view:window,touches:end?[]:[t],targetTouches:end?[]:[t],changedTouches:[t]}));};
+    const pe=(type,el,p)=>{try{el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,composed:true,pointerId:7,pointerType:'touch',isPrimary:true,clientX:p.x,clientY:p.y,button:0,buttons:type==='pointerup'?0:1}));}catch(_){}};
+    pe('pointerdown',a.el,a);te('touchstart',a.el,a);await wait(220);
+    for(let i=1;i<=6;i++){const m={x:a.x+(b.x-a.x)*i/6,y:a.y+(b.y-a.y)*i/6};const el=document.elementFromPoint(m.x,m.y)||document.body;pe('pointermove',a.el,m);te('touchmove',a.el,m);await wait(40);}
+    pe('pointerup',b.el,b);te('touchend',a.el,b,true);
+    await wait(160);await confirmAmount();return true;
+  }
   // Si el cliente pregunta cuántas unidades mover, se acepta el máximo propuesto.
   async function confirmAmount(){
     for(const dlg of document.querySelectorAll('.tdlg-overlay')){
@@ -9853,7 +9865,7 @@ window.__omloNativeFollowDiagnostics = () => ({
     window.addEventListener('omlopip',syncPip);
     setInterval(()=>{syncPip();keepPanelReachable();},1500);
   }
-  window.__omloInput={version:'3.1',run,click,rightClick,drag,openMenu,menuAction,closeMenu,menuItems,detectControls,
+  window.__omloInput={version:'3.1',run,click,rightClick,drag,touchDrag,openMenu,menuAction,closeMenu,menuItems,detectControls,
     tilePoint,playerPos,containers,equipment,slotEl,bodyEl,equipEl,fingerprint,isCorpse,isBag,nameOf,creatures,visible,wait,
     busy:()=>busy>0,controls:()=>controls};
 
@@ -11602,19 +11614,21 @@ window.__omloNativeFollowDiagnostics = () => ({
           st.spWalked=true;
           return act(1100,'Yendo por una lanza ('+q.x+','+q.y+')…',()=>input.click({x:q.x,y:q.y,z:q.z},{force:true}));
         }
-        const bagC=input.containers().find(c=>input.isBag(c)),bagEl=bagC?(input.bodyEl(bagC.windowId)||input.slotEl(bagC.windowId,0)):null,toBag=!!bagEl&&((st.spFail||0)===0||(st.spFail||0)===3),before=count;
+        const bagC=input.containers().find(c=>input.isBag(c)),bagEl=bagC?(input.bodyEl(bagC.windowId)||input.slotEl(bagC.windowId,0)):null,toBag=!!bagEl,before=count;
         const mt0=window.__omloMapTranslator,ids0=spIds(),n0=mt0?stackIds(mt0,q.x,q.y,q.z).filter(v=>ids0.has(v)).length:-1;
         // 1.º: el botón nativo «touch to loot» + toque en la casilla (así se recogen las lanzas igual que el botín); si falla, se arrastra.
-        const stage=st.spFail||0,viaMenu=false,viaLoot=stage===2&&!!document.getElementById('mobile-loot-btn');   // orden: arrastre a la mochila (el que funciona) → arrastre a la mano → touch to loot
+        const stage=st.spFail||0,viaMenu=false,viaLoot=stage===9&&!!document.getElementById('mobile-loot-btn');   // orden: arrastre a la mochila (el que funciona) → arrastre a la mano → touch to loot
         if(viaLoot)await act(1000,'Recogiendo lanza (touch to loot)…',async()=>{const b=document.getElementById('mobile-loot-btn');try{b.click();}catch(_){}await input.wait(150);await input.click({x:q.x,y:q.y,z:q.z},{force:true});});
         else if(viaMenu)await act(1200,'Recogiendo lanza (menú)…',async()=>{const r=await input.menuAction({x:q.x,y:q.y,z:q.z},/pick|take|grab|recog|coger|tomar|loot/i);if(!r.ok)sp('Menú de la casilla: '+(r.options||[]).join(' | ')+' (sin opción de recoger)');});
+        else if(stage===1&&input.touchDrag)await act(1000,'Recogiendo lanza (arrastre táctil)…',()=>input.touchDrag(q,toBag?bagEl:el));
+        else if(stage===2)await act(1000,'Recogiendo lanza (sin Ctrl)…',()=>input.drag(q,toBag?bagEl:el,{}));
         else await act(1000,'Recogiendo lanza…',()=>input.drag(q,toBag?bagEl:el,{ctrl:true}));
         await input.wait(800);
         const r2=input.equipment().find(e=>Number(e.slot)===hand);
         const n1=mt0?stackIds(mt0,q.x,q.y,q.z).filter(v=>ids0.has(v)).length:-1;
         const gone=n0>=0&&n1>=0&&n1<n0;
         const ok=gone||(!viaLoot&&!viaMenu&&!toBag&&r2&&r2.occupied&&(!row?.occupied||(Number(r2.count)||0)>before));
-        st.spVia=viaLoot?'touch to loot':(viaMenu?'menú':(toBag?'mochila':'mano'));
+        st.spVia=viaLoot?'touch to loot':(viaMenu?'menú':(toBag?('mochila/'+(stage===1?'táctil':stage===2?'sin ctrl':'ctrl')):'mano'));
         st.spLastPickAt=Date.now();
         sp(ok?'Lanza recogida.':'Intento de recoger sin efecto (en mano '+before+'→'+(Number(r2?.count)||0)+', suelo '+n0+'→'+n1+').');
         if(ok){st.spFail=0;st.spFailRun=0;}
@@ -11623,7 +11637,7 @@ window.__omloNativeFollowDiagnostics = () => ({
           if(st.spFail>=4){
             const n=((st.spSkipN=st.spSkipN||{})[key]=(st.spSkipN[key]||0)+1);
             skip[key]=Date.now()+Math.min(600000,20000*Math.pow(3,n-1));st.spFail=0;
-            if((st.spFailRun=(st.spFailRun||0)+1)>=2){st.spPauseUntil=Date.now()+180000;st.spFailRun=0;sp('No puedo recoger lanzas (¿capacidad llena?). Sigo explorando; reintento en 3 min.');}
+            if((st.spFailRun=(st.spFailRun||0)+1)>=2){st.spPauseUntil=Date.now()+180000;st.spFailRun=0;sp('No logro recoger las lanzas (¿otro personaje encima o mochila llena?). Reintento en 3 min.');}
             else sp('No pude recoger esa lanza; la ignoro un rato.');
           }
         }
