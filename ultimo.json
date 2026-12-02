@@ -1,6 +1,6 @@
 {
- "enviado": "2026-12-02T04:24:45.100Z",
- "motivo": "manual",
+ "enviado": "2026-12-02T04:25:42.255Z",
+ "motivo": "auto: 198 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 41,
@@ -13,10 +13,10 @@
   },
   "erroresMapa": {
    "parseErrors": 0,
-   "rechazados": 194,
+   "rechazados": 198,
    "porOpcode": {
     "145": 2,
-    "225": 186,
+    "225": 190,
     "236": 6
    },
    "muestrasRechazo": {
@@ -97,7 +97,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 527,
+   "segundos": 470,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -107,27 +107,27 @@
     "activo": true,
     "diag": {
      "pendientes": 0,
-     "msg": "Lanzas en mano: 4",
+     "msg": "Sin lanzas. Elige una espada de respaldo.",
      "ids": [
       3277
      ],
      "mano": 6,
      "fallos": 0,
      "registro": [
-      "01:23:40 Lanzas en mano: 5",
-      "01:23:51 Lanzas en mano: 4",
-      "01:23:53 Lanzas en mano: 3",
-      "01:23:55 Lanzas en mano: 2",
-      "01:23:57 Lanzas en mano: 1",
-      "01:23:59 Sin lanzas. Elige una espada de respaldo.",
-      "01:24:23 Lanzas en mano: 5",
-      "01:24:25 Lanzas en mano: 4",
-      "01:24:27 Lanzas en mano: 3",
-      "01:24:29 Lanzas en mano: 2",
       "01:24:31 Lanzas en mano: 1",
       "01:24:33 Sin lanzas. Elige una espada de respaldo.",
       "01:24:41 Lanzas en mano: 5",
-      "01:24:43 Lanzas en mano: 4"
+      "01:24:43 Lanzas en mano: 4",
+      "01:24:45 Lanzas en mano: 3",
+      "01:24:47 Lanzas en mano: 2",
+      "01:24:49 Lanzas en mano: 1",
+      "01:25:03 Sin lanzas. Elige una espada de respaldo.",
+      "01:25:24 Lanzas en mano: 5",
+      "01:25:26 Lanzas en mano: 4",
+      "01:25:28 Lanzas en mano: 3",
+      "01:25:30 Lanzas en mano: 2",
+      "01:25:32 Lanzas en mano: 1",
+      "01:25:34 Sin lanzas. Elige una espada de respaldo."
      ],
      "via": "",
      "candidatos": [
@@ -161,14 +161,14 @@
     "explorador": false,
     "nota": "entrenando quieto: ataca, recoge y rearma",
     "municion": "ID 3277",
-    "msg": "Lanzas en mano: 4"
+    "msg": "Sin lanzas. Elige una espada de respaldo."
    },
    "pantalla": {
     "activo": true,
     "soportado": true,
     "nota": "pantalla fija encendida",
-    "intentos": 10,
-    "logrados": 10,
+    "intentos": 11,
+    "logrados": 11,
     "bloqueado": true
    },
    "presencia": {
@@ -442,13 +442,13 @@
     "activo": false,
     "tecla": "F10",
     "umbral": 300,
-    "segundos": 527,
+    "segundos": 470,
     "pulsaciones": 3,
     "fallos": 0,
     "nota": "apagado",
     "metodo": "tecla",
     "casilleroEncontrado": true,
-    "textoFood": "08:47",
+    "textoFood": "07:50",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -505,7 +505,7 @@
   "curacion": {
    "version": "1.0.0",
    "enabled": true,
-   "status": "healthy-95.8%",
+   "status": "healthy-97.9%",
    "lastError": null,
    "casts": 7,
    "mobileAdapterEnabled": false,
@@ -519,14 +519,14 @@
    },
    "claves": {
     "state": {
-     "health": 273,
-     "maxHealth": 285,
+     "health": 280,
+     "maxHealth": 286,
      "mana": 185,
      "maxMana": 185,
      "level": 18,
      "magicLevel": 6,
      "experience": 72895,
-     "capacity": 22
+     "capacity": 102
     },
     "player": {
      "id": 6254
@@ -541,11 +541,11 @@
     }
    },
    "vitales": {
-    "hp": 273,
-    "maxHp": 285,
+    "hp": 280,
+    "maxHp": 286,
     "mana": 185,
     "maxMana": 185,
-    "hpPercent": 95.78947368421052,
+    "hpPercent": 97.9020979020979,
     "manaPercent": 100,
     "fuenteMax": "cliente"
    },
@@ -625,8 +625,8 @@
    "activa": true,
    "alarmaSonando": false,
    "silenciada": false,
-   "vida": 273,
-   "nota": "vida 273 (alarma ≤ 143)",
+   "vida": 280,
+   "nota": "vida 280 (alarma ≤ 143)",
    "alarmas": 0,
    "umbral": 50,
    "unidad": "%",
@@ -653,7 +653,7 @@
    "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
    "mana": 185,
    "manaMax": 185,
-   "comida": 527,
+   "comida": 470,
    "manoVacia": false,
    "blankRune": false,
    "mochilaIds": [
