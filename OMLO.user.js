@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.03.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.04.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.03.0
+// @version      5.04.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3343,7 +3343,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.1</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.2</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -11666,7 +11666,7 @@ window.__omloNativeFollowDiagnostics = () => ({
           return act(1100,'Yendo por una lanza ('+q.x+','+q.y+')…',()=>input.click({x:q.x,y:q.y,z:q.z},{force:true}));
         }
         const bagC=input.containers().find(c=>input.isBag(c)),bagEl=bagC?(input.bodyEl(bagC.windowId)||input.slotEl(bagC.windowId,0)):null,toBag=!!bagEl,before=count;
-        const mt0=window.__omloMapTranslator,ids0=spIds(),n0=mt0?stackIds(mt0,q.x,q.y,q.z).filter(v=>ids0.has(v)).length:-1;
+        const bag0=!!findWeapon(cfg.spearWeapon),mt0=window.__omloMapTranslator,ids0=spIds(),n0=mt0?stackIds(mt0,q.x,q.y,q.z).filter(v=>ids0.has(v)).length:-1;
         // 1.º: el botón nativo «touch to loot» + toque en la casilla (así se recogen las lanzas igual que el botín); si falla, se arrastra.
         const stage=st.spFail||0,viaMenu=false,viaLoot=stage===9&&!!document.getElementById('mobile-loot-btn');   // orden: arrastre a la mochila (el que funciona) → arrastre a la mano → touch to loot
         if(viaLoot)await act(1000,'Recogiendo lanza (touch to loot)…',async()=>{const b=document.getElementById('mobile-loot-btn');try{b.click();}catch(_){}await input.wait(150);await input.click({x:q.x,y:q.y,z:q.z},{force:true});});
@@ -11675,10 +11675,10 @@ window.__omloNativeFollowDiagnostics = () => ({
         else if(stage===2)await act(1000,'Recogiendo lanza (sin Ctrl)…',()=>input.drag(q,toBag?bagEl:el,{}));
         else if(stage===0&&input.learned&&input.learned())await act(1000,'Recogiendo lanza (como tú lo haces)…',()=>input.dragLearned(q,toBag?bagEl:el));
         else await act(1000,'Recogiendo lanza…',()=>input.drag(q,toBag?bagEl:el,{ctrl:true}));
-        await input.wait(800);
+        await input.wait(1100);
         const r2=input.equipment().find(e=>Number(e.slot)===hand);
         const n1=mt0?stackIds(mt0,q.x,q.y,q.z).filter(v=>ids0.has(v)).length:-1;
-        const gone=n0>=0&&n1>=0&&n1<n0;
+        const bag1=!!findWeapon(cfg.spearWeapon),gone=(n0>=0&&n1>=0&&n1<n0)||(!bag0&&bag1);   // o: antes no había lanzas en la mochila y ahora sí
         const ok=gone||(!viaLoot&&!viaMenu&&!toBag&&r2&&r2.occupied&&(!row?.occupied||(Number(r2.count)||0)>before));
         st.spVia=viaLoot?'touch to loot':(viaMenu?'menú':(toBag?('mochila/'+(stage===1?'táctil':stage===2?'sin ctrl':'ctrl')):'mano'));
         st.spLastPickAt=Date.now();
@@ -11689,7 +11689,7 @@ window.__omloNativeFollowDiagnostics = () => ({
           if(st.spFail>=4){
             const n=((st.spSkipN=st.spSkipN||{})[key]=(st.spSkipN[key]||0)+1);
             skip[key]=Date.now()+Math.min(600000,20000*Math.pow(3,n-1));st.spFail=0;
-            if((st.spFailRun=(st.spFailRun||0)+1)>=2){st.spPauseUntil=Date.now()+180000;st.spFailRun=0;sp('No logro recoger las lanzas (¿otro personaje encima o mochila llena?). Reintento en 3 min.');}
+            if((st.spFailRun=(st.spFailRun||0)+1)>=2){st.spPauseUntil=Date.now()+45000;st.spFailRun=0;sp('No logro recoger las lanzas (¿otro personaje encima o mochila llena?). Reintento en 45 s.');}
             else sp('No pude recoger esa lanza; la ignoro un rato.');
           }
         }
