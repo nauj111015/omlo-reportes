@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.05.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.06.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.05.0
+// @version      5.06.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3343,7 +3343,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.3</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.4</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -11246,7 +11246,7 @@ window.__omloNativeFollowDiagnostics = () => ({
   const LOOT_STORE='omlo.loot.allowed.v1';
   const cfg={attack:false,method:'hotkey',attackKey:'',spellKey:'',keyMs:2000,maxDist:5,names:'',fightMode:'offensive',chase:'keep',loot:false,lootMode:'click',lootKey:'',lootWalk:true,
     train:false,keep:2,trainMode:'defensive',reduceMode:'offensive',hand:6,trainWeapon:null,reduceWeapon:null,
-    spearOn:false,spearWeapon:null,swordWeapon:null,spearIds:[],spHand:6,spearKey:'F12'};
+    spearOn:false,spearWeapon:null,swordWeapon:null,spearIds:[],spHand:6,spearKey:''};
   try{Object.assign(cfg,JSON.parse(localStorage.getItem(STORE)||'{}'));}catch(_){}
   cfg.attack=false;cfg.train=false;cfg.spearOn=false; // nunca arrancan solos al recargar la página
   const save=()=>{try{localStorage.setItem(STORE,JSON.stringify({...cfg,attack:false,train:false,spearOn:false}));}catch(_){}};
@@ -11625,7 +11625,7 @@ window.__omloNativeFollowDiagnostics = () => ({
     const isSpear=matches(cfg.spearWeapon,row,el),isSword=matches(cfg.swordWeapon,row,el),empty=!row?.occupied;
     const count=Number(row?.count)||0;
     // Equipar con la tecla del juego (por defecto F): se prueba y, si 3 veces seguidas no cambia nada en la mano, se vuelve a arrastrar.
-    const spKey=(cfg.spearKey===undefined||cfg.spearKey==='F'||(cfg.spearKey==='F9'&&!cfg.spKeyChosen)?'F12':String(cfg.spearKey||'')).trim().slice(0,3).toUpperCase();
+    const spKey=cfg.spKeyChosen?String(cfg.spearKey||'').trim().slice(0,3).toUpperCase():'';
     const keyEquip=()=>{
       if(!spKey)return null;
       if(st.spKeyFail>=3){if(now-(st.spKeyFailAt||0)<60000)return null;st.spKeyFail=0;}
@@ -11974,7 +11974,7 @@ window.__omloNativeFollowDiagnostics = () => ({
         <label class="omlo-field"><span>Lanza</span><button type="button" id="omc-pick-spear">Elegir</button></label>
         <label class="omlo-field"><span>Espada de respaldo</span><button type="button" id="omc-pick-sword">Elegir</button></label>
         <label class="omlo-field"><span>Mano del arma</span><select id="omc-sphand">${opt(6,'Izquierda')+opt(5,'Derecha')}</select></label>
-        <label class="omlo-field"><span>Tecla para equipar lanza</span><select id="omc-spkey"><option value="">Ninguna (arrastrar)</option>${[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>'<option value="F'+n+'">F'+n+'</option>').join('')}</select></label>
+        <label class="omlo-field"><span>Tecla para equipar lanza (vacía = arrastrar)</span><input id="omc-spkey" type="text" maxlength="3" placeholder="ej. F12" autocomplete="off" style="text-transform:uppercase"></label>
       </div>
       <div class="mb-small-note" id="omc-spstatus">Toca «Elegir» y luego la lanza (en tu mano). Haz lo mismo con la espada, que debe estar en una mochila abierta.</div>
       <div class="mb-label" style="margin-top:8px">Entrenamiento</div>
@@ -11993,7 +11993,7 @@ window.__omloNativeFollowDiagnostics = () => ({
     const $=s=>root.querySelector(s);
     $('#omc-attack').checked=cfg.attack;$('#omc-dist').value=cfg.maxDist;$('#omc-mode').value=cfg.fightMode;$('#omc-chase').value=cfg.chase;
     $('#omc-names').value=cfg.names;$('#omc-method').value=cfg.method;$('#omc-key').value=cfg.attackKey;$('#omc-key2').value=cfg.spellKey;$('#omc-keyms').value=String((cfg.keyMs||2000)/1000);$('#omc-loot').checked=cfg.loot;$('#omc-walk').checked=cfg.lootWalk;$('#omc-lootmode').value=cfg.lootMode;$('#omc-lootkey').value=cfg.lootKey;$('#omc-train').checked=cfg.train;
-    $('#omc-spear').checked=cfg.spearOn;$('#omc-sphand').value=String(cfg.spHand);$('#omc-spkey').value=(cfg.spearKey===undefined||cfg.spearKey==='F'||cfg.spearKey==='F9'&&!cfg.spKeyChosen)?'F12':String(cfg.spearKey||'');
+    $('#omc-spear').checked=cfg.spearOn;$('#omc-sphand').value=String(cfg.spHand);$('#omc-spkey').value=cfg.spKeyChosen?String(cfg.spearKey||''):'';
     $('#omc-keep').value=cfg.keep;$('#omc-hand').value=String(cfg.hand);$('#omc-tmode').value=cfg.trainMode;$('#omc-rmode').value=cfg.reduceMode;
     const onOff=()=>{st.target=null;st.nextAttack=0;st.nextWeapon=0;
       if(cfg.attack||cfg.train){try{window.minibiaBot?.attack?.stop?.();}catch(_){}say('Activado.');}else say('Desactivado.');};
@@ -12003,7 +12003,7 @@ window.__omloNativeFollowDiagnostics = () => ({
       // Es la misma función que la tarjeta «Spears y munición»: si una se enciende, la otra se apaga para que no se pisen.
       if(cfg.spearOn){try{window.__omloAutoAmmoStop?.('se usa el sistema de lanzas del paladín');}catch(_){}}
       const sp=root.querySelector('#omc-spstatus');if(sp)sp.textContent=st.spMsg;};
-    $('#omc-spkey').onchange=e=>{cfg.spearKey=e.target.value;cfg.spKeyChosen=true;save();e.target.blur();};
+    $('#omc-spkey').oninput=e=>{const v=String(e.target.value||'').trim().toUpperCase();cfg.spearKey=v;cfg.spKeyChosen=true;st.spKeyFail=0;save();};
     $('#omc-sphand').onchange=e=>{cfg.spHand=Number(e.target.value);save();e.target.blur();};
     for(const w of ['spear','sword'])$('#omc-pick-'+w).onclick=e=>{e.preventDefault();if(st.capture)finishCapture(null);else startCapture(w,e.currentTarget);};
     $('#omc-dist').onchange=e=>{cfg.maxDist=Math.max(1,Math.min(7,Math.round(Number(e.target.value)||5)));e.target.value=cfg.maxDist;save();};
