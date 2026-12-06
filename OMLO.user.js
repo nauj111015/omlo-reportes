@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.06.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.07.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.06.0
+// @version      5.07.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3343,7 +3343,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.4</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.5</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -11717,8 +11717,7 @@ window.__omloNativeFollowDiagnostics = () => ({
       st.spHome={x:p.x,y:p.y,z:p.z};st.spHomeTry=0;st.spWalked=false;
     }
     if(st.spHome&&dist(st.spHome,p)===0){st.spHomeTry=0;st.spWalked=false;}
-    // 1b) quedan pocas lanzas en la mano y hay más en la mochila (las recogidas del suelo van a la mochila): se pasan a la mano
-    if(isSpear&&count<=2&&el){const src0=findWeapon(cfg.spearWeapon);if(src0){const k=keyEquip();if(k)return k==='wait'?true:k;return act(1800,'Pasando lanzas de la mochila a la mano…',()=>input.drag(src0,el,{ctrl:true}));}}
+    // (Ya no se rellenan lanzas con la mano ocupada: solo se equipa cuando la mano queda vacía, para no desequipar nada.)
     // 1c) a ciegas: mano vacía y ninguna lanza en la mochila → se arrastra a la mochila desde donde cayó el último tiro, vea el bot algo o no
     if(empty&&!isSword&&safe&&input.dragLearned&&!findWeapon(cfg.spearWeapon)&&now>=(st.spBlindAt||0)&&now>=(st.spBlindPause||0)){
       let tgt=null;try{const ls=window.__omloMapTranslator?.getLastShot?.();if(ls&&ls.z===p.z&&Math.abs(ls.x-p.x)<=7&&Math.abs(ls.y-p.y)<=5&&Date.now()-ls.t<600000)tgt={x:ls.x,y:ls.y,z:ls.z};}catch(_){}
