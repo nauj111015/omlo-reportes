@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.07.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.08.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.07.0
+// @version      5.08.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3343,7 +3343,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.5</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.6</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -12069,6 +12069,8 @@ window.__omloNativeFollowDiagnostics = () => ({
       cfg.spearWeapon={itemId:Number(row.itemId)||null,name:input.nameOf(row)||(row.itemId?'ID '+row.itemId:'arma elegida'),fps:fp?[fp]:[],thumb:thumbOf(el)};
       cfg.spHand=hand;cfg.spearIds=[];save();say('Arma de lanza: '+cfg.spearWeapon.name);paintWeapons();return {ok:true,msg:cfg.spearWeapon.name};}catch(e){return {ok:false,msg:String(e&&e.message||e)};}},
     handItems:()=>{try{const input=I();return [5,6].map(h=>{const r=input.equipment().find(x=>Number(x.slot)===h);return r&&(r.occupied||r.itemId)?{hand:h,name:input.nameOf(r)||('ID '+r.itemId)}:{hand:h,name:null};});}catch(_){return [];}},
+    setSpearKey:v=>{cfg.spearKey=String(v||'').trim().toUpperCase().slice(0,3);cfg.spKeyChosen=true;st.spKeyFail=0;save();try{const i=root&&root.querySelector('#omc-spkey');if(i&&document.activeElement!==i)i.value=cfg.spearKey;}catch(_){}},
+    spearKeyValue:()=>cfg.spKeyChosen?String(cfg.spearKey||''):'',
     setSpear:v=>{cfg.spearOn=!!v;if(!cfg.spearOn){st.spOn=false;st.spHome=null;}st.spNext=0;st.spMsg=cfg.spearOn?'Activado.':'Desactivado.';const cb=root&&root.querySelector('#omc-spear');if(cb)cb.checked=cfg.spearOn;},
     setAttack:v=>{cfg.attack=!!v;st.target=null;st.nextAttack=0;st.keyFails=0;const cb=root&&root.querySelector('#omc-attack');if(cb)cb.checked=cfg.attack;say(cfg.attack?'Activado.':'Desactivado.');},
     // El CaveBot espera mientras se pelea o se lootea para no tironear del personaje.
@@ -13221,6 +13223,8 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
         '<div id="omlo-train-hands" style="display:flex;gap:6px;margin-bottom:6px"></div>' +
         '<div style="margin-bottom:4px">Tecla de ataque (ej. F2, la que tienes en tu barra; vacío = menú del juego):</div>' +
         '<input id="omlo-train-key" type="text" maxlength="3" placeholder="F2" style="width:100%;padding:8px;margin-bottom:6px;font-size:16px;color:#000;background:#fff;box-sizing:border-box">' +
+        '<div style="margin-bottom:4px">Tecla para equipar la lanza cuando la mano quede vacía (ej. F5; vacío = arrastrar desde la mochila):</div>' +
+        '<input id="omlo-train-spkey" type="text" maxlength="3" placeholder="F5" autocomplete="off" style="width:100%;padding:8px;margin-bottom:6px;font-size:16px;color:#000;background:#fff;box-sizing:border-box;text-transform:uppercase">' +
         '<div style="margin-bottom:4px">Modo de combate al entrenar:</div>' +
         '<select id="omlo-train-mode" style="width:100%;padding:8px;margin-bottom:6px"><option value="offensive">Full attack</option><option value="balanced">Equilibrado</option><option value="defensive">Full defense</option></select>' +
         '<button id="omlo-train-pick" type="button" style="width:100%;padding:8px;margin-bottom:6px">…o tocar un objeto de la mochila (15 s)</button>' +
@@ -13230,6 +13234,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       card.querySelector('#omlo-train-sw').onclick = () => { toggle(); render(); };
       card.querySelector('#omlo-train-pick').onclick = () => { st.note = 'toca la lanza o piedra que tienes en la mano'; document.getElementById('omc-pick-spear')?.click(); render(); };
       card.querySelector('#omlo-train-key').onchange = ev => { C()?.setAttackKey?.(ev.target.value); st.note = ev.target.value ? 'ataca con la tecla ' + ev.target.value.toUpperCase() : 'ataca con el menú del juego'; };
+      card.querySelector('#omlo-train-spkey').oninput = ev => { C()?.setSpearKey?.(ev.target.value); st.note = ev.target.value.trim() ? 'equipa la lanza con la tecla ' + ev.target.value.toUpperCase() : 'equipa arrastrando desde la mochila'; };
       card.querySelector('#omlo-train-mode').onchange = ev => { C()?.setFightMode?.(ev.target.value); };
       card.querySelector('#omlo-train-hands').onclick = ev => {
         const b = ev.target.closest('button[data-hand]'); if (!b) return;
@@ -13247,6 +13252,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     paint(sw, v);
     const c = C(), w = c?.config.spearWeapon;
     const ki = card.querySelector('#omlo-train-key'); if (ki && c && document.activeElement !== ki && ki.value.toUpperCase() !== String(c.config.attackKey || '').toUpperCase()) ki.value = c.config.attackKey || '';
+    const sk = card.querySelector('#omlo-train-spkey'); if (sk && c && document.activeElement !== sk) { const cv = c.spearKeyValue ? c.spearKeyValue() : ''; if (sk.value.toUpperCase() !== cv.toUpperCase()) sk.value = cv; }
     const ms = card.querySelector('#omlo-train-mode'); if (ms && c && document.activeElement !== ms && ms.value !== c.config.fightMode) ms.value = c.config.fightMode;
     const im = card.querySelector('#omlo-train-img');
     let th = w?.thumb || null;
