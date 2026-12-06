@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.04.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.05.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.04.0
+// @version      5.05.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -727,7 +727,7 @@
           }
           case 172: r.u16(); r.str(); break; // status text
           case 144: case 145: r.skip(5); break; // calavera / escudo de grupo de una criatura: id(u32)+valor(u8)
-          case 224: r.skip(53); break; // estado de grupo/experiencia: tamaño fijo, siempre al final del paquete
+          case 224: r.p=r.b.length; break; // estado de grupo/experiencia: tamaño fijo, siempre al final del paquete
           case 225: { const n=r.u8(); for(let k=0;k<n;k++){ r.skip(4); const l=r.u16(); r.skip(l+22); } if(r.remaining>0) r.skip(1); break; } // lista de grupo (party)
           case 160: r.skip(state.extLevel>=32?29:20); break; // player stats (ext>=32: 9 bytes más)
           case 133: { const n0=state.extLevel>=37?12:11; const p0=r.p; try{ r.u16();r.u16();r.u8(); const tx=r.u16(),ty=r.u16(),tz=r.u8(); state.lastShot={x:tx,y:ty,z:tz,t:Date.now()}; }catch(_){} r.p=p0; r.skip(n0); break; } // projectile effect (ext 37+: tipo de 2 bytes)
@@ -3343,7 +3343,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.2</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.3</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -11360,6 +11360,21 @@ window.__omloNativeFollowDiagnostics = () => ({
     st.capture={which,button,until:Date.now()+15000};
     button.textContent='Toca el arma…';
     say('Toca el arma en tu mochila o en tu mano (15 s).');
+    // Si el toque no llega (cambia la interfaz del juego), tras 7 s se elige sola: lo que hay en la mano o, si no, la lanza (id 3277) de la mochila.
+    if(which==='spear'){
+      const capRef=st.capture;
+      setTimeout(()=>{
+        try{
+          if(st.capture!==capRef)return;
+          const input=I(),hand=Number(cfg.spHand)||6,mk=(r,el)=>{let fp=null;try{fp=el?input.fingerprint(el):null;}catch(_){}return {itemId:Number(r.itemId)||null,name:input.nameOf(r)||('ID '+r.itemId),fps:fp?[fp]:[],thumb:el?thumbOf(el):null};};
+          let spec=null;
+          const row=input.equipment().find(r=>Number(r.slot)===hand);
+          if(row&&row.occupied&&row.itemId)spec=mk(row,input.equipEl(hand));
+          if(!spec){for(const c of input.containers()){for(const sl of (c.slots||[])){if(sl.occupied&&Number(sl.itemId)===3277){spec=mk(sl,input.slotEl(c.windowId,sl.slot));break;}}if(spec)break;}}
+          if(spec)finishCapture(spec);else say('No encuentro ninguna lanza en la mano ni en la mochila abierta.');
+        }catch(_){}
+      },7000);
+    }
   }
   function onCaptureEvent(e){
     const cap=st.capture;if(!cap||!e.isTrusted)return;
