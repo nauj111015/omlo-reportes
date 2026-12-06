@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.08.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.09.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.08.0
+// @version      5.09.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3343,7 +3343,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.6</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.7</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -11967,6 +11967,7 @@ window.__omloNativeFollowDiagnostics = () => ({
         <label class="omlo-field"><span>Tecla de loot</span><input id="omc-lootkey" maxlength="3" placeholder="F9"></label>
       </div>
       <label class="mb-toggle"><input type="checkbox" id="omc-walk"><span>Caminar hasta el cadáver</span></label>
+      <div id="omc-spear-hidden" style="display:none" aria-hidden="true">
       <div class="mb-label" style="margin-top:8px">Lanzas (paladín)</div>
       <label class="mb-toggle"><input type="checkbox" id="omc-spear"><span>Recoger lanzas del suelo y rearmar</span></label>
       <div class="omt-grid">
@@ -11976,6 +11977,7 @@ window.__omloNativeFollowDiagnostics = () => ({
         <label class="omlo-field"><span>Tecla para equipar lanza (vacía = arrastrar)</span><input id="omc-spkey" type="text" maxlength="3" placeholder="ej. F12" autocomplete="off" style="text-transform:uppercase"></label>
       </div>
       <div class="mb-small-note" id="omc-spstatus">Toca «Elegir» y luego la lanza (en tu mano). Haz lo mismo con la espada, que debe estar en una mochila abierta.</div>
+      </div>
       <div class="mb-label" style="margin-top:8px">Entrenamiento</div>
       <label class="mb-toggle"><input type="checkbox" id="omc-train"><span>Activar entrenamiento</span></label>
       <div class="omt-grid">
