@@ -1,9 +1,9 @@
 {
- "enviado": "2026-12-02T23:21:23.072Z",
- "motivo": "auto: 840 errores nuevos",
+ "enviado": "2026-12-06T18:53:41.014Z",
+ "motivo": "auto: 1 errores nuevos",
  "resumen": {
   "version": "3.2.4",
-  "ext": 41,
+  "ext": 49,
   "mapLoads": 1,
   "tiles": 1585,
   "posicion": {
@@ -12,65 +12,46 @@
    "z": 9
   },
   "erroresMapa": {
-   "parseErrors": 0,
-   "rechazados": 865,
-   "porOpcode": {
-    "224": 221,
-    "225": 644
-   },
-   "muestrasRechazo": {
-    "224": {
-     "at": 0,
-     "len": 54,
-     "hex": "e0 4b 02 00 00 02 6e 18 00 00 02 6e 18 00 00 01 00 00 00 00 35 07 00 00 00 00 00 00 9e 01",
-     "marca": 0,
-     "trail": [
-      "224@0"
-     ],
-     "ini": "e0 4b 02 00 00 02 6e 18 00 00 02 6e"
-    },
-    "225": {
-     "at": 0,
-     "len": 124,
-     "hex": "e1 02 6e 18 00 00 04 00 4e 61 75 6a 07 02 12 00 64 64 62 7f d1 7c 09 04 02 cc 03 72 7e 7e",
-     "marca": 0,
-     "trail": [
-      "225@0"
-     ],
-     "ini": "e1 02 6e 18 00 00 04 00 4e 61 75 6a"
-    }
-   },
-   "paquetesCompletos": [
+   "parseErrors": 1,
+   "rechazados": 0,
+   "porOpcode": {},
+   "muestrasRechazo": {},
+   "paquetesCompletos": [],
+   "ultimosAgregados": [
     {
-     "op": 224,
-     "at": 0,
-     "ext": 41,
-     "extra": true,
-     "pos": {
-      "x": 32610,
-      "y": 31952,
-      "z": 9
-     },
-     "hex": "e04b020000026e180000026e180000010000000035070000000000009e01000000190000010000000000000000000000000000000000"
+     "h": "15:53:09",
+     "x": 7,
+     "y": -5,
+     "z": 7,
+     "id": 97,
+     "ex": 0,
+     "st": false,
+     "liq": false
     },
     {
-     "op": 225,
-     "at": 0,
-     "ext": 41,
-     "extra": true,
-     "pos": {
-      "x": 32610,
-      "y": 31952,
-      "z": 9
-     },
-     "hex": "e1026e18000004004e61756a070212006464627fd17c090402cc03727e7e00000000001900000700557a756d616b69050413005064627fd07c090302ce034e453a4c00000000e04d020000026e180000026e18000001000000003f070000000000009e01000000190000010000000000000000000000000000000000"
+     "h": "15:53:13",
+     "x": 7,
+     "y": -5,
+     "z": 7,
+     "id": 99,
+     "ex": 0,
+     "st": false,
+     "liq": false
     }
    ],
-   "ultimoError": null,
-   "ultimos": []
+   "tramasLanza": [],
+   "ultimoError": "packet underflow at 83 need 53/125",
+   "ultimos": [
+    {
+     "op": 224,
+     "at": 83,
+     "len": 125,
+     "hex": "b4 16 19 00 55 7a 75 6d 61 6b 69 20 68 61 73 20 62 65 65 6e 20 69 6e 76 69 74 65 64 2e 91 6e 18 00 00 04 90 6e 18 00 00 02 91 00 19 00 00 02 e1 01 6e 18 00 00 04 00 4e 61 75 6a 07 02 12 00 64 4c 62 7f d0 7c 09 04 02"
+    }
+   ]
   },
   "comida": {
-   "segundos": 610,
+   "segundos": 0,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -90,6 +71,10 @@
      "aprendidos": [],
      "vistas": 0,
      "tapadas": 0,
+     "ocupadas": 0,
+     "aparecidas": [],
+     "pilas": [],
+     "aprendido": null,
      "ignoradas": 0,
      "pausaHasta": 0,
      "lootWalk": true,
@@ -98,7 +83,7 @@
      "monstruos": 0
     },
     "explorador": false,
-    "nota": "",
+    "nota": "Primero toca «Elegir lanza o piedra» y toca el objeto que usas.",
     "municion": null,
     "msg": ""
    },
@@ -106,9 +91,9 @@
     "activo": true,
     "soportado": true,
     "nota": "pantalla fija encendida",
-    "intentos": 1,
-    "logrados": 1,
-    "bloqueado": true
+    "intentos": 4,
+    "logrados": 4,
+    "bloqueado": false
    },
    "presencia": {
     "active": false,
@@ -290,56 +275,32 @@
      {
       "w": 0,
       "s": 0,
-      "id": 3152,
-      "fp": "1hsyv6u:337"
+      "id": 3277,
+      "fp": "8ro1t0:116"
      },
      {
       "w": 0,
       "s": 1,
-      "id": 3152,
-      "fp": "1hsyv6u:337"
+      "id": 3457,
+      "fp": "1vfnhuv:242"
      },
      {
       "w": 0,
       "s": 2,
-      "id": 3152,
-      "fp": "1hsyv6u:337"
+      "id": 3577,
+      "fp": "qhktbc:394"
      },
      {
       "w": 0,
       "s": 3,
-      "id": 3152,
-      "fp": "1hsyv6u:337"
+      "id": 2870,
+      "fp": "1dq8hu:592"
      },
      {
       "w": 0,
       "s": 4,
-      "id": 3152,
-      "fp": "1hsyv6u:337"
-     },
-     {
-      "w": 0,
-      "s": 5,
-      "id": 3152,
-      "fp": "1hsyv6u:337"
-     },
-     {
-      "w": 0,
-      "s": 6,
-      "id": 3152,
-      "fp": "1hsyv6u:337"
-     },
-     {
-      "w": 0,
-      "s": 7,
-      "id": 3152,
-      "fp": "1hsyv6u:337"
-     },
-     {
-      "w": 0,
-      "s": 8,
-      "id": 3577,
-      "fp": "1surxaj:677"
+      "id": 3003,
+      "fp": "1u16wu9:505"
      }
     ]
    },
@@ -347,13 +308,13 @@
     "activo": true,
     "tecla": "F10",
     "umbral": 500,
-    "segundos": 610,
-    "pulsaciones": 6,
-    "fallos": 0,
-    "nota": "Food ok",
+    "segundos": 0,
+    "pulsaciones": 4,
+    "fallos": 1,
+    "nota": "esperando reintento",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "10:10",
+    "textoFood": "00:00",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -387,14 +348,16 @@
   },
   "combate": {
    "ignorados": [],
-   "historial": [],
+   "historial": [
+    "15:53:08 Toca el arma en tu mochila o en tu mano (15 s)."
+   ],
    "ataque": false,
    "loot": false,
    "lootMode": "key",
    "lootKey": "F12",
    "lootWalk": true,
    "cuerpos": 0,
-   "estado": "Desactivado.",
+   "estado": "Toca el arma en tu mochila o en tu mano (15 s).",
    "ultimoLoot": null,
    "monstruos": [],
    "objetivo": null,
@@ -404,34 +367,34 @@
   "curacion": {
    "version": "1.0.0",
    "enabled": true,
-   "status": "healthy-84.2%",
+   "status": "healthy-100.0%",
    "lastError": null,
-   "casts": 36,
+   "casts": 32,
    "mobileAdapterEnabled": false,
    "lastHotkey": {
-    "value": "F3",
-    "code": "F3",
-    "key": "F3",
+    "value": "F2",
+    "code": "F2",
+    "key": "F2",
     "mobileAdapterEnabled": false,
     "target": "game",
-    "at": 1796253578365
+    "at": 1796583169024
    },
    "claves": {
     "state": {
-     "health": 202,
-     "maxHealth": 240,
-     "mana": 315,
-     "maxMana": 315,
-     "level": 19,
-     "magicLevel": 13,
-     "experience": 88126,
-     "capacity": 122
+     "health": 285,
+     "maxHealth": 285,
+     "mana": 141,
+     "maxMana": 184,
+     "level": 18,
+     "magicLevel": 7,
+     "experience": 76822,
+     "capacity": 117
     },
     "player": {
-     "id": 6400
+     "id": 6254
     },
     "noTrap": {
-     "id": 6400,
+     "id": 6254,
      "pos": [
       32610,
       31952,
@@ -440,12 +403,12 @@
     }
    },
    "vitales": {
-    "hp": 202,
-    "maxHp": 240,
-    "mana": 315,
+    "hp": 285,
+    "maxHp": 285,
+    "mana": 141,
     "maxMana": 315,
-    "hpPercent": 84.16666666666667,
-    "manaPercent": 100,
+    "hpPercent": 100,
+    "manaPercent": 44.761904761904766,
     "fuenteMax": "mana máx. manual"
    },
    "acciones": [
@@ -493,9 +456,9 @@
    "idsBarra": [
     "sidebar-manager-left=",
     "sidebar-manager-right=",
+    "skill-mana=141",
     "btn-managecontainers=",
     "bb-manage=",
-    "skill-mana=315",
     "omlo-heal-mana-0=",
     "omlo-heal-mana-1=",
     "omlo-heal-mana-2=",
@@ -508,15 +471,15 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": false
+    "firstInHealTab": true
    }
   },
   "descansoMana": {
    "activo": true,
-   "descansando": false,
-   "mana": 100,
-   "nota": "mana 100%: ok",
-   "descansos": 2,
+   "descansando": true,
+   "mana": 44.761904761904766,
+   "nota": "Descansando: mana 45% (vuelvo al 50%)",
+   "descansos": 1,
    "bajo": 20,
    "retomar": 50
   },
@@ -524,15 +487,15 @@
    "activa": true,
    "alarmaSonando": false,
    "silenciada": false,
-   "vida": 202,
-   "nota": "vida 202 (alarma ≤ 72)",
+   "vida": 285,
+   "nota": "vida 285 (alarma ≤ 86)",
    "alarmas": 0,
    "umbral": 30,
    "unidad": "%",
    "pausa": true,
    "audio": "running",
    "bgAudio": "running",
-   "sirena": "activo",
+   "sirena": "pausado",
    "sirenaUltimo": "nunca",
    "huecosDeTick": 0,
    "mayorHuecoMs": 0,
@@ -545,28 +508,24 @@
    "manaMin": 240,
    "busy": false,
    "nextAttemptAt": 0,
-   "lastAction": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
+   "lastAction": "Esperando mana: 141/240.",
    "lastError": null,
    "attempts": 0,
    "casts": 0,
-   "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
-   "mana": 315,
+   "listo": "Esperando mana: 141/240.",
+   "mana": 141,
    "manaMax": 315,
-   "comida": 610,
-   "manoVacia": false,
+   "comida": 0,
+   "manoVacia": true,
    "blankRune": false,
    "mochilaIds": [
-    3152,
-    3152,
-    3152,
-    3152,
-    3152,
-    3152,
-    3152,
-    3152,
-    3577
+    3277,
+    3457,
+    3577,
+    2870,
+    3003
    ],
-   "manoId": 3430,
+   "manoId": 0,
    "contenedores": 1,
    "chat": true,
    "tick": "function"
@@ -587,12 +546,12 @@
     ". 727Ww 727Ww+4463Ww 727Ww+4460Ww 727Ww+4460Ww 727Ww+4467Ww 101Ww+7650? 410Gg+7646? 410Gg+7646? 410Gg+7648? 410Gg 410Gg 410Gg+7650? 101Ww+7690? 101Ww+7648? 101Ww 101Ww 4403Gg+4466Ww 4394Gg+4468Ww 101Ww 101Ww",
     ". 727Ww 727Ww 727Ww 727Ww 727Ww+4457Ww 101Ww 101Ww 101Ww 101Ww+7676? 429Gg 429Gg 429Gg 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
     ". 727Ww+4458Ww 727Ww+4462Ww 727Ww 727Ww 727Ww+4463Ww 727Ww+4460Ww 727Ww+4467Ww 101Ww 101Ww+7645? 429Gg 429Gg 429Gg+7646? 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 727Ww+4466Ww 727Ww+4458Ww 727Ww+4458Ww 727Ww+4462Ww 727Ww 727Ww+4457Ww 101Ww 101Ww+7645?+2907 429Gg+3277+2889 429Gg 429Gg+1947 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww 101Ww 101Ww 727Ww+4461Ww 727Ww 727Ww+4457Ww 101Ww 101Ww+7645? 429Gg 429Gg 429Gg 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
+    ". 101Ww 727Ww+4466Ww 727Ww+4458Ww 727Ww+4458Ww 727Ww+4462Ww 727Ww 727Ww+4457Ww 101Ww 101Ww+7645?+2907 429Gg*C 429Gg 429Gg+1947 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
+    ". 101Ww 101Ww 101Ww 101Ww 727Ww+4461Ww 727Ww 727Ww+4457Ww 101Ww 101Ww+7645? 429Gg*C 429Gg 429Gg 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
     ". 101Ww 101Ww 101Ww 101Ww 727Ww+4466Ww 727Ww+4458Ww 727Ww+4468Ww 101Ww 101Ww+7650? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7649? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
     ". 101Ww+7647? 101Ww+7646? 101Ww+7682? 101Ww+7683? 101Ww+7679?+2928 101Ww+7688? 101Ww+7680?+2928 101Ww+7682? 101Ww+7683? 101Ww+7646? 101Ww+7654? 101Ww+7646? 101Ww+7688? 101Ww+7646?+2928 101Ww+7654? 101Ww+7682? 101Ww+7695? 101Ww+7695?+2928 101Ww+7683? 101Ww+7654?",
-    ". 101Ww+7645? 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg+7645? 409Gg 409Gg 409Gg+2491Ww 409Gg+7645? 409Gg+2491Ww 409Gg 409Gg 409Gg+2491Ww 409Gg+7645?",
-    ". 101Ww+7669? 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg+7645? 409Gg 409Gg 409Gg+2492Ww 409Gg+7645? 409Gg+2492Ww 409Gg 409Gg 409Gg+2492Ww 409Gg+7645?",
+    ". 101Ww+7645? 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg+7645? 409Gg 409Gg 409Gg+32477? 409Gg+7645? 409Gg+32477? 409Gg 409Gg 409Gg+32477? 409Gg+7645?",
+    ". 101Ww+7669? 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg+7645? 409Gg 409Gg 409Gg+32486? 409Gg+7645? 409Gg+32486? 409Gg 409Gg 409Gg+32486? 409Gg+7645?",
     ". 101Ww+7670? 410Gg 410Gg 410Gg+7710?+7846? 410Gg 410Gg 410Gg 410Gg+7710?+7846? 410Gg 410Gg 410Gg+7652? 409Gg+7646? 409Gg+7719? 409Gg+7646?+2928 409Gg+7653?+2598 409Gg+7646?+2598 409Gg+7646?+2928 409Gg+7719? 409Gg+7646? 409Gg+7649?+2930",
     ". 101Ww+7656?+2930 410Gg 410Gg 730Ww+2187Ww+7844? 410Gg 410Gg 410Gg 730Ww+2187Ww+7844? 410Gg 410Gg 410Gg+7645? 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg",
     ". 101Ww+7675? 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg+7717? 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg"
