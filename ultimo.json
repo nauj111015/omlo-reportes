@@ -1,6 +1,6 @@
 {
- "enviado": "2026-12-09T03:32:06.061Z",
- "motivo": "manual",
+ "enviado": "2026-12-09T03:32:32.673Z",
+ "motivo": "auto: 3 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 51,
@@ -214,7 +214,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 457,
+   "segundos": 452,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -255,10 +255,10 @@
    "pantalla": {
     "activo": true,
     "soportado": true,
-    "nota": "pantalla fija encendida",
-    "intentos": 3,
-    "logrados": 3,
-    "bloqueado": true
+    "nota": "pantalla no visible",
+    "intentos": 4,
+    "logrados": 4,
+    "bloqueado": false
    },
    "presencia": {
     "active": false,
@@ -420,13 +420,13 @@
     "activo": true,
     "tecla": "F11",
     "umbral": 300,
-    "segundos": 457,
+    "segundos": 452,
     "pulsaciones": 4,
     "fallos": 0,
     "nota": "Food ok",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "07:37",
+    "textoFood": "07:32",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -649,7 +649,7 @@
    "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
    "mana": 185,
    "manaMax": 315,
-   "comida": 457,
+   "comida": 452,
    "manoVacia": false,
    "blankRune": false,
    "mochilaIds": [
