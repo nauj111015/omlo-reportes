@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.26.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.27.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.26.0
+// @version      5.27.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -122,6 +122,7 @@
         explorador:{activo:c.running,pasos:c.steps,espera:c.holdReason,atasco:c.stuck,evitarRaras:c.avoidRare,plan:c.planStats,peligros:c.hazards,visitadas:c.visited,destino:c.target,tiposInseguros:c.unsafeTypes,casillasPeligro:c.hazards,log:String(c.log||'').split('\n').slice(-60)},
         paneles:(()=>{try{return window.__omloLayoutDiag?.();}catch(e){return String(e);}})(),
         flechas:(()=>{try{return window.__omloArrows?.status();}catch(e){return String(e);}})(),
+        camposDano:(()=>{try{return {ids:[...window.__omloFieldIds||[]]};}catch(e){return String(e);}})(),
         lootUI:{loot:document.getElementById('omc-loot')?.checked??null,caminar:document.getElementById('omc-walk')?.checked??null,maestro:window.__omloMaster?.status?.()?.apagado??null,presencia:window.__omloPresence?.status?.()?.active??null},
         combate:{ignorados:(()=>{try{return window.__omloCombat?.ignorados?.()}catch(_){return null}})(),historial:k.historial,ataque:k.attack,loot:k.loot,lootMode:k.lootMode,lootKey:k.lootKey,lootWalk:k.lootWalk,cuerpos:k.corpses,estado:k.status,ultimoLoot:k.lastNativeLoot,monstruos:k.monsters,objetivo:k.target,recuperaciones:k.recoveries,spearOn:k.spearOn},
         curacion:(()=>{try{return window.__omloAutoHealDiag?.()}catch(e){return String(e)}})(),descansoMana:(()=>{try{return window.__omloManaRest?.status?.()}catch(e){return String(e)}})(),alarmaVida:(()=>{try{return window.__omloLowHp?.status?.()}catch(e){return String(e)}})(),runas:(()=>{try{return window.__omloRuneDiag?.()}catch(e){return String(e)}})(),
@@ -11048,6 +11049,42 @@ window.__omloNativeFollowDiagnostics = () => ({
     } catch (_) {}
     creatureTiles = s;
   }
+  // Campos de daño en el piso (fuego, energía, veneno, fuego de monstruos): nunca se pisan.
+  // Se reconocen por una lista conocida, por forma en el DAT (objeto animado o con luz, que no es suelo ni pared ni se recoge)
+  // y por aprendizaje: si al pisar una casilla baja la vida de golpe, los objetos de esa casilla se vuelven «campo».
+  const FIELD_SEED = [1487, 1488, 1489, 1490, 1491, 1492, 1493, 1494, 1495, 1496, 1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1508];
+  const fieldIds = new Set(FIELD_SEED);
+  try { for (const id of JSON.parse(localStorage.getItem('omlo.fieldIds.v1') || '[]')) fieldIds.add(Number(id)); } catch (_) {}
+  const fieldGuess = new Map();
+  function isFieldItem(id, g) {
+    if (fieldIds.has(id)) return true;
+    if (!g) return false;
+    if (fieldGuess.has(id)) return fieldGuess.get(id);
+    const v = !g.isGround && !g.isUnpassable && !g.isPickupable && !g.isLiquidPool && !g.isContainer && !g.isStackable && !g.isHangable && !g.isFluidContainer
+      && !g.isUsable && !g.isMultiUse && !g.isWritable && (g.hasLight || g.isAnimateAlways) && g.layers <= 1 && g.width === 1 && g.height === 1;
+    fieldGuess.set(id, v);
+    return v;
+  }
+  window.__omloFieldIds = fieldIds;
+  const fieldLearn = { hp: null, at: 0, pos: null, moveAt: 0, learned: [] };
+  setInterval(() => {
+    try {
+      const v = window.__omloVitals?.(); const p = readPos(); if (!v || !p || !(v.hp >= 0) || !(v.maxHp > 0)) return;
+      const now = Date.now();
+      if (!fieldLearn.pos || fieldLearn.pos.x !== p.x || fieldLearn.pos.y !== p.y) { fieldLearn.pos = { x: p.x, y: p.y }; fieldLearn.moveAt = now; }
+      if (fieldLearn.hp != null && fieldLearn.hp - v.hp >= v.maxHp * 0.06 && now - fieldLearn.moveAt < 2500) {
+        const tile = tileAt(p.x, p.y, p.z), d = defs();
+        for (const it of tile?.items || []) {
+          const id = it.typeId, f = d?.get(id), g = datDef(id);
+          if (f?.isGround || g?.isGround || f?.isUnpassable || g?.isUnpassable || g?.isContainer || g?.isLiquidPool || g?.isPickupable || fieldIds.has(id)) continue;
+          fieldIds.add(id); fieldLearn.learned.push(id);
+          try { localStorage.setItem('omlo.fieldIds.v1', JSON.stringify([...fieldIds].filter(x => !FIELD_SEED.includes(x)))); } catch (_) {}
+          logLines.push(new Date().toLocaleTimeString() + '  Aprendí un campo de daño: objeto ' + id);
+        }
+      }
+      fieldLearn.hp = v.hp;
+    } catch (_) {}
+  }, 350);
   function walkable(x, y, z) {
     const k = key(x, y, z);
     if (strictUnknown && creatureTiles.has(k)) { planStats.creature = (planStats.creature || 0) + 1; return false; }
@@ -11064,6 +11101,7 @@ window.__omloNativeFollowDiagnostics = () => ({
       if (f?.isUnpassable || g?.isUnpassable || learnedBlock.has(id)) { planStats.wall++; return false; }
       // Objeto que ningún catálogo conoce y que nunca hemos pisado: se trata como obstáculo (rocas, bordes, muebles nuevos…).
       if (strictUnknown && !f && !g && !safeTypes.has(id)) { planStats.unknown = (planStats.unknown || 0) + 1; return false; }
+      if (isFieldItem(id, g)) { planStats.field = (planStats.field || 0) + 1; return false; }
       if (unsafeTypes.has(id) || KNOWN_FLOOR_CHANGE_TYPES.has(id)) { planStats.unsafe = (planStats.unsafe || 0) + 1; return false; }
       // Un suelo poco común y nunca pisado por nosotros puede ser una escalera, hueco o trampilla.
       if (avoidRare && f?.isGround && !safeTypes.has(id) && (typeCounts.get(id) || 0) < MIN_COMMON) { planStats.rare++; return false; }
