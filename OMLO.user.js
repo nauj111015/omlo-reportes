@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.16.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.17.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.16.0
+// @version      5.17.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3344,7 +3344,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v4.4</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v4.5</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -8601,6 +8601,8 @@ window.__omloNativeFollowDiagnostics = () => ({
       hunt.appendChild(lc);
     }
     { const lc = $('omlo-loot-card'); if (lc && hunt.lastElementChild !== lc) hunt.appendChild(lc); }
+    // Límite de comida cargada: eliminado (oculto y desactivado)
+    { const fc = $('omlo-food-cap-section'); if (fc) { hideEl(fc); if (config.food.enabled) { config.food.enabled = false; const cb = $('omlo-food-cap-enabled'); if (cb) cb.checked = false; saveConfig(); } } }
     // Mana Fluid antiguo (queda reemplazado por el de la tarjeta de curación)
     for (const el of Array.from(train.children)) {
       if (el.dataset.omloHide === '1') continue;
