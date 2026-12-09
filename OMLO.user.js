@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.18.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.19.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.18.0
+// @version      5.19.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3344,7 +3344,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v4.6</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v4.7</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -13246,7 +13246,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
 (() => {
   'use strict';
   const KEY = 'omlo.lowhp.v1';
-  const cfg = { enabled: true, low: 30, unit: 'pts', pause: true };
+  const cfg = { enabled: true, low: 30, unit: 'pts', pause: true, manaOn: false, manaLow: 15 };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (_) {} };
   const st = { active: false, muted: false, beeps: 0, lastBeep: 0, saved: null, note: 'listo', alarms: 0, hp: null, ctx: null };
@@ -13317,7 +13317,24 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       }
     }
   }
-  const run = () => { try { tick(); } catch (_) {} };
+  // Alarma de mana baja (mismo sonido y mismo audio de segundo plano que la de vida; no pausa el bot)
+  const sm = { active: false, beeps: 0, last: 0, alarms: 0, note: 'apagada', muted: false };
+  function manaTick() {
+    if (!cfg.manaOn) { sm.active = false; sm.note = 'apagada'; return; }
+    let v = null; try { v = window.__omloVitals?.(); } catch (_) {}
+    let pos = null; try { pos = window.__omloInput?.playerPos?.(); } catch (_) {}
+    if (!pos || !v || v.mana == null || !(v.maxMana > 0) || !st.since || Date.now() - st.since < 8000) { sm.note = 'esperando al personaje'; return; }
+    const pct = v.mana / v.maxMana * 100, now = Date.now();
+    if (!sm.active) {
+      sm.note = 'mana ' + Math.round(pct) + '% (alarma ≤ ' + cfg.manaLow + '%)';
+      if (pct <= cfg.manaLow) { sm.active = true; sm.muted = false; sm.beeps = 1; sm.last = now; sm.alarms++; beep(); try { document.title = '⚠ MANA BAJA · ' + document.title.replace(/^⚠ MANA BAJA · /, ''); } catch (_) {} }
+    } else {
+      sm.note = '⚠ MANA BAJA: ' + Math.round(pct) + '%';
+      if (!sm.muted && sm.beeps < 12 && now - sm.last > 3500) { beep(); sm.beeps++; sm.last = now; }
+      if (pct >= Math.min(100, cfg.manaLow + 15)) { sm.active = false; try { document.title = document.title.replace(/^⚠ MANA BAJA · /, ''); } catch (_) {} }
+    }
+  }
+  const run = () => { try { tick(); } catch (_) {} try { manaTick(); } catch (_) {} };
   if (window.__omloBg) window.__omloBg.every(run, 500); else setInterval(run, 500);
   window.__omloLowHpWants = () => cfg.enabled && cfg.pause && st.active;
   window.__omloLowHp = { config: cfg, status: () => ({ activa: cfg.enabled, alarmaSonando: st.active, silenciada: st.muted, vida: st.hp, nota: st.note, alarmas: st.alarms, umbral: cfg.low, unidad: cfg.unit, pausa: cfg.pause, audio: (window.__omloBg?.ctx?.()||st.ctx)?.state || 'sin audio', bgAudio: window.__omloBg?.ctx?.()?.state || null, sirena: window.__omloBg?.sirenState?.(), sirenaUltimo: window.__omloBg?.sirenLast?.(), huecosDeTick: st.huecos || 0, mayorHuecoMs: st.mayorHueco || 0, huecosConPantallaOculta: st.huecosOculto || 0, eventos: st.eventos || [] }), test: beep };
@@ -13327,11 +13344,13 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     const anchor = document.getElementById('omlo-manarest-card') || document.getElementById('omlo-percent-heal-section');
     if (!anchor || !anchor.parentElement) return false;
     const el = document.createElement('div'); el.id = 'omlo-lowhp-card'; el.className = 'mb-section mb-column-section';
-    el.innerHTML = '<div class="mb-label">Alarma de vida baja</div>' +
+    el.innerHTML = '<div class="mb-label">Alarma de vida y mana baja</div>' +
       '<label class="mb-toggle"><input type="checkbox" id="omlo-lh-on"><span>Sonar alarma si mi vida baja</span></label>' +
       '<div style="display:flex;gap:8px;margin:6px 0"><label style="flex:2">Avisar con vida ≤ <input id="omlo-lh-low" type="number" min="1" max="5000" style="width:100%;padding:6px"></label>' +
       '<label style="flex:1">Unidad <select id="omlo-lh-unit" style="width:100%;padding:6px"><option value="pts">puntos</option><option value="%">%</option></select></label></div>' +
       '<label class="mb-toggle"><input type="checkbox" id="omlo-lh-pause"><span>Pausar el bot mientras la vida esté baja</span></label>' +
+      '<label class="mb-toggle"><input type="checkbox" id="omlo-lm-on"><span>Sonar alarma si mi mana baja</span></label>' +
+      '<label style="display:block;margin:6px 0">Avisar con mana ≤ (%) <input id="omlo-lm-low" type="number" min="1" max="99" style="width:100%;padding:6px"></label>' +
       '<div style="display:flex;gap:8px;margin:6px 0"><button type="button" id="omlo-lh-test" class="mb-btn" style="flex:1;padding:8px">Probar sonido</button>' +
       '<button type="button" id="omlo-lh-mute" class="mb-btn" style="flex:1;padding:8px">Silenciar</button></div>' +
       '<div class="mb-small-note" id="omlo-lh-st"></div>';
@@ -13342,11 +13361,14 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     q('#omlo-lh-low').onchange = e => { cfg.low = Math.max(1, Number(e.target.value) || 30); save(); };
     q('#omlo-lh-unit').onchange = e => { cfg.unit = e.target.value === '%' ? '%' : 'pts'; save(); };
     q('#omlo-lh-pause').onchange = e => { cfg.pause = e.target.checked; save(); };
+    q('#omlo-lm-on').checked = cfg.manaOn; q('#omlo-lm-low').value = cfg.manaLow;
+    q('#omlo-lm-on').onchange = e => { cfg.manaOn = e.target.checked; save(); };
+    q('#omlo-lm-low').onchange = e => { cfg.manaLow = Math.max(1, Math.min(99, Number(e.target.value) || 15)); save(); };
     q('#omlo-lh-test').onclick = () => beep();
-    q('#omlo-lh-mute').onclick = () => { st.muted = true; };
+    q('#omlo-lh-mute').onclick = () => { st.muted = true; sm.muted = true; };
     return true;
   }
-  setInterval(() => { try { if (card()) { const e = document.getElementById('omlo-lh-st'); if (e && document.activeElement?.tagName !== 'INPUT') e.textContent = st.note; } } catch (_) {} }, 1000);
+  setInterval(() => { try { if (card()) { const e = document.getElementById('omlo-lh-st'); if (e && document.activeElement?.tagName !== 'INPUT') e.textContent = st.note + (cfg.manaOn ? ' · ' + sm.note : '') + ' · sirena: ' + (window.__omloBg?.sirenState?.() || '?'); } } catch (_) {} }, 1000);
 })();
 
 // OMLO — Entrenar paladín: un solo interruptor que activa ataque + recoger lanzas/piedras + quedarse quieto.
