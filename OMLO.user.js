@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.11.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.12.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.11.0
+// @version      5.12.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3343,7 +3343,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.9</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v4.0</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -8563,10 +8563,13 @@ window.__omloNativeFollowDiagnostics = () => ({
     if (!hunt || !train || !other) return;
     // pestaña 3 → Utilidades
     const tb = $('omlo-tab-button-other');
-    if (tb && tb.dataset.omloRen !== '1') { tb.dataset.omloRen = '1'; const sp = tb.querySelectorAll('span'); if (sp[0]) sp[0].textContent = 'Utilidades'; if (sp[1]) sp[1].textContent = 'Training · runas · paladín'; }
-    // Ataque automático: de Otros a Explorar y atacar
+    if (tb && tb.dataset.omloRen !== '1') { tb.dataset.omloRen = '1'; const sp = tb.querySelectorAll('span'); if (sp[0]) sp[0].textContent = 'Utilidades'; if (sp[1]) sp[1].textContent = 'Training · alarmas'; }
+    // Ataque automático: se elimina (oculto y apagado)
     const atk = $('minibia-bot-auto-attack-enabled')?.closest('.mb-section, .mb-column-section');
-    if (atk && atk.parentElement !== hunt) { atk.dataset.omloTabbedItem = 'true'; hunt.appendChild(atk); }
+    if (atk) {
+      hideEl(atk);
+      if (!layoutDone.atkOff) { layoutDone.atkOff = true; const cb = $('minibia-bot-auto-attack-enabled'); if (cb && cb.checked) { cb.checked = false; cb.dispatchEvent(new Event('change', { bubbles: true })); } }
+    }
     // Combate y entrenamiento: fuera de vista (sus controles internos siguen disponibles para el módulo paladín)
     const combat = $('omlo-training');
     if (combat) {
@@ -8575,13 +8578,6 @@ window.__omloNativeFollowDiagnostics = () => ({
         layoutDone.combatOff = true;
         for (const id of ['omc-attack', 'omc-train']) { const cb = $(id); if (cb && cb.checked) { cb.checked = false; cb.dispatchEvent(new Event('change', { bubbles: true })); } }
       }
-    }
-    // Explorar y atacar: solo explorador + ataque
-    for (const el of Array.from(hunt.children)) {
-      if (el === atk) { el.style.removeProperty('display'); continue; }
-      const ids = [el.id || '', ...Array.from(el.querySelectorAll('[id]'), n => n.id)].join(' ').toLowerCase();
-      if (ids.includes('omlo-studio') && !ids.includes('omlo-training')) continue;
-      hideEl(el);
     }
     // Mana Fluid antiguo (queda reemplazado por el de la tarjeta de curación)
     for (const el of Array.from(train.children)) {
@@ -8593,7 +8589,8 @@ window.__omloNativeFollowDiagnostics = () => ({
       }
     }
     // Utilidades: solo Entrenar magias, Rune Maker y Entrenar paladín (en ese orden)
-    const keep = ['omlo-magic-train-section', 'omlo-rune-maker-section', 'omlo-train-card'].map(id => $(id)).filter(Boolean);
+    const byTitle = re => { for (const g of [train, other, hunt]) for (const el of Array.from(g.children)) { if (re.test(String(el.querySelector('.mb-label, summary, .mb-title')?.textContent || el.firstElementChild?.textContent || '').trim())) return el; } return null; };
+    const keep = ['omlo-magic-train-section', 'omlo-rune-maker-section', 'omlo-train-card'].map(id => $(id)).concat([byTitle(/^Alarma de vida baja/i) || $('omlo-lowhp-card'), $('omlo-manarest-card') || byTitle(/^Descanso por mana baja/i)]).filter(Boolean);
     for (const k of keep) { k.style.removeProperty('display'); if (k.parentElement !== other) other.appendChild(k); }
     for (const el of Array.from(other.children)) { if (!keep.includes(el)) hideEl(el); }
     keep.forEach((k, i) => { if (other.children[i] !== k) other.insertBefore(k, other.children[i] || null); });
