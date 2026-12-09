@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.15.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.16.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.15.0
+// @version      5.16.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -120,6 +120,7 @@
         erroresMapa:{parseErrors:m.parseErrors,rechazados:m.rejectedPackets,porOpcode:m.rejectedOpcodeCounts,muestrasRechazo:m.rejectSamples,paquetesCompletos:m.fullSamples,ultimosAgregados:m.addLog,tramasLanza:m.frameTrace,ultimoError:m.lastError,ultimos:(m.errorLog||[]).slice(-8)},
         comida:{segundos:f.timerSeconds,intentos:f.attempts,confirmados:f.eatenConfirmed,accion:f.lastAction,error:f.lastError,gesto:window.__omloLastFoodUseGesture??null,entrenar:window.__omloPaladinTrain?.status?.()??null,pantalla:window.__omloWake?.status?.()??null,presencia:window.__omloPresence?.status?.()??null,paladin:window.__omloPaladin?.status?.()??null,autoDrop:window.__omloAutoDrop?.status?.()??null,autoEatTecla:window.__omloAutoEat?.status?.()??null},
         explorador:{activo:c.running,pasos:c.steps,espera:c.holdReason,atasco:c.stuck,evitarRaras:c.avoidRare,plan:c.planStats,peligros:c.hazards,visitadas:c.visited,destino:c.target,tiposInseguros:c.unsafeTypes,casillasPeligro:c.hazards,log:String(c.log||'').split('\n').slice(-60)},
+        paneles:(()=>{try{return window.__omloLayoutDiag?.();}catch(e){return String(e);}})(),
         lootUI:{loot:document.getElementById('omc-loot')?.checked??null,caminar:document.getElementById('omc-walk')?.checked??null,maestro:window.__omloMaster?.status?.()?.apagado??null,presencia:window.__omloPresence?.status?.()?.active??null},
         combate:{ignorados:(()=>{try{return window.__omloCombat?.ignorados?.()}catch(_){return null}})(),historial:k.historial,ataque:k.attack,loot:k.loot,lootMode:k.lootMode,lootKey:k.lootKey,lootWalk:k.lootWalk,cuerpos:k.corpses,estado:k.status,ultimoLoot:k.lastNativeLoot,monstruos:k.monsters,objetivo:k.target,recuperaciones:k.recoveries,spearOn:k.spearOn},
         curacion:(()=>{try{return window.__omloAutoHealDiag?.()}catch(e){return String(e)}})(),descansoMana:(()=>{try{return window.__omloManaRest?.status?.()}catch(e){return String(e)}})(),alarmaVida:(()=>{try{return window.__omloLowHp?.status?.()}catch(e){return String(e)}})(),runas:(()=>{try{return window.__omloRuneDiag?.()}catch(e){return String(e)}})(),
@@ -3343,7 +3344,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v4.3</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v4.4</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -8556,6 +8557,7 @@ window.__omloNativeFollowDiagnostics = () => ({
   // Orden de pestañas: Explorar y atacar (explorador + ataque), Curación, Utilidades (solo training)
   const layoutDone = {};
   function hideEl(el) { if (el && el.dataset.omloHide !== '1') { el.dataset.omloHide = '1'; el.style.setProperty('display', 'none', 'important'); } }
+  window.__omloLayoutDiag = () => { const r = {}; for (const g of ['hunt','train','other']) r[g] = Array.from(document.querySelectorAll(`[data-omlo-grid="${g}"] > *`)).map(e => (e.id || '?') + ' | ' + String(e.querySelector('.mb-label, summary')?.textContent || e.textContent || '').trim().slice(0, 40) + (e.dataset.omloHide === '1' ? ' [oculto]' : '')); return r; };
   function layoutTick() {
     const root = $('omlo-tabbed-interface');
     if (!root) return;
@@ -8618,11 +8620,27 @@ window.__omloNativeFollowDiagnostics = () => ({
         const mine = $('omlo-loot-card'); if (mine && mine.parentElement === hunt) hunt.insertBefore(el, mine); else hunt.appendChild(el);
       }
     }
+    { const panelEl = $('minibia-bot-panel');
+      if (panelEl) for (const el of Array.from(panelEl.querySelectorAll('.mb-section, .mb-column-section, details, section'))) {
+        if (hunt.contains(el) || el.contains(hunt) || el.id === 'omlo-loot-card' || el.id === 'omlo-hkattack-card' || el.id === 'omlo-food-cap-section' || el.id === 'omlo-training' || el.id === 'omlo-studio' || el.closest('#omlo-training, #omlo-studio, #omlo-loot-card, #omlo-hkattack-card')) continue;
+        if (el.parentElement && el.parentElement.closest('.mb-section, .mb-column-section')) continue;
+        const h = String(el.querySelector(':scope > .mb-label, :scope > summary, :scope > .mb-title, :scope > div:first-child')?.textContent || '').trim().slice(0, 60).toLowerCase();
+        if (/^(auto ?loot|loot|drop|botar|tirar|soltar)/.test(h)) {
+          el.dataset.omloHide = ''; el.style.removeProperty('display');
+          const mine = $('omlo-loot-card'); if (mine && mine.parentElement === hunt) hunt.insertBefore(el, mine); else hunt.appendChild(el);
+        }
+      } }
     // Utilidades: solo Entrenar magias, Rune Maker y Entrenar paladín (en ese orden)
     const byTitle = re => { for (const g of [train, other, hunt]) for (const el of Array.from(g.children)) { if (re.test(String(el.querySelector('.mb-label, summary, .mb-title')?.textContent || el.firstElementChild?.textContent || '').trim())) return el; } return null; };
     const keep = ['omlo-magic-train-section', 'omlo-rune-maker-section', 'omlo-train-card'].map(id => $(id)).concat([byTitle(/^Alarma de vida baja/i) || $('omlo-lowhp-card'), $('omlo-manarest-card') || byTitle(/^Descanso por mana baja/i)]).filter(Boolean);
     for (const k of keep) { k.style.removeProperty('display'); if (k.parentElement !== other) other.appendChild(k); }
-    for (const el of Array.from(other.children)) { if (!keep.includes(el)) hideEl(el); }
+    for (const el of Array.from(other.children)) {
+      if (keep.includes(el)) continue;
+      // lista negra: solo se oculta lo que ya se sabe que sobra; cualquier otra cosa queda visible
+      const tt = String(el.querySelector('.mb-label, summary, .mb-title')?.textContent || el.textContent || '').trim().slice(0, 80).toLowerCase();
+      const idl = [el.id || '', ...Array.from(el.querySelectorAll('[id]'), n => n.id)].join(' ').toLowerCase();
+      if (/reload/.test(idl) || /^reload bot|^pantalla siempre|^ataque autom|^ataque mágico|^pesca|^jugadores pvp|^spears y munici/.test(tt)) hideEl(el);
+    }
     keep.forEach((k, i) => { if (other.children[i] !== k) other.insertBefore(k, other.children[i] || null); });
   }
   // Entrenar magias: lanza una magia cada vez que la mana está llena (o sobre el % elegido)
