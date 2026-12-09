@@ -1,18 +1,18 @@
 {
- "enviado": "2026-12-09T04:16:26.653Z",
- "motivo": "manual",
+ "enviado": "2026-12-09T04:16:45.080Z",
+ "motivo": "auto: 18 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 51,
   "mapLoads": 1,
-  "tiles": 8143,
+  "tiles": 8162,
   "posicion": {
-   "x": 32572,
-   "y": 31953,
+   "x": 32569,
+   "y": 31931,
    "z": 11
   },
   "erroresMapa": {
-   "parseErrors": 0,
+   "parseErrors": 1,
    "rechazados": 46,
    "porOpcode": {
     "146": 20,
@@ -104,16 +104,6 @@
     }
    ],
    "ultimosAgregados": [
-    {
-     "h": "01:12:51",
-     "x": 3,
-     "y": -2,
-     "z": 10,
-     "id": 2886,
-     "ex": 0,
-     "st": false,
-     "liq": true
-    },
     {
      "h": "01:12:51",
      "x": 3,
@@ -316,6 +306,16 @@
      "id": 99,
      "st": false,
      "liq": false
+    },
+    {
+     "h": "01:16:40",
+     "x": 4,
+     "y": -6,
+     "z": 8,
+     "id": 97,
+     "ex": 0,
+     "st": false,
+     "liq": false
     }
    ],
    "tramasLanza": [
@@ -334,11 +334,18 @@
      "hex": "8c4a2102400083617fce7c0a010084617fce7c0ab40100336a617fce7c0a490b0000028c4a21024000855c7fcf7c0a617fce7c0a0100ddcd0c00000001006a617fce7c0acd0c"
     }
    ],
-   "ultimoError": null,
-   "ultimos": []
+   "ultimoError": "zero item at 32574,31923,13",
+   "ultimos": [
+    {
+     "op": 101,
+     "at": 765,
+     "len": 803,
+     "hex": "6d 37 7f bc 7c 0a 01 37 7f bb 7c 0a 65 65 00 00 00 00 ff ff ff 65 00 00 00 00 ff ff ff 65 00 00 00 00 ff ff ff 65 00 00 00 00 ff ff ff 65 00 00 00 00 ff ff ff 65 00 00 00 00 ff ff ff 65 00 00 00 00 ff ff ff 65 00 00"
+    }
+   ]
   },
   "comida": {
-   "segundos": 714,
+   "segundos": 704,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -414,10 +421,10 @@
    "pantalla": {
     "activo": true,
     "soportado": true,
-    "nota": "pantalla fija encendida",
-    "intentos": 11,
-    "logrados": 10,
-    "bloqueado": true
+    "nota": "pantalla no visible",
+    "intentos": 12,
+    "logrados": 11,
+    "bloqueado": false
    },
    "presencia": {
     "active": false,
@@ -517,7 +524,7 @@
     "tirados": 0,
     "ultimosTirados": [],
     "alerta": "",
-    "nota": "esperando a que se detenga",
+    "nota": "pantalla no visible: espero",
     "enMochila": [
      {
       "w": 0,
@@ -693,20 +700,20 @@
     "activo": false,
     "tecla": "F11",
     "umbral": 300,
-    "segundos": 714,
+    "segundos": 704,
     "pulsaciones": 5,
     "fallos": 0,
     "nota": "apagado",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "11:54",
+    "textoFood": "11:44",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
   },
   "explorador": {
    "activo": true,
-   "pasos": 247,
+   "pasos": 276,
    "espera": "",
    "atasco": 0,
    "evitarRaras": true,
@@ -717,100 +724,100 @@
     "empty": 0
    },
    "peligros": 1,
-   "visitadas": 196,
+   "visitadas": 221,
    "destino": {
     "x": 32569,
-    "y": 31953,
+    "y": 31927,
     "z": 11
    },
    "tiposInseguros": [],
    "casillasPeligro": 1,
    "log": [
-    "01:16:02  Meta nueva 32580,31950 (a 4 pasos, estoy en 32584,31950)",
-    "01:16:02  Explorando hacia 32580, 31950 · faltan 4 casillas · teclas",
-    "01:16:02  Explorando hacia 32580, 31950 · faltan 4 casillas · clic",
-    "01:16:03  Casilla bloqueada 32583,31950: se busca otro camino.",
-    "01:16:03  Meta nueva 32580,31949 (a 5 pasos, estoy en 32584,31950)",
-    "01:16:03  Explorando hacia 32580, 31949 · faltan 5 casillas · teclas",
-    "01:16:04  Explorando hacia 32580, 31949 · faltan 4 casillas · teclas",
-    "01:16:05  Explorando hacia 32580, 31949 · faltan 4 casillas · clic",
-    "01:16:06  Casilla bloqueada 32583,31949: se busca otro camino.",
-    "01:16:06  Meta nueva 32580,31948 (a 5 pasos, estoy en 32584,31949)",
-    "01:16:06  Explorando hacia 32580, 31948 · faltan 5 casillas · teclas",
-    "01:16:07  Explorando hacia 32580, 31948 · faltan 5 casillas · clic",
-    "01:16:08  Casilla bloqueada 32584,31948: se busca otro camino.",
-    "01:16:08  Meta nueva 32580,31950 (a 7 pasos, estoy en 32584,31949)",
-    "01:16:08  Explorando hacia 32580, 31950 · faltan 7 casillas · teclas",
-    "01:16:09  Explorando hacia 32580, 31950 · faltan 7 casillas · clic",
-    "01:16:11  Meta nueva 32579,31948 (a 4 pasos, estoy en 32583,31948)",
-    "01:16:11  Explorando hacia 32579, 31948 · faltan 4 casillas · clic",
-    "01:16:11  Meta nueva 32578,31948 (a 4 pasos, estoy en 32582,31948)",
-    "01:16:11  Explorando hacia 32578, 31948 · faltan 4 casillas · clic",
-    "01:16:12  Meta nueva 32577,31948 (a 4 pasos, estoy en 32581,31948)",
-    "01:16:12  Explorando hacia 32577, 31948 · faltan 4 casillas · clic",
-    "01:16:13  Meta nueva 32580,31952 (a 4 pasos, estoy en 32580,31948)",
-    "01:16:13  Explorando hacia 32580, 31952 · faltan 4 casillas · clic",
-    "01:16:14  Explorando hacia 32580, 31952 · faltan 4 casillas · teclas",
-    "01:16:14  Casilla bloqueada 32580,31949: se busca otro camino.",
-    "01:16:14  Meta nueva 32576,31948 (a 4 pasos, estoy en 32580,31948)",
-    "01:16:15  Explorando hacia 32576, 31948 · faltan 4 casillas · clic",
-    "01:16:15  Meta nueva 32579,31952 (a 4 pasos, estoy en 32579,31948)",
-    "01:16:15  Explorando hacia 32579, 31952 · faltan 4 casillas · clic",
-    "01:16:16  Explorando hacia 32579, 31952 · faltan 4 casillas · teclas",
-    "01:16:17  Aprendí que el objeto 7694 bloquea el paso (se evitará).",
-    "01:16:17  Casilla bloqueada 32579,31949: se busca otro camino.",
-    "01:16:17  Meta nueva 32578,31952 (a 5 pasos, estoy en 32579,31948)",
-    "01:16:17  Explorando hacia 32578, 31952 · faltan 5 casillas · clic",
-    "01:16:17  Explorando hacia 32578, 31952 · faltan 4 casillas · clic",
-    "01:16:18  Explorando hacia 32578, 31952 · faltan 4 casillas · teclas",
-    "01:16:19  Aprendí que el objeto 7647 bloquea el paso (se evitará).",
-    "01:16:19  Casilla bloqueada 32578,31949: se busca otro camino.",
-    "01:16:19  Meta nueva 32577,31952 (a 5 pasos, estoy en 32578,31948)",
-    "01:16:19  Explorando hacia 32577, 31952 · faltan 5 casillas · clic",
-    "01:16:20  Explorando hacia 32577, 31952 · faltan 4 casillas · clic",
-    "01:16:20  Meta nueva 32577,31953 (a 4 pasos, estoy en 32577,31949)",
-    "01:16:20  Explorando hacia 32577, 31953 · faltan 4 casillas · clic",
-    "01:16:21  Meta nueva 32577,31954 (a 4 pasos, estoy en 32577,31950)",
-    "01:16:21  Explorando hacia 32577, 31954 · faltan 4 casillas · clic",
-    "01:16:22  Meta nueva 32577,31955 (a 4 pasos, estoy en 32577,31951)",
-    "01:16:22  Explorando hacia 32577, 31955 · faltan 4 casillas · clic",
-    "01:16:22  Meta nueva 32577,31956 (a 4 pasos, estoy en 32577,31952)",
-    "01:16:22  Explorando hacia 32577, 31956 · faltan 4 casillas · clic",
-    "01:16:23  Meta nueva 32573,31953 (a 4 pasos, estoy en 32577,31953)",
-    "01:16:23  Explorando hacia 32573, 31953 · faltan 4 casillas · clic",
-    "01:16:23  Meta nueva 32572,31953 (a 4 pasos, estoy en 32576,31953)",
-    "01:16:23  Explorando hacia 32572, 31953 · faltan 4 casillas · clic",
-    "01:16:24  Meta nueva 32571,31953 (a 4 pasos, estoy en 32575,31953)",
-    "01:16:24  Explorando hacia 32571, 31953 · faltan 4 casillas · clic",
-    "01:16:25  Meta nueva 32570,31953 (a 4 pasos, estoy en 32574,31953)",
     "01:16:25  Explorando hacia 32570, 31953 · faltan 4 casillas · clic",
     "01:16:25  Meta nueva 32569,31953 (a 4 pasos, estoy en 32573,31953)",
-    "01:16:25  Explorando hacia 32569, 31953 · faltan 4 casillas · clic"
+    "01:16:25  Explorando hacia 32569, 31953 · faltan 4 casillas · clic",
+    "01:16:26  Meta nueva 32568,31953 (a 4 pasos, estoy en 32572,31953)",
+    "01:16:26  Explorando hacia 32568, 31953 · faltan 4 casillas · clic",
+    "01:16:27  Meta nueva 32567,31953 (a 4 pasos, estoy en 32571,31953)",
+    "01:16:27  Explorando hacia 32567, 31953 · faltan 4 casillas · clic",
+    "01:16:28  Meta nueva 32570,31949 (a 4 pasos, estoy en 32570,31953)",
+    "01:16:28  Explorando hacia 32570, 31949 · faltan 4 casillas · clic",
+    "01:16:28  Meta nueva 32570,31948 (a 4 pasos, estoy en 32570,31952)",
+    "01:16:28  Explorando hacia 32570, 31948 · faltan 4 casillas · clic",
+    "01:16:29  Meta nueva 32570,31947 (a 4 pasos, estoy en 32570,31951)",
+    "01:16:29  Explorando hacia 32570, 31947 · faltan 4 casillas · clic",
+    "01:16:29  Meta nueva 32570,31946 (a 4 pasos, estoy en 32570,31950)",
+    "01:16:29  Explorando hacia 32570, 31946 · faltan 4 casillas · clic",
+    "01:16:30  Explorando hacia 32570, 31946 · faltan 4 casillas · teclas",
+    "01:16:31  Casilla bloqueada 32570,31949: se busca otro camino.",
+    "01:16:31  Meta nueva 32566,31950 (a 4 pasos, estoy en 32570,31950)",
+    "01:16:31  Explorando hacia 32566, 31950 · faltan 4 casillas · clic",
+    "01:16:32  Meta nueva 32569,31946 (a 4 pasos, estoy en 32569,31950)",
+    "01:16:32  Explorando hacia 32569, 31946 · faltan 4 casillas · clic",
+    "01:16:32  Meta nueva 32569,31945 (a 4 pasos, estoy en 32569,31949)",
+    "01:16:32  Explorando hacia 32569, 31945 · faltan 4 casillas · clic",
+    "01:16:33  Meta nueva 32569,31944 (a 4 pasos, estoy en 32569,31948)",
+    "01:16:33  Explorando hacia 32569, 31944 · faltan 4 casillas · clic",
+    "01:16:34  Meta nueva 32569,31943 (a 4 pasos, estoy en 32569,31947)",
+    "01:16:34  Explorando hacia 32569, 31943 · faltan 4 casillas · clic",
+    "01:16:34  Meta nueva 32569,31942 (a 4 pasos, estoy en 32569,31946)",
+    "01:16:34  Explorando hacia 32569, 31942 · faltan 4 casillas · clic",
+    "01:16:35  Meta nueva 32569,31941 (a 4 pasos, estoy en 32569,31945)",
+    "01:16:35  Explorando hacia 32569, 31941 · faltan 4 casillas · clic",
+    "01:16:36  Meta nueva 32569,31940 (a 4 pasos, estoy en 32569,31944)",
+    "01:16:36  Explorando hacia 32569, 31940 · faltan 4 casillas · clic",
+    "01:16:36  Meta nueva 32569,31939 (a 4 pasos, estoy en 32569,31943)",
+    "01:16:36  Explorando hacia 32569, 31939 · faltan 4 casillas · clic",
+    "01:16:37  Meta nueva 32569,31938 (a 4 pasos, estoy en 32569,31942)",
+    "01:16:37  Explorando hacia 32569, 31938 · faltan 4 casillas · clic",
+    "01:16:37  Meta nueva 32569,31937 (a 4 pasos, estoy en 32569,31941)",
+    "01:16:37  Explorando hacia 32569, 31937 · faltan 4 casillas · clic",
+    "01:16:38  Meta nueva 32569,31936 (a 4 pasos, estoy en 32569,31940)",
+    "01:16:38  Explorando hacia 32569, 31936 · faltan 4 casillas · clic",
+    "01:16:38  Meta nueva 32569,31935 (a 4 pasos, estoy en 32569,31939)",
+    "01:16:38  Explorando hacia 32569, 31935 · faltan 4 casillas · clic",
+    "01:16:39  Meta nueva 32569,31934 (a 4 pasos, estoy en 32569,31938)",
+    "01:16:39  Explorando hacia 32569, 31934 · faltan 4 casillas · clic",
+    "01:16:40  Meta nueva 32569,31933 (a 4 pasos, estoy en 32569,31937)",
+    "01:16:40  Explorando hacia 32569, 31933 · faltan 4 casillas · clic",
+    "01:16:40  Meta nueva 32569,31932 (a 4 pasos, estoy en 32569,31936)",
+    "01:16:40  Explorando hacia 32569, 31932 · faltan 4 casillas · clic",
+    "01:16:41  Meta nueva 32569,31931 (a 4 pasos, estoy en 32569,31935)",
+    "01:16:41  Explorando hacia 32569, 31931 · faltan 4 casillas · clic",
+    "01:16:41  Meta nueva 32569,31930 (a 4 pasos, estoy en 32569,31934)",
+    "01:16:41  Explorando hacia 32569, 31930 · faltan 4 casillas · clic",
+    "01:16:42  Meta nueva 32569,31929 (a 4 pasos, estoy en 32569,31933)",
+    "01:16:42  Explorando hacia 32569, 31929 · faltan 4 casillas · clic",
+    "01:16:43  Explorando hacia 32569, 31929 · faltan 4 casillas · teclas",
+    "01:16:44  Meta nueva 32569,31928 (a 4 pasos, estoy en 32569,31932)",
+    "01:16:44  Explorando hacia 32569, 31928 · faltan 4 casillas · teclas",
+    "01:16:44  Meta nueva 32569,31927 (a 4 pasos, estoy en 32569,31931)",
+    "01:16:44  Explorando hacia 32569, 31927 · faltan 4 casillas · teclas"
    ]
   },
   "paneles": {
    "hunt": [
-    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR",
     "omlo-studio | Combate y entrenamiento",
     "omlo-food-cap-section | Límite de comida cargada [oculto]",
     "omlo-hkattack-card | Ataque con hotkey",
-    "omlo-loot-card | Loot (drop al cazar)"
+    "omlo-loot-card | Loot (drop al cazar)",
+    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR"
    ],
    "train": [
-    "omlo-ae-card | Auto Eat por teclaDESACTIVADOTecla Comer",
     "omlo-percent-heal-section | Curación automática por porcentaje",
+    "omlo-ae-card | Auto Eat por teclaDESACTIVADOTecla Comer",
     "? | Loaded routines: Panic Runner, magic lev",
     "omlo-auto-mana-fluid-section | Auto Mana Fluid [oculto]"
    ],
    "other": [
+    "omlo-magic-train-section | Entrenar magias",
+    "omlo-rune-maker-section | Auto Rune Maker",
     "omlo-train-card | Entrenar paladín · lanzas y piedrasENTRE",
+    "omlo-lowhp-card | Alarma de vida y mana baja",
+    "omlo-manarest-card | Descanso por mana baja",
     "omlo-pal-card | Cazar con paladínPALADÍN DESACTIVADOMant",
     "omlo-wake-card | Pantalla siempre encendidaPANTALLA ENCEN [oculto]",
     "? | Reload Bot [oculto]",
-    "omlo-magic-train-section | Entrenar magias",
-    "omlo-rune-maker-section | Auto Rune Maker",
-    "omlo-lowhp-card | Alarma de vida y mana baja",
-    "omlo-manarest-card | Descanso por mana baja",
     "? | Ataque automático [oculto]",
     "omlo-fishing-section | Pesca automática [oculto]",
     "? | Panic Runner Home: not set",
@@ -904,8 +911,8 @@
     "noTrap": {
      "id": 6254,
      "pos": [
-      32572,
-      31953,
+      32569,
+      31931,
       11
      ]
     }
@@ -972,7 +979,7 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": false
+    "firstInHealTab": true
    }
   },
   "descansoMana": {
@@ -1016,7 +1023,7 @@
    "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
    "mana": 185,
    "manaMax": 185,
-   "comida": 714,
+   "comida": 704,
    "manoVacia": false,
    "blankRune": false,
    "mochilaIds": [
@@ -1056,29 +1063,29 @@
   },
   "mapa": {
    "pos": {
-    "x": 32572,
-    "y": 31953,
+    "x": 32569,
+    "y": 31931,
     "z": 11
    },
    "legend": "W/G=tabla vieja (pared/suelo), w/g=DAT real, ?=id desconocido, *C=criatura, .=sin dato",
    "rows": [
-    ". . . . . . 416Gg 416Gg 416Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww 101Ww 101Ww 101Ww+7670? 416Gg 416Gg 416Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww+7647? 101Ww+7646? 101Ww+7646?+2929 101Ww+7682? 101Ww+7660? 101Ww+7660? 101Ww+7688? 101Ww+7660?",
-    ". 101Ww 101Ww 101Ww 101Ww 101Ww+7645? 416Gg 416Gg 416Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww+7645? 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg",
-    ". 101Ww 101Ww 101Ww 101Ww 101Ww+7645?+2602 416Gg 416Gg 416Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww+7645? 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg",
-    ". 101Ww 101Ww+7647? 101Ww+7646?+2597 101Ww+7646? 101Ww+7649? 416Gg 416Gg 416Gg+7650? 101Ww+7646? 101Ww+7646? 101Ww+7646?+2929 101Ww+7646? 101Ww+7649? 416Gg 416Gg 416Gg+7647? 416Gg+7694? 416Gg+7694? 416Gg+7694?+2929 416Gg+7694?",
-    ". 101Ww 101Ww+7645? 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg+7692? 409Gg 409Gg 409Gg 409Gg",
-    ". 101Ww 101Ww+7645? 413Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg+7692? 409Gg 409Gg 411Gg 409Gg",
-    ". 101Ww 101Ww+7645?+2931 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg+7692? 409Gg 409Gg 409Gg+1948 409Gg",
-    ". 101Ww 101Ww+7645? 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg+7692? 409Gg 409Gg 409Gg 409Gg",
-    ". 101Ww 101Ww+7650? 416Gg+7646? 416Gg+7646? 416Gg+7646? 416Gg+7646? 416Gg+7646? 416Gg+7646? 416Gg+7646? 416Gg+7646? 416Gg+7646? 416Gg+7646? 416Gg+7648? 416Gg 416Gg 416Gg+7663? 409Gg+7694? 409Gg+7694? 409Gg+7694?+2929 409Gg+7694?",
-    ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7645? 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg",
-    ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7645? 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg",
-    ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7650? 416Gg+7646? 416Gg+7646? 416Gg+7646? 416Gg+7646? 416Gg+7646? 416Gg+7646? 416Gg+7646?",
-    ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 727Ww+4465Ww 727Ww+4460Ww 727Ww+4460Ww",
-    ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 727Ww+4466Ww 727Ww+4462Ww 727Ww"
+    ". . . . . . . . . . . . . . . . . . . . .",
+    ". 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww 416Gg+7646? 416Gg+7646? 416Gg+7648? 416Gg 416Gg 416Gg 416Gg 408Gg 408Gg 408Gg 408Gg 408Gg 408Gg 408Gg 408Gg",
+    ". . . . . . 383Ww 4457Ww 101Ww+7645? 416Gg 416Gg 416Gg+7647? 416Gg+7646?+440Ww 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww",
+    ". . 383Ww 374Ww 374Ww 374Ww 379Ww 4457Ww 101Ww+7692? 416Gg 416Gg 416Gg+7645? 101Ww 101Ww 4466Ww 4458Ww 4458Ww 4458Ww 4458Ww 4462Ww 383Ww",
+    ". 383Ww 379Ww 101Ww 101Ww 4459Ww 4458Ww 4468Ww 101Ww+7670? 416Gg 416Gg 416Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 4466Ww 4458Ww",
+    ". 379Ww 101Ww 4459Ww 4458Ww 4468Ww 101Ww 101Ww 101Ww+7645?+2931 416Gg 416Gg 416Gg+7645? 101Ww 101Ww 4465Ww 4460Ww 4460Ww 4467Ww 101Ww 101Ww 101Ww",
+    ". 4458Ww 4458Ww 4468Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7669? 416Gg 416Gg 416Gg+7645? 101Ww 4465Ww 4464Ww . . 4463Ww 4460Ww 4460Ww 4460Ww",
+    ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7692? 416Gg 416Gg 416Gg+7645? 101Ww 4461Ww . . . . . 382Ww 381Ww",
+    ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7670? 416Gg 416Gg 416Gg+7645? 101Ww 4461Ww . . . . . . .",
+    ". 101Ww 4465Ww 4460Ww 4460Ww 4460Ww 4460Ww 4467Ww 101Ww+7645?+2931 416Gg 416Gg 416Gg+7650? 101Ww+7646? 4461Ww+2154Ww+439Ww 2154Ww+439Ww 2154Ww+439Ww 2154Ww+439Ww 2154Ww+439Ww 2154Ww+439Ww 2154Ww+439Ww 2154Ww+439Ww",
+    ". 4460Ww 4464Ww . . . 382Ww 4457Ww 101Ww+7669? 416Gg 416Gg 416Gg 408Gg 408Gg 408Gg 408Gg 408Gg 408Gg 408Gg 408Gg 408Gg",
+    ". . . . . . . 4457Ww 101Ww+7692? 416Gg 416Gg 416Gg 408Gg 408Gg 408Gg 408Gg 408Gg 408Gg 408Gg 408Gg 408Gg",
+    ". . . . . . . 4457Ww 101Ww+7670? 416Gg 416Gg 416Gg+7647? 408Gg+7648? 2155Ww+445Ww 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww",
+    ". 2154Ww+439Ww 2154Ww+439Ww 2154Ww+439Ww 2154Ww+439Ww 2154Ww+439Ww 2154Ww+439Ww 4463Ww+2154Ww+439Ww 101Ww+7649? 416Gg 416Gg 416Gg+7645? 101Ww+7645? 442Ww . . . . . . .",
+    ". 408Gg 408Gg 408Gg 408Gg 408Gg 408Gg 408Gg 416Gg 416Gg 416Gg 416Gg+7645? 101Ww 4461Ww 374Ww 384Ww . . . . .",
+    ". 408Gg 408Gg 408Gg 408Gg 408Gg 408Gg 408Gg 416Gg 416Gg 416Gg 416Gg+7645? 101Ww 4466Ww 4462Ww 380Ww 384Ww . . . .",
+    ". 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww 2155Ww+440Ww 416Gg+7648? 416Gg 416Gg 416Gg+7645? 101Ww 101Ww 4466Ww 4458Ww 4462Ww 384Ww . . ."
    ]
   },
   "fallosJS": []
