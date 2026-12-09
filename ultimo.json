@@ -1,6 +1,6 @@
 {
- "enviado": "2026-12-09T12:06:01.881Z",
- "motivo": "auto: 1 errores nuevos",
+ "enviado": "2026-12-09T12:06:31.977Z",
+ "motivo": "manual",
  "resumen": {
   "version": "3.2.4",
   "ext": 52,
@@ -9,20 +9,22 @@
    "usadosAprendidos": 0,
    "ok": 0,
    "ops": {
-    "2": 1,
+    "2": 6,
     "6": 1,
+    "75": 1,
     "129": 1
    },
    "desconocidos": 0
   },
   "mapLoads": 0,
-  "tiles": 11,
+  "tiles": 16,
   "posicion": null,
   "erroresMapa": {
    "parseErrors": 1,
-   "rechazados": 2,
+   "rechazados": 8,
    "porOpcode": {
-    "2": 1,
+    "2": 6,
+    "75": 1,
     "129": 1
    },
    "muestrasRechazo": {
@@ -40,6 +42,23 @@
       "2@36"
      ],
      "ini": "f5 8c 04 b1 00 40 3d 83 79 7f c0 7c"
+    },
+    "75": {
+     "at": 151,
+     "len": 152,
+     "hex": "01 00 77 0d 00 00 00 64 00 00 00 de 17 2e 00 41 20 64 77 61 72 66 20 6c 6f 73 65 73 20 33 33 20 68 69 74 70 6f 69 6e 74 73 20 64 75 65 20 74 6f 20 79 6f 75 72 20 61 74 74 61 63 6b 2e",
+     "marca": 60,
+     "trail": [
+      "140@0",
+      "131@6",
+      "132@14",
+      "140@25",
+      "133@31",
+      "221@44",
+      "120@52",
+      "75@58"
+     ],
+     "ini": "8c 8f ae 00 40 3f 83 74 7f ba 7c 0a"
     },
     "129": {
      "at": 80,
@@ -69,10 +88,26 @@
      "extra": true,
      "pos": null,
      "hex": "f58c04b100403d83797fc07c0d010084797fc07c0db4020033356a797fc07c0d490b0000028c04b100403dde1b360041206477617266206c6f73657320333520686974706f696e74732064756520746f20616e2061747461636b2062792042616e696f6b2e"
+    },
+    {
+     "op": 75,
+     "at": 151,
+     "ext": 52,
+     "extra": true,
+     "pos": null,
+     "hex": "8c8fae00403f83747fba7c0a010084747fba7c0ab4020033338c8fae00403f85747fbb7c0a747fba7c0a0300dd770d0000000100780a770d00004ba0e800270118011a510100130012af00c800072664dc071b131d0a342c0afe010100770d00000064000000de172e0041206477617266206c6f73657320333320686974706f696e74732064756520746f20796f75722061747461636b2e"
     }
    ],
    "ultimosAgregados": [],
-   "tramasLanza": [],
+   "tramasLanza": [
+    {
+     "h": "09:06:12",
+     "n": 152,
+     "rej": 75,
+     "ops": "140,131,132,140,133,221,120,75",
+     "hex": "8c8fae00403f83747fba7c0a010084747fba7c0ab4020033338c8fae00403f85747fbb7c0a747fba7c0a0300dd770d0000000100780a770d00004ba0e800270118011a510100"
+    }
+   ],
    "ultimoError": "zero item at 32628,31935,10",
    "ultimos": [
     {
@@ -353,32 +388,32 @@
      {
       "w": 0,
       "s": 0,
-      "id": 3447,
-      "fp": "10h62qq:468"
+      "id": 3274,
+      "fp": "nil6bc:220"
      },
      {
       "w": 0,
       "s": 1,
+      "id": 3505,
+      "fp": "1bs8vhg:390"
+     },
+     {
+      "w": 0,
+      "s": 2,
       "id": 3447,
       "fp": "10h62qq:468"
      },
      {
       "w": 0,
-      "s": 2,
-      "id": 3031,
-      "fp": "1nj0tyt:176"
-     },
-     {
-      "w": 0,
       "s": 3,
-      "id": 3031,
-      "fp": "q0jvf4:408"
+      "id": 3447,
+      "fp": "10h62qq:468"
      },
      {
       "w": 0,
       "s": 4,
-      "id": 3492,
-      "fp": "1totnwi:171"
+      "id": 3031,
+      "fp": "1nj0tyt:176"
      },
      {
       "w": 0,
@@ -389,30 +424,42 @@
      {
       "w": 0,
       "s": 6,
-      "id": null,
-      "fp": "2sol5u:72"
+      "id": 3492,
+      "fp": "1totnwi:171"
      },
      {
       "w": 0,
       "s": 7,
-      "id": 3447,
-      "fp": "18b1v1k:330"
-     },
-     {
-      "w": 0,
-      "s": 8,
       "id": 3031,
       "fp": "q0jvf4:408"
      },
      {
       "w": 0,
+      "s": 8,
+      "id": null,
+      "fp": "2sol5u:72"
+     },
+     {
+      "w": 0,
       "s": 9,
+      "id": 3447,
+      "fp": "18b1v1k:330"
+     },
+     {
+      "w": 0,
+      "s": 10,
+      "id": 3031,
+      "fp": "q0jvf4:408"
+     },
+     {
+      "w": 0,
+      "s": 11,
       "id": 3457,
       "fp": "1vfnhuv:242"
      },
      {
       "w": 0,
-      "s": 10,
+      "s": 12,
       "id": 2870,
       "fp": "1dq8hu:592"
      }
@@ -423,10 +470,10 @@
     "tecla": "F9",
     "umbral": 500,
     "segundos": 0,
-    "pulsaciones": 4,
-    "fallos": 4,
+    "pulsaciones": 5,
+    "fallos": 5,
     "nota": "esperando reintento",
-    "metodo": "tecla",
+    "metodo": "casillero",
     "casilleroEncontrado": true,
     "textoFood": "00:00",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
@@ -501,8 +548,8 @@
   },
   "flechas": {
    "activo": true,
-   "nota": "flechas: 76 · mochila 25",
-   "flechas": 76,
+   "nota": "flechas: 73 · mochila 25",
+   "flechas": 73,
    "mochila": 25,
    "repuestas": 0,
    "fallos": 0,
@@ -606,7 +653,7 @@
   "curacion": {
    "version": "1.0.0",
    "enabled": true,
-   "status": "healthy-79.9%",
+   "status": "healthy-76.5%",
    "lastError": null,
    "casts": 4,
    "mobileAdapterEnabled": false,
@@ -620,14 +667,14 @@
    },
    "claves": {
     "state": {
-     "health": 234,
-     "maxHealth": 293,
+     "health": 225,
+     "maxHealth": 294,
      "mana": 175,
      "maxMana": 201,
      "level": 19,
      "magicLevel": 7,
-     "experience": 86298,
-     "capacity": 280
+     "experience": 86372,
+     "capacity": 241
     },
     "player": {
      "id": 6254
@@ -637,11 +684,11 @@
     }
    },
    "vitales": {
-    "hp": 234,
-    "maxHp": 293,
+    "hp": 225,
+    "maxHp": 294,
     "mana": 175,
     "maxMana": 200,
-    "hpPercent": 79.86348122866895,
+    "hpPercent": 76.53061224489795,
     "manaPercent": 87.5,
     "fuenteMax": "barra de la pantalla"
    },
@@ -746,6 +793,8 @@
    "manoVacia": true,
    "blankRune": false,
    "mochilaIds": [
+    3274,
+    3505,
     3447,
     3447,
     3031,
@@ -756,10 +805,11 @@
     3447,
     3031,
     3457,
-    2870
+    2870,
+    2853
    ],
    "manoId": 0,
-   "contenedores": 1,
+   "contenedores": 2,
    "chat": true,
    "tick": "function"
   },
