@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.32.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.33.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.32.0
+// @version      5.33.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -123,6 +123,7 @@
         paneles:(()=>{try{return window.__omloLayoutDiag?.();}catch(e){return String(e);}})(),
         flechas:(()=>{try{return window.__omloArrows?.status();}catch(e){return String(e);}})(),
         ia:(()=>{try{return window.__omloAI?.status?.();}catch(e){return String(e);}})(),
+        perfiles:(()=>{try{return window.__omloProfiles?.status?.();}catch(e){return String(e);}})(),
         peligro:(()=>{try{return window.__omloDanger?.status?.();}catch(e){return String(e);}})(),
         camposDano:(()=>{try{return {ids:[...window.__omloFieldIds||[]]};}catch(e){return String(e);}})(),
         lootUI:{loot:document.getElementById('omc-loot')?.checked??null,caminar:document.getElementById('omc-walk')?.checked??null,maestro:window.__omloMaster?.status?.()?.apagado??null,presencia:window.__omloPresence?.status?.()?.active??null},
@@ -13593,6 +13594,63 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   }
   setInterval(() => { try { install(); if (cfg.auto && cfg.key && !st.busy && Date.now() - (st.at || 0) > cfg.everyMin * 60000 && Date.now() - (st.tryAt || 0) > 60000) { st.tryAt = Date.now(); analyze(); } } catch (_) {} }, 3000);
   window.__omloAI = { status: () => ({ conClave: !!cfg.key, modelo: cfg.model, auto: cfg.auto, analisis: st.n, ultimo: st.at ? new Date(st.at).toISOString() : null, error: st.err || null, respuesta: st.last ? st.last.slice(0, 1500) : null }), analyze };
+})();
+
+// OMLO — Perfiles por personaje: cada personaje guarda sus propios ajustes (teclas, porcentajes, paladin, flechas, drop, etc.).
+// Al entrar con otro personaje se cargan sus ajustes (la pagina se recarga una vez; hay que volver a entrar al juego).
+// Nunca se copian: el token del reporte, la clave de IA, los campos aprendidos ni los aprendizajes de protocolo (son del dispositivo).
+(() => {
+  if (window.__omloProfiles) return;
+  const STORE = 'omlo.profiles.v1', ACTIVE = 'omlo.profiles.active';
+  const own = k => /^(omlo\.|minibiaBot\.)/.test(k) && k !== STORE && k !== ACTIVE
+    && !/report\.token|^omlo\.ai\.v1|fieldIds|opLen|opObs|botPanel|studio\.routes|reconnect|position|size|ui3/i.test(k);
+  const ls = window.localStorage;
+  const rawSet = Storage.prototype.setItem;
+  let switching = false;
+  Storage.prototype.setItem = function (k, v) { if (switching && own(String(k))) return; return rawSet.call(this, k, v); };
+  const read = () => { try { return JSON.parse(ls.getItem(STORE) || '{}') || {}; } catch (_) { return {}; } };
+  const write = o => { try { rawSet.call(ls, STORE, JSON.stringify(o)); } catch (_) {} };
+  const snap = () => { const o = {}; for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (own(k)) o[k] = ls.getItem(k); } return o; };
+  const S = { name: null, note: 'esperando personaje…', switches: 0 };
+  function name() {
+    try {
+      const m = window.__omloMapTranslator, id = m?.status?.()?.playerId;
+      if (!id) return null;
+      const c = (m.getCreatures?.() || []).find(x => Number(x.id) === Number(id));
+      const n = String(c?.name || '').trim();
+      return n || null;
+    } catch (_) { return null; }
+  }
+  function save() {
+    if (switching || !S.name) return;
+    const p = read(); p[S.name] = snap(); write(p);
+  }
+  function check() {
+    if (switching) return;
+    const n = name(); if (!n) return;
+    if (S.name === n) return;
+    S.name = n;
+    const active = ls.getItem(ACTIVE), p = read();
+    if (active === n) { S.note = 'perfil activo: ' + n; return; }
+    if (active) { p[active] = snap(); }          // guarda lo del personaje anterior
+    if (p[n]) {                                   // perfil existente: cargarlo y recargar
+      switching = true; S.switches++;
+      try {
+        for (let i = ls.length - 1; i >= 0; i--) { const k = ls.key(i); if (own(k)) ls.removeItem(k); }
+        for (const [k, v] of Object.entries(p[n])) rawSet.call(ls, k, v);
+        write(p); rawSet.call(ls, ACTIVE, n);
+      } catch (_) {}
+      S.note = 'cargando perfil de ' + n + '…';
+      setTimeout(() => { try { location.reload(); } catch (_) {} }, 600);
+      return;
+    }
+    p[n] = snap(); write(p); rawSet.call(ls, ACTIVE, n);   // personaje nuevo: parte con los ajustes actuales
+    S.note = 'perfil nuevo creado: ' + n + ' (parte con los ajustes actuales)';
+  }
+  setInterval(() => { try { check(); } catch (_) {} }, 2500);
+  setInterval(() => { try { save(); } catch (_) {} }, 15000);
+  window.addEventListener('pagehide', () => { try { save(); } catch (_) {} });
+  window.__omloProfiles = { status: () => ({ activo: ls.getItem(ACTIVE) || null, personajeVisto: S.name, guardados: Object.keys(read()), cambios: S.switches, nota: S.note }), save };
 })();
 
 // OMLO — Descanso por mana: si la mana baja del umbral, deja de atacar/explorar (no lurea monstruos)
