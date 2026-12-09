@@ -1,21 +1,23 @@
 {
- "enviado": "2026-12-09T03:22:27.578Z",
- "motivo": "auto: 2 errores nuevos",
+ "enviado": "2026-12-09T03:27:32.579Z",
+ "motivo": "auto: 3 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 51,
   "mapLoads": 1,
-  "tiles": 2822,
+  "tiles": 6794,
   "posicion": {
-   "x": 32645,
-   "y": 31918,
+   "x": 32637,
+   "y": 31882,
    "z": 8
   },
   "erroresMapa": {
    "parseErrors": 0,
-   "rechazados": 5,
+   "rechazados": 13,
    "porOpcode": {
-    "146": 5
+    "146": 6,
+    "236": 1,
+    "237": 6
    },
    "muestrasRechazo": {
     "146": {
@@ -32,6 +34,27 @@
       "146@15509"
      ],
      "ini": "0a 6e 18 00 00 32 00 00 f2 00 fd 08"
+    },
+    "236": {
+     "at": 3,
+     "len": 1005,
+     "hex": "72 01 01 ec 00 00 00 72 01 00 6d 85 7f af 7c 08 01 85 7f ae 7c 08 92 6e 18 00 00 00 65 68 04 00 00",
+     "marca": 3,
+     "trail": [
+      "114@0",
+      "236@3"
+     ],
+     "ini": "72 01 01 ec 00 00 00 72 01 00 6d 85"
+    },
+    "237": {
+     "at": 0,
+     "len": 6,
+     "hex": "ed 00 00 00 e8 03",
+     "marca": 0,
+     "trail": [
+      "237@0"
+     ],
+     "ini": "ed 00 00 00 e8 03"
     }
    },
    "paquetesCompletos": [
@@ -46,6 +69,30 @@
       "z": 8
      },
      "hex": "f56d857fac7c0801847fac7c08926e18000001686804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff68040000d012000000ffffff67000000b51100003e04000000ffffff67000000bc1100006211000000ffffff67000000b411000000ffffff67000000b41100006411000000ffffff67000000b41100006011000000ffffffb81c0000b81100006011000000ffffff670000006011000000ffffff670000006011000000ffffff67000000601100004107000000ffffff670000006011000000ffffffa001000000ffffffa00100001c1e000000ffffffa001000000ffffffa0010000de1d000000ffffff6500000000ffffff65000000de1d0000250a000000ffffffad01000000ffffffad01000000ffffffad01000000ffffffad010000dc07000000ffffffad01000000ffffffad01000000ffffffad01000000ffffffad01000000ffffffad010000191e000000ffffffad01000000ffffffa001000000ffffffa0010000de1d000000ffffff65000000de1d000000ffffffa001000000ffffffa001000000ffffffa001000000ffffffad010000de1d000000ffffff65000000de1d000000ffffffa001000000ffffffa001000000ffffffa001000000ffffffa0010000de1d000000ffffff65000000de1d000000ffffffa001000000ffffffa001000000ffffffa001000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff600100001316000000ffffff600100001416000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffffe200"
+    },
+    {
+     "op": 237,
+     "at": 0,
+     "ext": 51,
+     "extra": true,
+     "pos": {
+      "x": 32645,
+      "y": 31918,
+      "z": 8
+     },
+     "hex": "ed000000e803"
+    },
+    {
+     "op": 236,
+     "at": 3,
+     "ext": 51,
+     "extra": true,
+     "pos": {
+      "x": 32645,
+      "y": 31918,
+      "z": 8
+     },
+     "hex": "720101ec0000007201006d857faf7c0801857fae7c08926e18000000656804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff680400003904000006ffffff6911000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff680400003904000000ffffffb21100006011000000ffffffab11000000ffffff67000000bb11000000ffffff67000000bc1100006211000000ffffffae1100003e04000000ffffff680400003a04000000ffffff68040000d012000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffffa001000000ffffffa0010000db090000db09000000ffffffa0010000dd1d000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff65000000dd1d000000ffffffad01000011090000aa0d000000ffffffa1270000a40d00000500ffffffad010000250b0000250b0000250b0000250b0000250b0000250b0000250b0000250b0000250b000000ffffffad010000b00d0000b00d0000b00d0000250b000000ffffffad010000b00d0000250b0000250b0000250b000000ffffffad01000000ffffffad01000000ffffffad010000dd1d0000730b000000ffffffa127000000ffffff65000000e31d000000ffffffad01000000ffffffad01000000ffffffad010000e41d000000ffffff65000000de1d000000ffffff65000000de1d0000700b0000700b000000ffffff65000000de1d000000ffffff65000000e01d000000ffffff6500000000ffffff65000000e21d000000ffffffad010000de1d000000ffffffad010000e01d000000ffffffad01000000ffffffad01000000ffffffad01000000ffffffad010000dd1d000000ffffff6500000000ffffff6500000000ffffff65000000dd1d000000ffffffad01000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff600100000f16000000ffffff600100001316000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff7901000000ffffff7d01000000ffffff6201000000ffffff620100004a070000a40d00000500ffffff62010000e70d0000ca0c000000ffffff6201000000ffffff7f01000000ffffff7b01000000ffffff6500000000ffffff6500000000ffffff600100000616000000ffffff6f01"
     }
    ],
    "ultimosAgregados": [
@@ -119,6 +166,47 @@
      "ex": 0,
      "st": false,
      "liq": false
+    },
+    {
+     "h": "00:23:09",
+     "x": 8,
+     "y": 1,
+     "z": 10,
+     "id": 99,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "00:24:04",
+     "x": 4,
+     "y": 7,
+     "z": 9,
+     "id": 99,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "00:24:10",
+     "x": 8,
+     "y": -2,
+     "z": 10,
+     "id": 99,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "00:24:33",
+     "op": 107,
+     "x": 2,
+     "y": 0,
+     "z": 9,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
     }
    ],
    "tramasLanza": [],
@@ -126,7 +214,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 0,
+   "segundos": 371,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -275,8 +363,8 @@
      {
       "w": 0,
       "s": 0,
-      "id": 3447,
-      "fp": "10h62qq:468"
+      "id": 3577,
+      "fp": "1surxaj:677"
      },
      {
       "w": 0,
@@ -299,34 +387,40 @@
      {
       "w": 0,
       "s": 4,
+      "id": 3447,
+      "fp": "10h62qq:468"
+     },
+     {
+      "w": 0,
+      "s": 5,
       "id": 3457,
       "fp": "1vfnhuv:242"
      },
      {
       "w": 0,
-      "s": 5,
+      "s": 6,
       "id": 2870,
       "fp": "1dq8hu:592"
      },
      {
       "w": 0,
-      "s": 6,
+      "s": 7,
       "id": 3003,
       "fp": "1u16wu9:505"
      }
     ]
    },
    "autoEatTecla": {
-    "activo": false,
+    "activo": true,
     "tecla": "F11",
     "umbral": 300,
-    "segundos": 0,
-    "pulsaciones": 0,
+    "segundos": 371,
+    "pulsaciones": 2,
     "fallos": 0,
-    "nota": "apagado",
-    "metodo": null,
-    "casilleroEncontrado": null,
-    "textoFood": "00:00",
+    "nota": "Food ok",
+    "metodo": "casillero",
+    "casilleroEncontrado": true,
+    "textoFood": "06:11",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -362,7 +456,7 @@
    ],
    "train": [
     "omlo-percent-heal-section | Curación automática por porcentaje",
-    "omlo-ae-card | Auto Eat por teclaDESACTIVADOTecla Comer",
+    "omlo-ae-card | Auto Eat por teclaACTIVADOTecla Comer co",
     "? | Loaded routines: Panic Runner, magic lev",
     "omlo-auto-mana-fluid-section | Auto Mana Fluid [oculto]"
    ],
@@ -413,23 +507,23 @@
    "casts": 10,
    "mobileAdapterEnabled": false,
    "lastHotkey": {
-    "value": "F4",
-    "code": "F4",
-    "key": "F4",
+    "value": "6",
+    "code": "Digit6",
+    "key": "6",
     "mobileAdapterEnabled": false,
     "target": "game",
-    "at": 1796786453324
+    "at": 1796786787106
    },
    "claves": {
     "state": {
      "health": 285,
      "maxHealth": 0,
-     "mana": 160,
+     "mana": 133,
      "maxMana": 0,
      "level": 18,
      "magicLevel": 7,
      "experience": 76822,
-     "capacity": 271
+     "capacity": 43
     },
     "player": {
      "id": 6254
@@ -437,8 +531,8 @@
     "noTrap": {
      "id": 6254,
      "pos": [
-      32645,
-      31918,
+      32637,
+      31882,
       8
      ]
     }
@@ -446,10 +540,10 @@
    "vitales": {
     "hp": 285,
     "maxHp": 285,
-    "mana": 160,
+    "mana": 133,
     "maxMana": 315,
     "hpPercent": 100,
-    "manaPercent": 50.79365079365079,
+    "manaPercent": 42.22222222222222,
     "fuenteMax": "mana máx. manual"
    },
    "acciones": [
@@ -492,7 +586,7 @@
     "sidebar-manager-right=",
     "btn-managecontainers=",
     "bb-manage=",
-    "skill-mana=160",
+    "skill-mana=133",
     "omlo-heal-mana-0=",
     "omlo-heal-mana-1=",
     "omlo-auto-mana-fluid-section=Auto Mana Fluid\n    ",
@@ -511,8 +605,8 @@
   "descansoMana": {
    "activo": true,
    "descansando": false,
-   "mana": 50.79365079365079,
-   "nota": "mana 51%: ok",
+   "mana": 42.22222222222222,
+   "nota": "mana 42%: ok",
    "descansos": 1,
    "bajo": 20,
    "retomar": 50
@@ -547,12 +641,13 @@
    "attempts": 0,
    "casts": 0,
    "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
-   "mana": 160,
+   "mana": 133,
    "manaMax": 315,
-   "comida": 0,
+   "comida": 371,
    "manoVacia": false,
    "blankRune": false,
    "mochilaIds": [
+    3577,
     3447,
     3447,
     3447,
@@ -568,29 +663,29 @@
   },
   "mapa": {
    "pos": {
-    "x": 32645,
-    "y": 31918,
+    "x": 32637,
+    "y": 31882,
     "z": 8
    },
    "legend": "W/G=tabla vieja (pared/suelo), w/g=DAT real, ?=id desconocido, *C=criatura, .=sin dato",
    "rows": [
-    "416Gg 416Gg 416Gg+2523Ww 416Gg+7645? 101Ww 727Ww+4466Ww 727Ww+4468Ww 101Ww 101Ww 101Ww+7650? 429Gg+7646? 429Gg+7654? 429Gg+7679? 429Gg+7687? 429Gg+7680? 429Gg+7704? 429Gg+7704? 429Gg+7704? 429Gg+7704? 429Gg+7704? 429Gg+7645?+7704?",
-    "416Gg 416Gg 416Gg+2523Ww+2523Ww 416Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7645? 429Gg+2321Ww+3498Ww 10145?+3492 429Gg+2853+2853+2853+2853+2853+2853+2853+2853+2853 429Gg+3504+3504+3504+2853 429Gg+3504+2853+2853+2853 429Gg 429Gg 429Gg 429Gg+7645?+2931",
-    "416Gg+7647?+7705? 416Gg+7646? 416Gg+7646? 416Gg+7649? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7645?+2931 429Gg+2320Ww+2853+2853+2853+2853+2853+2853 429Gg+7822? 429Gg+7824? 429Gg 429Gg 429Gg+2853 429Gg 429Gg 429Gg+3501Ww",
-    "429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7645? 429Gg+2320Ww+3498Ww 10145?+2853 429Gg 429Gg+2853+3378*C 429Gg+2853+2853+2853+2853 429Gg+2853 429Gg 429Gg 429Gg+2853",
-    "429Gg+7650?+7705? 101Ww+7646? 101Ww+7646? 101Ww+7679?+2929 101Ww+7687?+7699? 101Ww+7680? 101Ww+7646?+2929 101Ww+7646? 101Ww+7646? 101Ww+7654? 101Ww+7646? 101Ww+7653?+2929 429Gg+7679? 429Gg+7687?+7697? 429Gg+7680? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg",
-    "429Gg 429Gg 429Gg 429Gg 429Gg+3501Ww 429Gg 429Gg 429Gg 429Gg 429Gg+7645? 429Gg 429Gg+2853+2853+2853 429Gg+3507 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7645?",
-    "429Gg+7709? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7709? 429Gg 429Gg 429Gg+7706? 429Gg 429Gg+3492+2853+2853 429Gg+21411? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7708?+2929 429Gg+7708?+2929 429Gg+7645?+2931",
-    "429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+3430 429Gg 429Gg 429Gg 429Gg+7706? 429Gg+3457+3375+3446*C 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7645?",
-    "429Gg 429Gg 429Gg+2112Ww 429Gg+7798? 429Gg+2112Ww 429Gg 429Gg 429Gg 429Gg+3274 429Gg+7645? 429Gg+2853 429Gg+7821? 429Gg 429Gg+7645? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7650?",
-    "429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7645?+2931 10145? 429Gg+7823? 10145? 429Gg+7645?+2931 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7706?",
-    "429Gg+7709? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7709? 429Gg 429Gg 429Gg+7645? 429Gg+2317Ww+3497Ww 429Gg+2318Ww 429Gg+2318Ww+3497Ww 429Gg+7645? 429Gg+2526Ww 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7706?",
-    "429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7652? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7653? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646?+7706?",
-    "429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+2526Ww 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    "429Gg+7705? 429Gg+7647?+7705? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7651? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    "429Gg 429Gg 429Gg+7652? 101Ww+7646? 101Ww+7646? 101Ww+7646?+2929 101Ww+7646?+2598 101Ww+7646?+2598 101Ww+7646?+2929 101Ww+7646? 101Ww+7651? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    ". 429Gg+7645? 429Gg 429Gg 429Gg+2325Ww 429Gg 429Gg 429Gg 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    ". 429Gg+7717? 429Gg 429Gg 429Gg+2338Ww 429Gg 429Gg 429Gg 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww"
+    ". . . . . . . . . . . . . . . . . . . . .",
+    "101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7650? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7648? 429Gg 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww",
+    "101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7645? 429Gg 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww",
+    "101Ww+7682? 101Ww+7695? 101Ww+7695? 101Ww+7695? 101Ww+7695? 101Ww+7695?+2929 101Ww+7695? 101Ww+7695? 101Ww+7695? 101Ww+7695? 101Ww+7695? 101Ww+7683?+2929 101Ww+7649? 429Gg+7704? 429Gg+7704? 429Gg+7649? 101Ww+7682?+2929 101Ww+7695? 101Ww+7695? 101Ww+7695? 101Ww+7661?",
+    "429Gg+3513Ww 429Gg 429Gg+2360 429Gg+2360 429Gg 429Gg 429Gg 429Gg 429Gg+2360 429Gg 429Gg+2360 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+2360 429Gg 429Gg+3513Ww 429Gg+7645?",
+    "429Gg+7648? 429Gg 429Gg+2308Ww 429Gg+2309Ww 429Gg 429Gg 429Gg+2359 429Gg+2302Ww 429Gg+2303Ww 429Gg+2303Ww 429Gg+2303Ww 429Gg+2304Ww 429Gg+2361 429Gg 429Gg 429Gg 429Gg+2308Ww 429Gg+2309Ww 429Gg 429Gg+7647? 429Gg+7649?",
+    "101Ww+7645?+2931 429Gg+2359 429Gg+2310Ww 429Gg+2311Ww+2927 429Gg+2361 429Gg 429Gg 429Gg+2305Ww 429Gg+2306Ww 429Gg+2306Ww+2927 429Gg+2306Ww 429Gg+2307Ww 429Gg 429Gg 429Gg 429Gg+2359 429Gg+2310Ww 429Gg+2311Ww 429Gg+2361 429Gg+7645? 101Ww",
+    "101Ww+7669? 429Gg+2359 429Gg+2310Ww 429Gg+2311Ww 429Gg+2361 429Gg 429Gg+7709? 429Gg 429Gg+2358 429Gg 429Gg+2358 429Gg 429Gg 429Gg+7709? 429Gg 429Gg+2359 429Gg+2310Ww 429Gg+2311Ww+2927 429Gg+2361 429Gg+7645? 101Ww",
+    "101Ww+7693?+2931 429Gg 429Gg+2312Ww 429Gg+2313Ww 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+2312Ww 429Gg+2313Ww 429Gg 429Gg+7645? 101Ww",
+    "101Ww+7693?+2931 429Gg 429Gg+2358 429Gg+7709? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7709? 429Gg+2358 429Gg 429Gg+7645? 101Ww",
+    "101Ww+7693? 429Gg 429Gg+2360 429Gg+2360 429Gg 429Gg 416Gg+2330Ww 416Gg+2323Ww 416Gg+2323Ww 416Gg+2323Ww 416Gg+2323Ww 416Gg+2323Ww 416Gg+2323Ww 416Gg+2331Ww 429Gg 429Gg 429Gg+2360 429Gg+2360 429Gg 429Gg+7645? 101Ww",
+    "101Ww+7693?+2931 429Gg 429Gg+2308Ww 429Gg+2309Ww 429Gg 429Gg 416Gg+2322Ww 416Gg*C 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg+2322Ww 429Gg 429Gg 429Gg+2308Ww 429Gg+2309Ww 429Gg 429Gg+7645? 101Ww",
+    "101Ww+7693? 429Gg+2359 429Gg+2310Ww 429Gg+2311Ww 429Gg+2361 429Gg 416Gg+2322Ww 416Gg*C 416Gg+2317Ww 416Gg+2318Ww 416Gg+2318Ww 416Gg+2318Ww+2525Ww 416Gg 416Gg+2322Ww 429Gg 429Gg+2359 429Gg+2310Ww 429Gg+2311Ww 429Gg+2361 429Gg+7645? 101Ww",
+    "101Ww+7693? 429Gg+2359 429Gg+2310Ww 429Gg+2311Ww+2927 429Gg+2361 429Gg 416Gg+2322Ww 416Gg 416Gg 416Gg+3513Ww 416Gg+2526Ww 416Gg 416Gg*C 416Gg+2322Ww 429Gg 429Gg+2359 429Gg+2310Ww 429Gg+2311Ww+2927 429Gg+2361 429Gg+7645? 101Ww",
+    "101Ww+7670? 429Gg 429Gg+2312Ww 429Gg+2313Ww 429Gg 429Gg 416Gg+2322Ww 416Gg 416Gg+2527Ww 416Gg+2528Ww 416Gg+2527Ww 416Gg+2528Ww 416Gg 416Gg+2322Ww 429Gg 429Gg 429Gg+2312Ww 429Gg+2313Ww 429Gg 429Gg+7645? 101Ww",
+    "101Ww+7649? 429Gg 429Gg+2358 429Gg+2358 429Gg 429Gg 416Gg+2322Ww 416Gg 416Gg+2529Ww 416Gg+2530Ww 416Gg+2529Ww 416Gg+2530Ww 416Gg 416Gg+2322Ww 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7645? 101Ww",
+    "416Gg+7706? 429Gg 429Gg 429Gg 429Gg 429Gg 416Gg+2322Ww 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg+2322Ww 429Gg 429Gg 429Gg 429Gg+2360 429Gg 429Gg+7645? 101Ww"
    ]
   },
   "fallosJS": []
