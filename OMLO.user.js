@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.33.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.34.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.33.0
+// @version      5.34.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -368,6 +368,7 @@
   function readThingCount(r, id) {
     const d=definitions.get(id) || {};
     let count=1;
+    if (state.extLevel>=51 && state.thingExtra) return count;   // ext 51+: la cantidad ya viene en el campo extra (no hay byte de cantidad aparte)
     if (d.isStackable) count=r.u8();
     if (d.isLiquidPool) count=r.u8();
     if (d.isFluidContainer) count=r.u8();
