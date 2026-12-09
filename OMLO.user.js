@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.28.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.29.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.28.0
+// @version      5.29.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -116,7 +116,7 @@
       return {pos:p,legend:'W/G=tabla vieja (pared/suelo), w/g=DAT real, ?=id desconocido, *C=criatura, .=sin dato',rows};}catch(e){return String(e);}}
   function buildResumen(){try{
       const m=window.__omloMapTranslator?.status?.()||{},f=window.__omloFoodSelectorStatus?.()||{},c=window.__omloStudio28?.status?.()||{},k=window.__omloCombat?.status?.()||{};
-      return {version:window.__omloBuildVersion??null,ext:m.extLevel,mapLoads:m.mapLoads,tiles:m.tileCount,posicion:window.__omloMapTranslator?.getPosition?.()??null,
+      return {version:window.__omloBuildVersion??null,ext:m.extLevel,resync:m.resync,mapLoads:m.mapLoads,tiles:m.tileCount,posicion:window.__omloMapTranslator?.getPosition?.()??null,
         erroresMapa:{parseErrors:m.parseErrors,rechazados:m.rejectedPackets,porOpcode:m.rejectedOpcodeCounts,muestrasRechazo:m.rejectSamples,paquetesCompletos:m.fullSamples,ultimosAgregados:m.addLog,tramasLanza:m.frameTrace,ultimoError:m.lastError,ultimos:(m.errorLog||[]).slice(-8)},
         comida:{segundos:f.timerSeconds,intentos:f.attempts,confirmados:f.eatenConfirmed,accion:f.lastAction,error:f.lastError,gesto:window.__omloLastFoodUseGesture??null,entrenar:window.__omloPaladinTrain?.status?.()??null,pantalla:window.__omloWake?.status?.()??null,presencia:window.__omloPresence?.status?.()??null,paladin:window.__omloPaladin?.status?.()??null,autoDrop:window.__omloAutoDrop?.status?.()??null,autoEatTecla:window.__omloAutoEat?.status?.()??null},
         explorador:{activo:c.running,pasos:c.steps,espera:c.holdReason,atasco:c.stuck,evitarRaras:c.avoidRare,plan:c.planStats,peligros:c.hazards,visitadas:c.visited,destino:c.target,tiposInseguros:c.unsafeTypes,casillasPeligro:c.hazards,log:String(c.log||'').split('\n').slice(-60)},
@@ -327,7 +327,7 @@
   const packetPrefixHex = (bytes, max=64) => Array.from(bytes.slice(0, max), b => b.toString(16).padStart(2,"0")).join(" ");
   const snapshot = () => ({
     version: state.version, hooked: state.hooked, packetCount: state.packetCount,
-    parsedPackets: state.parsedPackets, mapLoads: state.mapLoads, tileUpdates: state.tileUpdates,
+    parsedPackets: state.parsedPackets, resync:{ok:state.resyncOk||0,ops:state.resyncOps||{},desconocidos:state.resyncUnknown||0}, mapLoads: state.mapLoads, tileUpdates: state.tileUpdates,
     movementUpdates: state.movementUpdates, rejectedPackets: state.rejectedPackets, addLog: (state.addLog||[]).slice(), frameTrace: (state.frameTrace||[]).slice(),
     shiftCounts: { ...state.shiftCounts }, shiftDecodedTiles: { ...state.shiftDecodedTiles },
     playerCreatureMoves: state.playerCreatureMoves, opcodeCounts: { ...state.opcodeCounts },
@@ -437,6 +437,29 @@
     for(let dx=0;dx<width;dx++) for(let dy=0;dy<height;dy++) {
       readTile(r, baseX+dx+offset, baseY+dy+offset, floor, skipState, tileMap, creatureMap, extLevel);
     }
+  }
+  // Autorreparacion: ante un paquete desconocido busca el siguiente mapa completo (op 100) valido
+  // (se valida decodificandolo entero) y continua desde ahi; si no hay, descarta el resto de la trama.
+  function resyncToMap(r,bytes,op){
+    let found=-1;
+    for(let j=r.p;j<bytes.length-6;j++){
+      if(bytes[j]!==100) continue;
+      const rr=new Reader(bytes,j+1);
+      try{
+        const x=rr.u16(),y=rr.u16(),z=rr.u8();
+        if(!isValidWorldPosition({x,y,z})) continue;
+        const g=state.thingExtra; let ok=false;
+        try{ decodeFullMap(rr,x,y,z,state.extLevel); ok=true; }
+        catch(_){ rr.p=j+6; state.thingExtra=!g; try{ decodeFullMap(rr,x,y,z,state.extLevel); ok=true; }catch(__){} }
+        state.thingExtra=g;
+        if(ok){ found=j; break; }
+      }catch(_){}
+    }
+    const ro=state.resyncOps||(state.resyncOps={});
+    ro[op]=(ro[op]||0)+1;
+    state.spellListSkips=(state.spellListSkips||0)+1;
+    if(found>=0){ r.p=found; state.resyncOk=(state.resyncOk||0)+1; return true; }
+    r.p=bytes.length; return false;
   }
   function decodeFullMap(r, x, y, z, extLevel) {
     if (!isValidWorldPosition({x,y,z})) throw new Error(`invalid full-map position ${x},${y},${z}`);
@@ -674,25 +697,7 @@
           case 50: r.skip(1); break; // client setting, CGe
           case 242: r.skip(1); break; // ping/beat response
           case 146: r.skip(5); break; // ext 52: id(u32)+valor(u8), tras un tile
-          case 6: { // ext 52: lista de magias (palabras+nombre) antes del mapa; largo desconocido -> buscar el siguiente mapa (op 100) valido
-            let found=-1;
-            for(let j=r.p;j<bytes.length-6;j++){
-              if(bytes[j]!==100) continue;
-              const rr=new Reader(bytes,j+1);
-              try{
-                const x=rr.u16(),y=rr.u16(),z=rr.u8();
-                if(!isValidWorldPosition({x,y,z})) continue;
-                const g=state.thingExtra; let ok=false;
-                try{ decodeFullMap(rr,x,y,z,state.extLevel); ok=true; }
-                catch(_){ rr.p=j+6; state.thingExtra=!g; try{ decodeFullMap(rr,x,y,z,state.extLevel); ok=true; }catch(__){} }
-                state.thingExtra=g;
-                if(ok){ found=j; break; }
-              }catch(_){}
-            }
-            if(found>=0) r.p=found; else r.p=bytes.length;
-            state.spellListSkips=(state.spellListSkips||0)+1;
-            break;
-          }
+          case 6: { resyncToMap(r,bytes,6); break; } // ext 52: lista de magias antes del mapa
           case 249: { // Primibia zCe: loot result (string, u8 count, entries: u16 typeId/u8 amount/u8 category)
             const message = r.str();
             const count = r.u8();
@@ -838,6 +843,7 @@
           case 190: if(!handleTopFloor(r)) return touched; touched=true; break;
           case 191: if(!handleBottomFloor(r)) return touched; touched=true; break;
           default:
+            if(state.extLevel>=40 && r.p>0 && resyncToMap(r,bytes,op)) { state.resyncUnknown=(state.resyncUnknown||0)+1; break; }
             // Packet frames may also carry chat/container/UI data. Stop at the first
             // opcode not needed by the world translator; never guess a packet length.
             state.rejectedPackets++; state.lastOpcode=op;
