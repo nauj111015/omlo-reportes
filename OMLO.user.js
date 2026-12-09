@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.13.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.14.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.13.0
+// @version      5.14.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3343,7 +3343,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v4.1</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v4.2</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -8596,6 +8596,16 @@ window.__omloNativeFollowDiagnostics = () => ({
       if (/^Auto Mana Fluid$/i.test(t)) {
         hideEl(el);
         const cb = el.querySelector('input[type="checkbox"]'); if (cb && cb.checked) { cb.checked = false; cb.dispatchEvent(new Event('change', { bubbles: true })); }
+      }
+    }
+    // Auto Loot / drop de la mochila (opciones nativas): vuelve a Explorar y atacar, antes de la tarjeta de loot propia
+    for (const g of [other, train]) for (const el of Array.from(g.children)) {
+      const ids = [el.id || '', ...Array.from(el.querySelectorAll('[id]'), n => n.id)].join(' ').toLowerCase();
+      const title = String(el.querySelector('.mb-label, summary')?.textContent || '').toLowerCase();
+      if (el.id === 'omlo-loot-card' || el.id === 'omlo-food-cap-section') continue;
+      if (/auto-?loot|loot-?options|bot-loot|corpse/.test(ids) || /auto loot|loot|drop|botar|tirar/.test(title)) {
+        el.dataset.omloHide = ''; el.style.removeProperty('display');
+        const mine = $('omlo-loot-card'); if (mine && mine.parentElement === hunt) hunt.insertBefore(el, mine); else hunt.appendChild(el);
       }
     }
     // Utilidades: solo Entrenar magias, Rune Maker y Entrenar paladín (en ese orden)
