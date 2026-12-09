@@ -1,5 +1,5 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.09.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.10.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
 // @version      5.10.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
