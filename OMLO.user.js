@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.23.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.24.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.23.0
+// @version      5.24.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -121,6 +121,7 @@
         comida:{segundos:f.timerSeconds,intentos:f.attempts,confirmados:f.eatenConfirmed,accion:f.lastAction,error:f.lastError,gesto:window.__omloLastFoodUseGesture??null,entrenar:window.__omloPaladinTrain?.status?.()??null,pantalla:window.__omloWake?.status?.()??null,presencia:window.__omloPresence?.status?.()??null,paladin:window.__omloPaladin?.status?.()??null,autoDrop:window.__omloAutoDrop?.status?.()??null,autoEatTecla:window.__omloAutoEat?.status?.()??null},
         explorador:{activo:c.running,pasos:c.steps,espera:c.holdReason,atasco:c.stuck,evitarRaras:c.avoidRare,plan:c.planStats,peligros:c.hazards,visitadas:c.visited,destino:c.target,tiposInseguros:c.unsafeTypes,casillasPeligro:c.hazards,log:String(c.log||'').split('\n').slice(-60)},
         paneles:(()=>{try{return window.__omloLayoutDiag?.();}catch(e){return String(e);}})(),
+        flechas:(()=>{try{return window.__omloArrows?.status();}catch(e){return String(e);}})(),
         lootUI:{loot:document.getElementById('omc-loot')?.checked??null,caminar:document.getElementById('omc-walk')?.checked??null,maestro:window.__omloMaster?.status?.()?.apagado??null,presencia:window.__omloPresence?.status?.()?.active??null},
         combate:{ignorados:(()=>{try{return window.__omloCombat?.ignorados?.()}catch(_){return null}})(),historial:k.historial,ataque:k.attack,loot:k.loot,lootMode:k.lootMode,lootKey:k.lootKey,lootWalk:k.lootWalk,cuerpos:k.corpses,estado:k.status,ultimoLoot:k.lastNativeLoot,monstruos:k.monsters,objetivo:k.target,recuperaciones:k.recoveries,spearOn:k.spearOn},
         curacion:(()=>{try{return window.__omloAutoHealDiag?.()}catch(e){return String(e)}})(),descansoMana:(()=>{try{return window.__omloManaRest?.status?.()}catch(e){return String(e)}})(),alarmaVida:(()=>{try{return window.__omloLowHp?.status?.()}catch(e){return String(e)}})(),runas:(()=>{try{return window.__omloRuneDiag?.()}catch(e){return String(e)}})(),
@@ -13249,6 +13250,85 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
 })();
 
 
+
+// OMLO — Flechas automáticas (paladín con arco): cuando la munición del espacio de flechas se acaba, equipa otra pila de la mochila.
+(() => {
+  'use strict';
+  const KEY = 'omlo.arrows.v1';
+  const cfg = { enabled: false, at: 5, key: '' };
+  try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (_) {} };
+  const ARROW_IDS = new Set([3446, 3447, 3448, 3449, 3450, 3445, 3451]);
+  const st = { note: 'apagado', next: 0, fails: 0, keyFails: 0, equips: 0, busyUntil: 0, last: null, count: null, bag: null };
+  const I = () => window.__omloInput;
+  const isAmmo = r => { if (!r) return false; const id = Number(r.itemId); if (ARROW_IDS.has(id)) return true; let n = ''; try { n = String(I()?.nameOf?.(r) || r.name || ''); } catch (_) {} return /\b(arrows?|bolts?|flechas?|virotes?)\b/i.test(n); };
+  function scan() {
+    const input = I(); if (!input) return null;
+    const eq = input.equipment() || [];
+    let row = eq.find(r => Number(r.slot) === 10) || eq.find(r => (r.occupied || r.itemId) && isAmmo(r) && ![5, 6].includes(Number(r.slot))) || null;
+    const slot = row ? Number(row.slot) : 10;
+    const occupied = !!(row && (row.occupied || row.itemId));
+    const ammoNow = occupied && isAmmo(row);
+    const count = ammoNow ? (Number(row.count) || 1) : 0;
+    const wantId = ammoNow ? Number(row.itemId) : null;
+    const stacks = [];
+    for (const c of input.containers().filter(input.isBag)) for (const sl of (c.slots || [])) if (sl.occupied && isAmmo(sl) && (!wantId || Number(sl.itemId) === wantId)) stacks.push({ windowId: c.windowId, slot: sl.slot, count: Number(sl.count) || 1 });
+    stacks.sort((a, b) => b.count - a.count);
+    return { slot, occupied, ammoNow, count, stacks };
+  }
+  async function tick() {
+    if (!cfg.enabled) { st.note = 'apagado'; return; }
+    const input = I(); if (!input) { st.note = 'faltan módulos'; return; }
+    if (window.__omloPresenceActive || window.__omloPanicModeActive || window.__omloPanicActive) { st.note = 'en pausa'; return; }
+    const sc = scan(); if (!sc) return;
+    st.count = sc.count; st.bag = sc.stacks.reduce((n, x) => n + x.count, 0);
+    if (sc.occupied && !sc.ammoNow) { st.note = 'el espacio de flechas tiene otro objeto'; return; }
+    if (sc.count > cfg.at) { st.note = 'flechas: ' + sc.count + ' · mochila ' + st.bag; st.fails = 0; st.keyFails = 0; return; }
+    if (!sc.stacks.length) { st.note = 'quedan ' + sc.count + ' y no hay más flechas en la mochila abierta'; return; }
+    const now = Date.now();
+    if (now < st.next || now < st.busyUntil || input.busy?.()) return;
+    const before = sc.count;
+    if (cfg.key && st.keyFails < 3) {
+      let ok = false; try { ok = !!window.__omloAutoEat?.press?.(cfg.key); } catch (_) {}
+      st.next = now + 1800; st.last = 'tecla ' + cfg.key;
+      setTimeout(() => { try { const a = scan(); if (a && a.count > before) { st.equips++; st.keyFails = 0; st.note = 'repuso con ' + cfg.key + ' · flechas ' + a.count; } else st.keyFails++; } catch (_) {} }, 1200);
+      if (!ok) st.keyFails++;
+      return;
+    }
+    const s0 = sc.stacks[0], src = input.slotEl(s0.windowId, s0.slot), dest = input.equipEl(sc.slot);
+    if (!src || !dest) { st.note = 'no encuentro la mochila o el espacio de flechas (abre la mochila)'; st.next = now + 2000; return; }
+    st.next = now + 2000; st.busyUntil = now + 1200; st.last = 'arrastre';
+    st.note = 'equipando flechas desde la mochila…';
+    try { await input.run(() => input.drag(src, dest, { ctrl: true })); } catch (_) {}
+    setTimeout(() => { try { const a = scan(); if (a && a.count > before) { st.equips++; st.fails = 0; st.note = 'repuso flechas: ' + a.count; } else { st.fails++; st.note = 'no pude equipar (intento ' + st.fails + ')'; if (st.fails >= 3) st.next = Date.now() + 30000; } } catch (_) {} }, 1300);
+  }
+  setInterval(() => { try { tick(); } catch (_) {} try { render(); } catch (_) {} }, 700);
+  function render() {
+    const card = document.getElementById('omlo-pal-card'); if (!card) return;
+    let box = document.getElementById('omlo-arr-box');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'omlo-arr-box';
+      box.style.cssText = 'margin-top:8px;padding-top:6px;border-top:1px solid #555';
+      box.innerHTML = '<div style="font-weight:bold;margin-bottom:4px">Flechas automáticas</div>' +
+        '<button id="omlo-arr-sw" type="button" style="width:100%;padding:8px;border-radius:6px;font-weight:bold;margin-bottom:6px"></button>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><label>Reponer con ≤ flechas<input id="omlo-arr-at" type="number" min="0" max="50" style="width:100%;text-align:center"></label>' +
+        '<label>Tecla F (opcional)<input id="omlo-arr-key" maxlength="3" placeholder="vacío = arrastrar" style="width:100%;text-align:center"></label></div>' +
+        '<div style="margin-top:4px;opacity:.8">Cuando las flechas del espacio de munición bajan al número elegido, equipa otra pila desde la mochila abierta. Con tecla, usa la F que configuraste en el juego para equipar flechas; si no repone, arrastra.</div>' +
+        '<div id="omlo-arr-st" style="margin-top:4px;opacity:.9"></div>';
+      card.appendChild(box);
+      box.querySelector('#omlo-arr-sw').onclick = () => { cfg.enabled = !cfg.enabled; st.fails = 0; st.keyFails = 0; save(); };
+      box.querySelector('#omlo-arr-at').onchange = e => { cfg.at = Math.max(0, Math.min(50, Number(e.target.value) || 0)); save(); };
+      box.querySelector('#omlo-arr-key').onchange = e => { cfg.key = e.target.value.trim().toUpperCase(); st.keyFails = 0; save(); };
+    }
+    const sw = box.querySelector('#omlo-arr-sw');
+    sw.textContent = cfg.enabled ? 'FLECHAS AUTOMÁTICAS ACTIVADAS' : 'FLECHAS AUTOMÁTICAS DESACTIVADAS';
+    const col = cfg.enabled ? '#1f9d3a' : '#b32525';
+    for (const [k, v] of [['background', col], ['background-color', col], ['background-image', 'none'], ['color', '#fff'], ['border', '2px solid ' + (cfg.enabled ? '#6fe08a' : '#ff7a7a')]]) sw.style.setProperty(k, v, 'important');
+    for (const [id, v] of [['#omlo-arr-at', cfg.at], ['#omlo-arr-key', cfg.key]]) { const el = box.querySelector(id); if (el && document.activeElement !== el) el.value = v; }
+    box.querySelector('#omlo-arr-st').textContent = st.note + (st.equips ? ' · repuestas: ' + st.equips : '');
+  }
+  window.__omloArrows = { cfg, status: () => ({ activo: cfg.enabled, nota: st.note, flechas: st.count, mochila: st.bag, repuestas: st.equips, fallos: st.fails, fallosTecla: st.keyFails, via: st.last }) };
+})();
 
 // ============================================================================
 // OMLO — Descanso por mana: si la mana baja del umbral, deja de atacar/explorar (no lurea monstruos)
