@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.30.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.31.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.30.0
+// @version      5.31.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -122,12 +122,14 @@
         explorador:{activo:c.running,pasos:c.steps,espera:c.holdReason,atasco:c.stuck,evitarRaras:c.avoidRare,plan:c.planStats,peligros:c.hazards,visitadas:c.visited,destino:c.target,tiposInseguros:c.unsafeTypes,casillasPeligro:c.hazards,log:String(c.log||'').split('\n').slice(-60)},
         paneles:(()=>{try{return window.__omloLayoutDiag?.();}catch(e){return String(e);}})(),
         flechas:(()=>{try{return window.__omloArrows?.status();}catch(e){return String(e);}})(),
+        ia:(()=>{try{return window.__omloAI?.status?.();}catch(e){return String(e);}})(),
         peligro:(()=>{try{return window.__omloDanger?.status?.();}catch(e){return String(e);}})(),
         camposDano:(()=>{try{return {ids:[...window.__omloFieldIds||[]]};}catch(e){return String(e);}})(),
         lootUI:{loot:document.getElementById('omc-loot')?.checked??null,caminar:document.getElementById('omc-walk')?.checked??null,maestro:window.__omloMaster?.status?.()?.apagado??null,presencia:window.__omloPresence?.status?.()?.active??null},
         combate:{ignorados:(()=>{try{return window.__omloCombat?.ignorados?.()}catch(_){return null}})(),historial:k.historial,ataque:k.attack,loot:k.loot,lootMode:k.lootMode,lootKey:k.lootKey,lootWalk:k.lootWalk,cuerpos:k.corpses,estado:k.status,ultimoLoot:k.lastNativeLoot,monstruos:k.monsters,objetivo:k.target,recuperaciones:k.recoveries,spearOn:k.spearOn},
         curacion:(()=>{try{return window.__omloAutoHealDiag?.()}catch(e){return String(e)}})(),descansoMana:(()=>{try{return window.__omloManaRest?.status?.()}catch(e){return String(e)}})(),alarmaVida:(()=>{try{return window.__omloLowHp?.status?.()}catch(e){return String(e)}})(),runas:(()=>{try{return window.__omloRuneDiag?.()}catch(e){return String(e)}})(),
         mapa:buildMapDump(),fallosJS:faults.slice(-8)};}catch(e){return String(e);}}
+  window.__omloBuildResumen = () => buildResumen();
   function exportReport(){
     sample();
     const mapDump=buildMapDump();
@@ -13480,6 +13482,76 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     },
     reset() { mon = {}; bad.clear(); save(); },
   };
+})();
+
+// OMLO — IA conectada (opcional): manda el resumen del bot a Claude y muestra el diagnostico en Utilidades.
+// Solo aconseja (no cambia ajustes). La clave se guarda unicamente en este dispositivo y nunca va en los reportes.
+(() => {
+  if (window.__omloAI) return;
+  const KEY = 'omlo.ai.v1';
+  const cfg = { key: '', model: 'claude-haiku-5-5', auto: false, everyMin: 30 };
+  try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
+  const st = { busy: false, last: '', at: 0, err: '', n: 0 };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (_) {} };
+  const $ = id => document.getElementById(id);
+  const SYS = 'Eres el asistente de diagnostico de un bot para el juego Primibia (cliente web tipo Tibia). Recibes un resumen JSON del estado del bot (mapa, explorador, combate, curacion, peligro aprendido, errores de protocolo). Responde en espanol, corto y concreto: 1) que esta fallando o en riesgo, 2) que ajuste del panel recomiendas, 3) si hay errores de protocolo (opcodes rechazados) describelos para el programador. No inventes datos que no esten en el JSON.';
+  function payload() {
+    let r = null; try { r = window.__omloBuildResumen?.(); } catch (_) {}
+    if (!r || typeof r !== 'object') return '{}';
+    const c = { ...r }; delete c.mapa;
+    let t = JSON.stringify(c); if (t.length > 14000) t = t.slice(0, 14000) + '…(recortado)';
+    return t;
+  }
+  async function analyze() {
+    if (st.busy) return;
+    if (!cfg.key) { st.err = 'Falta la clave de API.'; render(); return; }
+    st.busy = true; st.err = ''; render();
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({ model: cfg.model || 'claude-haiku-5-5', max_tokens: 700, system: SYS, messages: [{ role: 'user', content: 'Resumen del bot:\n' + payload() }] }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error((j && j.error && j.error.message) || ('HTTP ' + res.status));
+      st.last = (j.content || []).map(b => b.text || '').join('\n').trim() || '(sin respuesta)';
+      st.at = Date.now(); st.n++;
+    } catch (e) { st.err = String(e && e.message || e).slice(0, 200); }
+    st.busy = false; render();
+  }
+  function render() {
+    const s = $('omlo-ai-status'), o = $('omlo-ai-out'), b = $('omlo-ai-go');
+    if (s) s.textContent = st.busy ? 'Consultando…' : st.err ? ('Error: ' + st.err) : st.at ? ('Último análisis: ' + new Date(st.at).toLocaleTimeString()) : (cfg.key ? 'Listo.' : 'Pega tu clave de API para usarla.');
+    if (o) o.textContent = st.last || '';
+    if (b) b.disabled = st.busy;
+  }
+  function install() {
+    if ($('omlo-ai-card')) return true;
+    const grid = document.querySelector('[data-omlo-grid="other"]'); if (!grid) return false;
+    const card = document.createElement('section');
+    card.id = 'omlo-ai-card'; card.className = 'mb-section mb-column-section omlo-advanced-card';
+    card.innerHTML = `<div class="mb-label">IA conectada (opcional)</div>
+      <div class="omlo-advanced-fields">
+        <label class="omlo-field"><span>Clave de API de Anthropic</span><input id="omlo-ai-key" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+        <label class="omlo-field"><span>Modelo</span><input id="omlo-ai-model" type="text" autocomplete="off"></label>
+        <label class="omlo-field"><span>Minutos entre análisis automáticos</span><input id="omlo-ai-min" type="number" min="5" max="240" step="5"></label>
+      </div>
+      <label class="mb-toggle"><input type="checkbox" id="omlo-ai-auto"><span>Analizar automáticamente</span></label>
+      <button id="omlo-ai-go" type="button">Analizar ahora</button>
+      <div class="mb-small-note omlo-status" id="omlo-ai-status"></div>
+      <div class="mb-small-note" id="omlo-ai-out" style="white-space:pre-wrap;user-select:text"></div>
+      <div class="mb-small-note">Envía a Anthropic un resumen del bot (sin el mapa). La clave se guarda solo en este dispositivo. Solo aconseja; no cambia ajustes.</div>`;
+    grid.appendChild(card);
+    $('omlo-ai-key').value = cfg.key; $('omlo-ai-model').value = cfg.model; $('omlo-ai-min').value = cfg.everyMin; $('omlo-ai-auto').checked = !!cfg.auto;
+    $('omlo-ai-key').addEventListener('input', e => { cfg.key = e.target.value.trim(); save(); render(); });
+    $('omlo-ai-model').addEventListener('input', e => { cfg.model = e.target.value.trim(); save(); });
+    $('omlo-ai-min').addEventListener('change', e => { cfg.everyMin = Math.max(5, Math.min(240, Number(e.target.value) || 30)); save(); });
+    $('omlo-ai-auto').addEventListener('change', e => { cfg.auto = e.target.checked; save(); });
+    $('omlo-ai-go').addEventListener('click', analyze);
+    render(); return true;
+  }
+  setInterval(() => { try { install(); if (cfg.auto && cfg.key && !st.busy && Date.now() - (st.at || 0) > cfg.everyMin * 60000 && Date.now() - (st.tryAt || 0) > 60000) { st.tryAt = Date.now(); analyze(); } } catch (_) {} }, 3000);
+  window.__omloAI = { status: () => ({ conClave: !!cfg.key, modelo: cfg.model, auto: cfg.auto, analisis: st.n, ultimo: st.at ? new Date(st.at).toISOString() : null, error: st.err || null, respuesta: st.last ? st.last.slice(0, 1500) : null }), analyze };
 })();
 
 // OMLO — Descanso por mana: si la mana baja del umbral, deja de atacar/explorar (no lurea monstruos)
