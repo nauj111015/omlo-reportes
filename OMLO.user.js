@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.24.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.25.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.24.0
+// @version      5.25.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -13255,9 +13255,10 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
 (() => {
   'use strict';
   const KEY = 'omlo.arrows.v1';
-  const cfg = { enabled: false, at: 5, key: '' };
+  const cfg = { enabled: false, at: 5, key: '', lastId: 0 };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (_) {} };
+  cfg.enabled = false;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ at: cfg.at, key: cfg.key, lastId: cfg.lastId })); } catch (_) {} };
   const ARROW_IDS = new Set([3446, 3447, 3448, 3449, 3450, 3445, 3451]);
   const st = { note: 'apagado', next: 0, fails: 0, keyFails: 0, equips: 0, busyUntil: 0, last: null, count: null, bag: null };
   const I = () => window.__omloInput;
@@ -13271,8 +13272,12 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     const ammoNow = occupied && isAmmo(row);
     const count = ammoNow ? (Number(row.count) || 1) : 0;
     const wantId = ammoNow ? Number(row.itemId) : null;
-    const stacks = [];
-    for (const c of input.containers().filter(input.isBag)) for (const sl of (c.slots || [])) if (sl.occupied && isAmmo(sl) && (!wantId || Number(sl.itemId) === wantId)) stacks.push({ windowId: c.windowId, slot: sl.slot, count: Number(sl.count) || 1 });
+    if (wantId && cfg.lastId !== wantId) { cfg.lastId = wantId; save(); }
+    const all = [];
+    for (const c of input.containers().filter(input.isBag)) for (const sl of (c.slots || [])) if (sl.occupied && isAmmo(sl)) all.push({ windowId: c.windowId, slot: sl.slot, count: Number(sl.count) || 1, id: Number(sl.itemId) });
+    // espacio ocupado: solo el mismo tipo; espacio vacío: primero el último tipo usado y, si no queda, cualquier flecha, virote o munición
+    let stacks = wantId ? all.filter(x => x.id === wantId) : all.filter(x => x.id === cfg.lastId);
+    if (!stacks.length && !wantId) stacks = all;
     stacks.sort((a, b) => b.count - a.count);
     return { slot, occupied, ammoNow, count, stacks };
   }
