@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.19.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.20.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.19.0
+// @version      5.20.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3344,7 +3344,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v4.7</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v4.8</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -7647,6 +7647,25 @@ window.__omloNativeFollowDiagnostics = () => ({
     }
     return null;
   }
+  let barScanAt = 0, barScan = [];
+  function scanBarPairs() {
+    const now = Date.now();
+    if (now - barScanAt < 2500) return barScan;
+    barScanAt = now;
+    if (document.hidden) return barScan;   // oculta: el texto está congelado; se conserva la última lectura buena
+    const out = [];
+    try {
+      for (const el of document.querySelectorAll('div,span')) {
+        if (el.childElementCount) continue;
+        const t = el.textContent;
+        if (!t || t.length > 16) continue;
+        const m = /^\s*(\d{1,6})\s*\/\s*(\d{1,6})\s*$/.exec(t);
+        if (m) { out.push({ cur: Number(m[1]), max: Number(m[2]) }); if (out.length >= 6) break; }
+      }
+    } catch (_) {}
+    barScan = out;
+    return out;
+  }
   function playerVitals() {
     const objs = playerObjs();
     const dHp = domPair(['hp-text', 'mobile-hp-text']), dMana = domPair(['mana-text', 'mobile-mana-text', 'mp-text', 'mobile-mp-text']);
@@ -7671,7 +7690,16 @@ window.__omloNativeFollowDiagnostics = () => ({
     const hasMaxHp = Number.isFinite(maxHp) && maxHp > 0, hasMaxMana = Number.isFinite(maxMana) && maxMana > 0;
     if (!hasMaxHp && vmax.hp > 0) { maxHp = vmax.hp; source = 'mayor visto'; }
     if (!hasMaxMana && vmax.mana > 0) { maxMana = vmax.mana; source = 'mayor visto'; }
-    const ov = Number(window.__omloManaMaxOverride) || 0;
+    // Lectura real de las barras de la pantalla ("185 / 185"): la mana máxima verdadera, aunque el cliente no la entregue
+    try {
+      const bp = scanBarPairs();
+      const mp = Number.isFinite(mana) ? bp.find(p => p.cur === mana && p.max >= mana) : null;
+      if (mp) { window.__omloManaMaxBar = mp.max; }
+      if (Number.isFinite(hp)) { const hq = bp.find(p => p.cur === hp && p.max >= hp); if (hq) window.__omloHpMaxBar = hq.max; }
+    } catch (_) {}
+    if (window.__omloManaMaxBar > 0) { maxMana = window.__omloManaMaxBar; source = 'barra de la pantalla'; }
+    if (window.__omloHpMaxBar > 0 && !(Number.isFinite(maxHp) && maxHp > 0)) { maxHp = window.__omloHpMaxBar; }
+    const ov = window.__omloManaMaxBar > 0 ? 0 : (Number(window.__omloManaMaxOverride) || 0);
     if (ov > 0) { maxMana = ov; source = 'mana máx. manual'; }
     const okHp = Number.isFinite(maxHp) && maxHp > 0, okMana = Number.isFinite(maxMana) && maxMana > 0;
     return {
