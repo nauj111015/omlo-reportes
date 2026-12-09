@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OMLO Ordenado 5.09.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.09.0
+// @version      5.10.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3343,7 +3343,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.7</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.8</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -7564,6 +7564,7 @@ window.__omloNativeFollowDiagnostics = () => ({
   let hasSavedHealSettings = Object.prototype.hasOwnProperty.call(config, 'heal');
   const defaultConfig = {
     rune: { enabled: false, spell: 'adori gran', mana: 280 },
+    magic: { enabled: false, spell: '', pct: 95, gap: 2 },
     food: { enabled: true, maxWeight: 100 },
     heal: {
       enabled: false,
@@ -7576,6 +7577,7 @@ window.__omloNativeFollowDiagnostics = () => ({
   };
   function mergeConfig() {
     config.rune = { ...defaultConfig.rune, ...(config.rune || {}) };
+    config.magic = { ...defaultConfig.magic, ...(config.magic || {}) };
     config.food = { ...defaultConfig.food, ...(config.food || {}) };
     config.heal = { ...defaultConfig.heal, ...(config.heal || {}) };
     config.heal.actions = defaultConfig.heal.actions.map((d, i) => ({ ...d, ...(config.heal.actions?.[i] || {}) }));
@@ -8534,6 +8536,46 @@ window.__omloNativeFollowDiagnostics = () => ({
     spell.addEventListener('input', save); mana.addEventListener('input', save);
     return card;
   }
+  // Entrenar magias: lanza una magia cada vez que la mana está llena (o sobre el % elegido)
+  const magicState = { last: 0, casts: 0, msg: 'Desactivado.' };
+  function installMagicCard(trainGrid) {
+    let card = $('omlo-magic-train-section');
+    if (card) return card;
+    card = makeCard('omlo-magic-train-section', 'Entrenar magias');
+    card.innerHTML += `
+      <label class="mb-toggle"><input type="checkbox" id="omlo-magic-enabled"><span>Activar entrenar magias</span></label>
+      <div class="omlo-advanced-fields">
+        ${field('Magia (palabras)', '<input id="__ID__" type="text" maxlength="64" autocomplete="off" placeholder="ej. exura">', 'omlo-magic-spell')}
+        ${field('Lanzar cuando la mana llegue a (%)', '<input id="__ID__" type="number" min="10" max="100" step="1">', 'omlo-magic-pct')}
+        ${field('Segundos mínimos entre magias', '<input id="__ID__" type="number" min="1" max="60" step="1">', 'omlo-magic-gap')}
+      </div>
+      <div class="mb-small-note">Cada vez que la mana llega al porcentaje, lanza la magia (sirve para subir Magic Level). Se pausa mientras Rune Maker está trabajando.</div>
+      <div class="mb-small-note omlo-status" id="omlo-magic-status" aria-live="polite">Desactivado.</div>`;
+    const rune = $('omlo-rune-maker-section');
+    if (rune?.parentElement === trainGrid) rune.insertAdjacentElement('afterend', card); else trainGrid.appendChild(card);
+    const en = $('omlo-magic-enabled'), sp = $('omlo-magic-spell'), pc = $('omlo-magic-pct'), gp = $('omlo-magic-gap');
+    en.checked = !!config.magic.enabled; sp.value = String(config.magic.spell || ''); pc.value = String(config.magic.pct); gp.value = String(config.magic.gap);
+    const save = () => { config.magic.enabled = en.checked; config.magic.spell = sp.value.trim(); config.magic.pct = clamp(pc.value || 95, 10, 100); config.magic.gap = clamp(gp.value || 2, 1, 60); saveConfig(); };
+    en.addEventListener('change', () => { save(); magicStatus(en.checked ? 'Activo; esperando mana…' : 'Desactivado.'); });
+    sp.addEventListener('input', save); pc.addEventListener('change', save); gp.addEventListener('change', save);
+    return card;
+  }
+  function magicStatus(m) { magicState.msg = m; const e = $('omlo-magic-status'); if (e) e.textContent = m; }
+  function magicTick() {
+    const c = config.magic;
+    if (!c || !c.enabled) return;
+    if (!c.spell) { magicStatus('Escribe la magia a lanzar.'); return; }
+    if (runesState.busy) { magicStatus('En pausa: Rune Maker trabajando.'); return; }
+    const now = Date.now();
+    if (now - magicState.last < Number(c.gap || 2) * 1000) return;
+    let v; try { v = playerVitals(); } catch (_) { return; }
+    const mana = Number(v.mana), max = Number(v.maxMana);
+    if (!(mana >= 0) || !(max > 0)) { magicStatus('Leyendo mana…'); return; }
+    const pct = mana / max * 100;
+    if (pct + 0.01 < Number(c.pct)) { magicStatus(`Esperando mana ${Math.round(pct)}% / ${c.pct}% · lanzadas ${magicState.casts}`); return; }
+    if (sendSpellWords(c.spell)) { magicState.last = now; magicState.casts++; magicStatus(`Lanzó "${c.spell}" · total ${magicState.casts}`); }
+    else magicStatus('No encuentro el chat para lanzar la magia.');
+  }
   function installFoodCard(huntGrid) {
     let card = $('omlo-food-cap-section');
     if (card) return card;
@@ -8900,6 +8942,7 @@ window.__omloNativeFollowDiagnostics = () => ({
     const huntGrid = panel?.querySelector('[data-omlo-grid="hunt"]');
     if (!panel || !trainGrid || !huntGrid) return false;
     installRuneCard(trainGrid);
+    installMagicCard(trainGrid);
     installFoodCard(huntGrid);
     installHealCard(panel);
     const healCard = $('omlo-percent-heal-section');
@@ -8916,6 +8959,7 @@ window.__omloNativeFollowDiagnostics = () => ({
       installUI();
       syncTrainerExclusion();
       if (config.rune.enabled) void runeMakerTick();
+      magicTick();
       healTick();
       const snapshot = scanFoodInventory();
       // Update native Loot List asynchronously before excess-stack handling.
