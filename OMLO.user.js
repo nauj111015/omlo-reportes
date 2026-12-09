@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.17.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.18.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.17.0
+// @version      5.18.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3344,7 +3344,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v4.5</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v4.6</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -8600,7 +8600,7 @@ window.__omloNativeFollowDiagnostics = () => ({
       for (const n of [t1, grid, t2]) if (n) lc.appendChild(n);
       hunt.appendChild(lc);
     }
-    { const lc = $('omlo-loot-card'); if (lc && hunt.lastElementChild !== lc) hunt.appendChild(lc); }
+    { const lc = $('omlo-loot-card'); if (lc && lc.parentElement !== hunt) hunt.appendChild(lc); }
     // Límite de comida cargada: eliminado (oculto y desactivado)
     { const fc = $('omlo-food-cap-section'); if (fc) { hideEl(fc); if (config.food.enabled) { config.food.enabled = false; const cb = $('omlo-food-cap-enabled'); if (cb) cb.checked = false; saveConfig(); } } }
     // Mana Fluid antiguo (queda reemplazado por el de la tarjeta de curación)
@@ -8632,6 +8632,10 @@ window.__omloNativeFollowDiagnostics = () => ({
           const mine = $('omlo-loot-card'); if (mine && mine.parentElement === hunt) hunt.insertBefore(el, mine); else hunt.appendChild(el);
         }
       } }
+    // Auto Drop (tirar objetos al piso): al final de Explorar y atacar
+    { let ad = null;
+      for (const g of [other, train, hunt]) for (const el of Array.from(g.children)) { if (/^auto drop/i.test(String(el.textContent || '').trim())) ad = el; }
+      if (ad) { ad.dataset.omloHide = ''; ad.style.removeProperty('display'); if (hunt.lastElementChild !== ad) hunt.appendChild(ad); } }
     // Utilidades: solo Entrenar magias, Rune Maker y Entrenar paladín (en ese orden)
     const byTitle = re => { for (const g of [train, other, hunt]) for (const el of Array.from(g.children)) { if (re.test(String(el.querySelector('.mb-label, summary, .mb-title')?.textContent || el.firstElementChild?.textContent || '').trim())) return el; } return null; };
     const keep = ['omlo-magic-train-section', 'omlo-rune-maker-section', 'omlo-train-card'].map(id => $(id)).concat([byTitle(/^Alarma de vida baja/i) || $('omlo-lowhp-card'), $('omlo-manarest-card') || byTitle(/^Descanso por mana baja/i)]).filter(Boolean);
