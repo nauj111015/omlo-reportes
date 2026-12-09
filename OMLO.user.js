@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.34.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.35.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.34.0
+// @version      5.35.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -331,7 +331,7 @@
   const packetPrefixHex = (bytes, max=64) => Array.from(bytes.slice(0, max), b => b.toString(16).padStart(2,"0")).join(" ");
   const snapshot = () => ({
     version: state.version, hooked: state.hooked, packetCount: state.packetCount,
-    parsedPackets: state.parsedPackets, resync:{aprendidos:state.opLenLearned||null,usadosAprendidos:state.opLenUsed||0,ok:state.resyncOk||0,ops:state.resyncOps||{},desconocidos:state.resyncUnknown||0}, mapLoads: state.mapLoads, tileUpdates: state.tileUpdates,
+    parsedPackets: state.parsedPackets, resync:{sinCantidad:state.tileNoCount||0,aprendidos:state.opLenLearned||null,usadosAprendidos:state.opLenUsed||0,ok:state.resyncOk||0,ops:state.resyncOps||{},desconocidos:state.resyncUnknown||0}, mapLoads: state.mapLoads, tileUpdates: state.tileUpdates,
     movementUpdates: state.movementUpdates, rejectedPackets: state.rejectedPackets, addLog: (state.addLog||[]).slice(), frameTrace: (state.frameTrace||[]).slice(),
     shiftCounts: { ...state.shiftCounts }, shiftDecodedTiles: { ...state.shiftDecodedTiles },
     playerCreatureMoves: state.playerCreatureMoves, opcodeCounts: { ...state.opcodeCounts },
@@ -368,7 +368,7 @@
   function readThingCount(r, id) {
     const d=definitions.get(id) || {};
     let count=1;
-    if (state.extLevel>=51 && state.thingExtra) return count;   // ext 51+: la cantidad ya viene en el campo extra (no hay byte de cantidad aparte)
+    if (state.noCount) return count;   // reintento de casilla (ext 51+): sin byte de cantidad
     if (d.isStackable) count=r.u8();
     if (d.isLiquidPool) count=r.u8();
     if (d.isFluidContainer) count=r.u8();
@@ -418,19 +418,40 @@
     tile.creatures = tile.order.filter(v=>v.kind==="creature").map(v=>v.value);
     return tile;
   }
+  // ext 51+: el servidor a veces manda objetos apilables SIN byte de cantidad (el DAT no siempre coincide). Cada casilla se lee
+  // primero con la regla normal y, si queda invalida (objeto con id <100, mas de 10 objetos, etc.), se relee sin bytes de cantidad.
   function readTile(r, x, y, z, skipState, tileMap, creatureMap, extLevel) {
+    if (extLevel<51 || skipState.count>0) return readTileCore(r,x,y,z,skipState,tileMap,creatureMap,extLevel);
+    const p0=r.p;
+    for (const noCount of [false,true]) {
+      const tm=new Map(), cm=new Map(creatureMap); r.p=p0; skipState.count=0; state.noCount=noCount;
+      try {
+        readTileCore(r,x,y,z,skipState,tm,cm,extLevel); state.noCount=false;
+        for (const [k,v] of tm) tileMap.set(k,v);
+        for (const [k,v] of cm) creatureMap.set(k,v);
+        if (noCount) state.tileNoCount=(state.tileNoCount||0)+1;
+        return;
+      } catch (e) { state.noCount=false; if (noCount) throw e; }
+    }
+  }
+  function readTileCore(r, x, y, z, skipState, tileMap, creatureMap, extLevel) {
     if (skipState.count>0) { skipState.count--; return; }
     const tile=makeTile();
     for (let n=0; r.remaining>=2; n++) {
       const id=r.u16();
-      if (state.thingExtra) { if (r.remaining>=2) r.u16(); else if (r.remaining>0) r.skip(r.remaining); }
+      let exv=0;
+      if (state.thingExtra) { if (r.remaining>=2) exv=r.u16(); else if (r.remaining>0) r.skip(r.remaining); }
       if (id>=65280) { skipState.count=id-65280; break; }
       if (id===0) throw new Error(`zero item at ${x},${y},${z}`);
+      if (extLevel>=51 && id<100 && id!==97 && id!==98 && id!==99) throw new Error(`bad item id ${id} at ${x},${y},${z}`);
       if (id===97 || id===98 || id===99) {
         const creatureId=parseCreature(r,id,x,y,z,creatureMap,extLevel);
         tile.order.push({kind:"creature",value:creatureId});
       } else {
-        const item={typeId:id,count:readThingCount(r,id)};
+        // ext 51+: si el campo extra viene distinto de 0 reemplaza al byte de cantidad (datos reales del servidor)
+        const prevNC=state.noCount; if (extLevel>=51 && exv!==0) state.noCount=true;
+        let cnt; try { cnt=readThingCount(r,id); } finally { state.noCount=prevNC; }
+        const item={typeId:id,count:exv||cnt};
         tile.order.push({kind:"item",value:item});
       }
       if (n>=10) throw new Error(`>10 objects at ${x},${y},${z}`);
