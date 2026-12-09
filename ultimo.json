@@ -1,6 +1,6 @@
 {
- "enviado": "2026-12-09T10:45:21.920Z",
- "motivo": "manual",
+ "enviado": "2026-12-09T10:48:10.904Z",
+ "motivo": "auto: 2 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 52,
@@ -113,7 +113,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 67,
+   "segundos": 0,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -437,13 +437,13 @@
     "activo": false,
     "tecla": "F9",
     "umbral": 500,
-    "segundos": 67,
+    "segundos": 0,
     "pulsaciones": 0,
     "fallos": 0,
     "nota": "apagado",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "01:07",
+    "textoFood": "00:00",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -590,7 +590,7 @@
   "curacion": {
    "version": "1.0.0",
    "enabled": true,
-   "status": "healthy-79.9%",
+   "status": "healthy-84.2%",
    "lastError": null,
    "casts": 5,
    "mobileAdapterEnabled": false,
@@ -604,10 +604,10 @@
    },
    "claves": {
     "state": {
-     "health": 228,
-     "maxHealth": 286,
-     "mana": 99,
-     "maxMana": 186,
+     "health": 239,
+     "maxHealth": 284,
+     "mana": 141,
+     "maxMana": 184,
      "level": 18,
      "magicLevel": 7,
      "experience": 81928,
@@ -621,12 +621,12 @@
     }
    },
    "vitales": {
-    "hp": 228,
-    "maxHp": 286,
-    "mana": 99,
+    "hp": 239,
+    "maxHp": 284,
+    "mana": 141,
     "maxMana": 185,
-    "hpPercent": 79.72027972027972,
-    "manaPercent": 53.51351351351351,
+    "hpPercent": 84.15492957746478,
+    "manaPercent": 76.21621621621621,
     "fuenteMax": "barra de la pantalla"
    },
    "acciones": [
@@ -667,7 +667,7 @@
    "idsBarra": [
     "sidebar-manager-left=",
     "sidebar-manager-right=",
-    "skill-mana=99",
+    "skill-mana=141",
     "btn-managecontainers=",
     "bb-manage=",
     "omlo-heal-mana-0=",
@@ -688,8 +688,8 @@
   "descansoMana": {
    "activo": true,
    "descansando": false,
-   "mana": 53.51351351351351,
-   "nota": "mana 54%: ok",
+   "mana": 76.21621621621621,
+   "nota": "mana 76%: ok",
    "descansos": 1,
    "bajo": 20,
    "retomar": 50
@@ -698,8 +698,8 @@
    "activa": true,
    "alarmaSonando": false,
    "silenciada": false,
-   "vida": 227,
-   "nota": "vida 227 (alarma ≤ 85)",
+   "vida": 239,
+   "nota": "vida 239 (alarma ≤ 85)",
    "alarmas": 0,
    "umbral": 30,
    "unidad": "%",
@@ -719,14 +719,14 @@
    "manaMin": 240,
    "busy": false,
    "nextAttemptAt": 0,
-   "lastAction": "Esperando mana: 99/240.",
+   "lastAction": "Esperando mana: 141/240.",
    "lastError": null,
    "attempts": 0,
    "casts": 0,
-   "listo": "Esperando mana: 99/240.",
-   "mana": 99,
+   "listo": "Esperando mana: 141/240.",
+   "mana": 141,
    "manaMax": 185,
-   "comida": 67,
+   "comida": 0,
    "manoVacia": true,
    "blankRune": false,
    "mochilaIds": [
@@ -739,7 +739,7 @@
     2870
    ],
    "manoId": 0,
-   "contenedores": 2,
+   "contenedores": 1,
    "chat": true,
    "tick": "function"
   },
