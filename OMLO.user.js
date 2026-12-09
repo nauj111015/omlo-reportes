@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.22.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.23.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.22.0
+// @version      5.23.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -13115,11 +13115,11 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
 (() => {
   'use strict';
   const KEY = 'omlo.paladin.v1';
-  const cfg = { enabled: false, keep: 3, closeKey: '', farKey: '', fleeAt: 35 };
+  const cfg = { enabled: false, keep: 3, closeKey: '', farKey: '', fleeAt: 35, maxSteps: 2 };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
   cfg.enabled = false; // siempre arranca apagado
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ keep: cfg.keep, closeKey: cfg.closeKey, farKey: cfg.farKey, fleeAt: cfg.fleeAt })); } catch (_) {} };
-  const st = { retreats: 0, note: 'apagado', last: 0, prevChase: null, minD: null, n: 0, spells: 0, spellAt: 0, trail: [], hp: null, fleeing: false };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ keep: cfg.keep, closeKey: cfg.closeKey, farKey: cfg.farKey, fleeAt: cfg.fleeAt, maxSteps: cfg.maxSteps })); } catch (_) {} };
+  const st = { retreats: 0, note: 'apagado', last: 0, prevChase: null, minD: null, n: 0, spells: 0, spellAt: 0, trail: [], hp: null, fleeing: false, run: 0, anchor: null, clearAt: 0 };
   const tk = (x, y, z) => x + ',' + y + ',' + z;
   function readHp() {
     const el = document.getElementById('hp-text') || document.getElementById('mobile-hp-text');
@@ -13160,7 +13160,8 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     st.chaseNow = chaseActive();
     const mons = (c.monstersDetail?.() || []).filter(m => m.z === p.z);
     st.n = mons.length; st.hp = readHp();
-    if (!mons.length) { st.minD = null; st.fleeing = false; st.note = 'sin monstruos'; return; }
+    if (!mons.length) { st.minD = null; st.fleeing = false; st.note = 'sin monstruos'; if (!st.clearAt) st.clearAt = Date.now(); if (Date.now() - st.clearAt > 2500) { st.run = 0; st.anchor = null; } return; }
+    st.clearAt = 0;
     const d0 = Math.min(...mons.map(m => cheb(m, p)));
     st.minD = d0;
     const now = Date.now();
@@ -13175,6 +13176,13 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     const must = st.fleeing ? d0 < 6 : (d0 < cfg.keep && !receding);
     if (!must) { st.note = st.fleeing ? 'huyendo: ya lejos' : 'a distancia ' + d0 + ': dispara'; return; }
     if (now - st.last < 900) return;           // un paso a la vez, con pausa para que no se enrede con el ataque
+    if (!st.anchor) st.anchor = { x: p.x, y: p.y, z: p.z };
+    // Límites para no alejarse de la pelea ni del cadáver: pocos pasos por pelea y nunca lejos del punto donde empezó
+    if (!st.fleeing) {
+      if (st.run >= Number(cfg.maxSteps ?? 2)) { st.note = 'ya retrocedí ' + st.run + ' pasos: pelea aquí (monstruo a ' + d0 + ')'; return; }
+      let looting = false; try { looting = (c.corpses?.() || 0) > 0 && !!c.config?.loot; } catch (_) {}
+      if (looting && d0 > 1) { st.note = 'looteando: no retrocedo (monstruo a ' + d0 + ')'; return; }
+    }
     if (input.busy?.()) return;
     const inTrail = new Set(st.trail.slice(0, -1).map(q => tk(q.x, q.y, q.z)));
     let best = null;
@@ -13185,6 +13193,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       if (!ok) continue;
       const d = Math.min(...mons.map(m => cheb(m, tt)));
       if (d <= d0) continue;                    // tiene que alejarme de verdad
+      if (!st.fleeing && st.anchor && cheb(tt, st.anchor) > 3) continue;   // no salirse del radio de 3 casillas
       let onward = 0;
       for (const [ex2, ey2] of DIRS) { const u = { x: tt.x + ex2, y: tt.y + ey2 }; if (!(u.x === p.x && u.y === p.y)) { try { if (ex.walkableAt(u.x, u.y, tt.z)) onward++; } catch (_) {} } }
       const trail = inTrail.has(tk(tt.x, tt.y, tt.z)) ? 1 : 0;   // camino ya recorrido: se prefiere
@@ -13192,7 +13201,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       if (!best || score > best.score) best = { key, score, d, trail };
     }
     if (!best) { st.note = (st.fleeing ? 'huir: ' : '') + 'sin espacio para retroceder: pelea aquí'; return; }
-    st.last = now; st.retreats++;
+    st.last = now; st.retreats++; st.run++;
     ex.pressDirection(best.key);
     st.note = (st.fleeing ? 'HUYE (vida ' + st.hp + '%)' : 'retrocede') + ' · monstruo a ' + d0 + ' → ' + best.d + (best.trail ? ' · por el camino recorrido' : '');
   }
@@ -13217,6 +13226,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
         '<label>Hechizo cerca<input id="omlo-pal-ck" maxlength="3" placeholder="F5" style="width:100%;text-align:center"></label>' +
         '<label>Hechizo lejos<input id="omlo-pal-fk" maxlength="3" placeholder="F6" style="width:100%;text-align:center"></label>' +
         '<label>Huir si vida &lt; %<input id="omlo-pal-fl" type="number" min="0" max="90" style="width:100%;text-align:center"></label></div>' +
+        '<label style="display:flex;align-items:center;gap:8px;margin-top:6px">Retroceder como máximo <input id="omlo-pal-ms" type="number" min="0" max="6" style="width:52px;text-align:center"> pasos por pelea</label>' +
         '<div style="margin-top:6px;opacity:.8">Combina con «Atacar monstruos» y las lanzas/hechizos de la pestaña Explorar. Con esto activo el personaje no persigue (queda quieto) y retrocede si un monstruo se le acerca.</div>' +
         '<div id="omlo-pal-st" style="margin-top:6px;opacity:.9"></div>';
       grid.prepend(c);
@@ -13224,12 +13234,14 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       c.querySelector('#omlo-pal-ck').onchange = e => { cfg.closeKey = e.target.value.trim().toUpperCase(); save(); };
       c.querySelector('#omlo-pal-fk').onchange = e => { cfg.farKey = e.target.value.trim().toUpperCase(); save(); };
       c.querySelector('#omlo-pal-fl').onchange = e => { cfg.fleeAt = Math.max(0, Math.min(90, Number(e.target.value) || 0)); save(); };
+      c.querySelector('#omlo-pal-ms').onchange = e => { cfg.maxSteps = Math.max(0, Math.min(6, Number(e.target.value) || 0)); save(); };
       c.querySelector('#omlo-pal-keep').onchange = e => { cfg.keep = Math.max(2, Math.min(6, Number(e.target.value) || 3)); save(); };
     }
     const sw = c.querySelector('#omlo-pal-sw');
     sw.textContent = cfg.enabled ? 'PALADÍN ACTIVADO' : 'PALADÍN DESACTIVADO';
     paint(sw, cfg.enabled);
     const k = c.querySelector('#omlo-pal-keep'); if (document.activeElement !== k) k.value = cfg.keep;
+    { const ms = c.querySelector('#omlo-pal-ms'); if (ms && document.activeElement !== ms) ms.value = cfg.maxSteps; }
     for (const [id, v] of [['#omlo-pal-ck', cfg.closeKey], ['#omlo-pal-fk', cfg.farKey], ['#omlo-pal-fl', cfg.fleeAt]]) { const el = c.querySelector(id); if (el && document.activeElement !== el) el.value = v; }
     c.querySelector('#omlo-pal-st').textContent = `${st.note} · persecución: ${st.chaseNow ?? '?'} · monstruos: ${st.n} · vida: ${st.hp ?? '--'}% · retrocesos: ${st.retreats} · hechizos: ${st.spells}`;
   }
