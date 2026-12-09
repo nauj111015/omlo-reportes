@@ -1,23 +1,23 @@
 {
- "enviado": "2026-12-09T06:09:44.016Z",
+ "enviado": "2026-12-09T06:09:46.828Z",
  "motivo": "manual",
  "resumen": {
   "version": "3.2.4",
   "ext": 51,
   "mapLoads": 1,
-  "tiles": 8615,
+  "tiles": 8563,
   "posicion": {
-   "x": 32650,
-   "y": 31925,
+   "x": 32648,
+   "y": 31926,
    "z": 10
   },
   "erroresMapa": {
    "parseErrors": 0,
-   "rechazados": 104,
+   "rechazados": 106,
    "porOpcode": {
-    "0": 9,
+    "0": 10,
     "1": 27,
-    "146": 67,
+    "146": 68,
     "236": 1
    },
    "muestrasRechazo": {
@@ -123,17 +123,6 @@
     }
    ],
    "ultimosAgregados": [
-    {
-     "h": "03:08:51",
-     "op": 107,
-     "x": 5,
-     "y": -4,
-     "z": 10,
-     "i": 2,
-     "id": 99,
-     "st": false,
-     "liq": false
-    },
     {
      "h": "03:08:51",
      "x": 4,
@@ -327,6 +316,17 @@
      "z": 10,
      "i": 2,
      "id": 4003,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "03:09:45",
+     "op": 107,
+     "x": -1,
+     "y": 1,
+     "z": 10,
+     "i": 2,
+     "id": 99,
      "st": false,
      "liq": false
     }
@@ -855,19 +855,19 @@
   },
   "explorador": {
    "activo": true,
-   "pasos": 138,
+   "pasos": 142,
    "espera": "",
    "atasco": 0,
    "evitarRaras": true,
    "plan": {
     "nodes": 0,
-    "wall": 46,
+    "wall": 35,
     "rare": 0,
     "empty": 0,
     "creature": 1
    },
    "peligros": 0,
-   "visitadas": 108,
+   "visitadas": 111,
    "destino": {
     "x": 32640,
     "y": 31929,
@@ -876,10 +876,6 @@
    "tiposInseguros": [],
    "casillasPeligro": 0,
    "log": [
-    "03:08:43  Meta nueva 32662,31919 (a 4 pasos, estoy en 32658,31919)",
-    "03:08:43  Explorando hacia 32662, 31919 · faltan 4 casillas · teclas",
-    "03:08:44  Meta nueva 32663,31919 (a 4 pasos, estoy en 32659,31919)",
-    "03:08:44  Explorando hacia 32663, 31919 · faltan 4 casillas · teclas",
     "03:08:45  Meta nueva 32664,31919 (a 4 pasos, estoy en 32660,31919)",
     "03:08:45  Explorando hacia 32664, 31919 · faltan 4 casillas · teclas",
     "03:08:46  Explorando hacia 32664, 31919 · faltan 4 casillas · clic",
@@ -935,7 +931,11 @@
     "03:09:41  Explorando hacia 32640, 31929 · faltan 17 casillas · clic",
     "03:09:42  Explorando hacia 32640, 31929 · faltan 16 casillas · clic",
     "03:09:42  Explorando hacia 32640, 31929 · faltan 15 casillas · clic",
-    "03:09:43  Explorando hacia 32640, 31929 · faltan 14 casillas · clic"
+    "03:09:43  Explorando hacia 32640, 31929 · faltan 14 casillas · clic",
+    "03:09:44  Explorando hacia 32640, 31929 · faltan 13 casillas · clic",
+    "03:09:44  Explorando hacia 32640, 31929 · faltan 12 casillas · clic",
+    "03:09:45  Explorando hacia 32640, 31929 · faltan 12 casillas · teclas",
+    "03:09:46  Explorando hacia 32640, 31929 · faltan 11 casillas · teclas"
    ]
   },
   "paneles": {
@@ -1060,8 +1060,8 @@
     "noTrap": {
      "id": 6254,
      "pos": [
-      32650,
-      31925,
+      32648,
+      31926,
       10
      ]
     }
@@ -1192,29 +1192,29 @@
   },
   "mapa": {
    "pos": {
-    "x": 32650,
-    "y": 31925,
+    "x": 32648,
+    "y": 31926,
     "z": 10
    },
    "legend": "W/G=tabla vieja (pared/suelo), w/g=DAT real, ?=id desconocido, *C=criatura, .=sin dato",
    "rows": [
-    "375Ww 355Gg 353Gg+3378+3559 355Gg+3378 355Gg+1867 355Gg 355Gg+3133+3378+3430+3456+3274+3559+2853+3505+3492 376Ww 101Ww 101Ww 377Ww 373Ww 373Ww 381Ww 355Gg 355Gg+6377? 355Gg+6373?+5618? 355Gg+6373?+5618?+1856 355Gg+6375? 355Gg+5298? 355Gg",
-    "351Gg+5644? 355Gg 353Gg+3456 355Gg+1866+3274 355Gg 383Ww 374Ww 379Ww 101Ww 101Ww 375Ww 355Gg 354Gg 355Gg 355Gg 354Gg+6381? 355Gg+6376? 354Gg+6376?+1855+3988 355Gg+6380?+3456 355Gg+2913+3274+2913+2913+3274+3456+2913 353Gg+3505+3456+2697",
-    "351Gg+4145 353Gg 354Gg 355Gg 383Ww 379Ww 101Ww 101Ww 101Ww 101Ww 375Ww 355Gg+3430 355Gg 353Gg 354Gg 355Gg 355Gg 353Gg+1866 355Gg+1857 355Gg+6378?+3988 355Gg+6374?*C",
-    "355Gg 355Gg 355Gg+3492 355Gg 376Ww 101Ww 101Ww 377Ww 373Ww 373Ww 381Ww 353Gg+1867 353Gg+3378 355Gg 355Gg 355Gg 355Gg 383Ww*C 374Ww+2889+3988+4003*C 384Ww+6377? 355Gg+6373?*C",
-    "355Gg+3505+3559 354Gg+1856 355Gg 355Gg+1865 376Ww 101Ww 101Ww 375Ww 355Gg 355Gg 355Gg+1867+3276 355Gg 355Gg 355Gg+1855+3988 383Ww 374Ww 374Ww 379Ww 101Ww 380Ww*C 351Gg+6376?+5643?",
-    "355Gg+3274 353Gg+4141 355Gg+4145 354Gg 376Ww 101Ww 101Ww 375Ww 355Gg 354Gg 354Gg+1865 355Gg 355Gg+4003 355Gg 376Ww 101Ww 101Ww 101Ww 101Ww 101Ww 353Gg+5638?",
-    "354Gg+3276+3274 355Gg+4142 383Ww 374Ww 379Ww 101Ww 377Ww 381Ww 355Gg 354Gg 355Gg 355Gg 355Gg 355Gg 376Ww 101Ww 351Gg+5647? 355Gg+5651? 101Ww 101Ww 355Gg+5638?",
-    "354Gg+3430 355Gg+1865+3274 382Ww 373Ww 373Ww 373Ww 381Ww 355Gg 353Gg 355Gg 355Gg 383Ww 374Ww 374Ww 379Ww 101Ww 352Gg+5638? 351Gg+5645? 354Gg+5639? 351Gg+5639? 351Gg+5644?",
-    "355Gg 355Gg+3559 353Gg+6379?+1636+3378 355Gg+1858+3559 355Gg+6378?+1857 355Gg+6374?+1857 355Gg+6379?+5301?+5297? 355Gg 355Gg+1866 355Gg+1866 353Gg 376Ww 101Ww 101Ww 101Ww 101Ww 352Gg+5638? 352Gg+5642? 351Gg+5641? 351Gg+5641? 352Gg+5641?",
-    "353Gg+3274 355Gg+4142 355Gg+7143?+3276 353Gg+3430 355Gg+6377?+3505 353Gg+6373? 355Gg+6383?+1865 355Gg+6379?+1865 355Gg+1854 355Gg+1866 355Gg 376Ww 101Ww 101Ww 101Ww 101Ww 352Gg+5638? 352Gg+5640? 101Ww 101Ww 101Ww",
-    "355Gg+3274 355Gg 355Gg+1637 355Gg 355Gg+6377?+1857 355Gg+6373? 353Gg+6373? 353Gg+6375?+1865 355Gg 355Gg 383Ww 379Ww 101Ww 101Ww 101Ww 101Ww 354Gg+5653? 353Gg+5652? 101Ww 101Ww 101Ww",
-    "355Gg+3274+3274 383Ww 374Ww 374Ww 374Ww 353Gg+6376?+5643? 353Gg+6376?+5642? 374Ww 374Ww 374Ww 379Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    "355Gg 376Ww 101Ww 101Ww 101Ww 351Gg+5638? 352Gg+5640? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    "353Gg 376Ww 101Ww 101Ww 101Ww 352Gg+5638? 353Gg+5640? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    "374Ww 379Ww 101Ww 101Ww 101Ww 351Gg+5653? 352Gg+5652? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    "101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 377Ww 373Ww",
-    "101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 352Gg+5647? 354Gg+5651? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 377Ww 373Ww 381Ww 355Gg"
+    "351Gg+5639? 353Gg+5639? 351Gg+5644? 355Gg 353Gg+3456 355Gg+1866+3274 355Gg 383Ww 374Ww 379Ww 101Ww 101Ww 375Ww 355Gg 354Gg 355Gg 355Gg 354Gg+6381? 355Gg+6376? 354Gg+6376?+1855+3988 355Gg+6380?+3456",
+    "351Gg+5643? 351Gg+5709? 351Gg+4145 353Gg 354Gg 355Gg 383Ww 379Ww 101Ww 101Ww 101Ww 101Ww 375Ww 355Gg+3430 355Gg 353Gg 354Gg 355Gg 355Gg 353Gg+1866 355Gg+1857",
+    "375Ww 355Gg 355Gg 355Gg 355Gg+3492 355Gg 376Ww 101Ww 101Ww 377Ww 373Ww 373Ww 381Ww 353Gg+1867 353Gg+3378 355Gg 355Gg 355Gg 355Gg 383Ww*C 374Ww+2889+3988+4003*C",
+    "375Ww 354Gg 355Gg+3505+3559 354Gg+1856 355Gg 355Gg+1865 376Ww 101Ww 101Ww 375Ww 355Gg 355Gg 355Gg+1867+3276 355Gg 355Gg 355Gg+1855+3988 383Ww 374Ww 374Ww 379Ww 101Ww",
+    "375Ww 355Gg+3378 355Gg+3274 353Gg+4141 355Gg+4145 354Gg 376Ww 101Ww 101Ww 375Ww 355Gg 354Gg 354Gg+1865 355Gg 355Gg+4003 355Gg 376Ww 101Ww 101Ww 101Ww 101Ww",
+    "375Ww 355Gg+1866+4145+3505 354Gg+3276+3274 355Gg+4142 383Ww 374Ww 379Ww 101Ww 377Ww 381Ww 355Gg 354Gg 355Gg 355Gg 355Gg 355Gg 376Ww 101Ww 351Gg+5647? 355Gg+5651? 101Ww",
+    "381Ww 355Gg 354Gg+3430 355Gg+1865+3274 382Ww 373Ww 373Ww 373Ww 381Ww 355Gg 353Gg 355Gg 355Gg 383Ww 374Ww 374Ww 379Ww 101Ww 352Gg+5638? 351Gg+5645? 354Gg+5639?",
+    "355Gg+3559+3507+3492+3456+3505+3559+3492+3274+3507 355Gg 355Gg 355Gg+3559 353Gg+6379?+1636+3378 355Gg+1858+3559 355Gg+6378?+1857 355Gg+6374?+1857 355Gg+6379?+5301?+5297? 355Gg 355Gg+1866 355Gg+1866 353Gg 376Ww 101Ww 101Ww 101Ww 101Ww 352Gg+5638? 352Gg+5642? 351Gg+5641?",
+    "355Gg 355Gg+1857+3505 353Gg+3274 355Gg+4142 355Gg+7143?+3276 353Gg+3430 355Gg+6377?+3505 353Gg+6373? 355Gg+6383?+1865 355Gg+6379?+1865 355Gg+1854 355Gg+1866 355Gg 376Ww 101Ww 101Ww 101Ww 101Ww 352Gg+5638? 352Gg+5640? 101Ww",
+    "355Gg 355Gg+3456+3456+4142 355Gg+3274 355Gg 355Gg+1637 355Gg 355Gg+6377?+1857 355Gg+6373? 353Gg+6373? 353Gg+6375?+1865 355Gg*C 355Gg 383Ww 379Ww 101Ww 101Ww 101Ww 101Ww 354Gg+5653? 353Gg+5652? 101Ww",
+    "355Gg+1865 355Gg 355Gg+3274+3274 383Ww 374Ww 374Ww 374Ww 353Gg+6376?+5643? 353Gg+6376?+5642? 374Ww 374Ww 374Ww 379Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
+    "355Gg+1858 353Gg+3505+3456 355Gg 376Ww 101Ww 101Ww 101Ww 351Gg+5638? 352Gg+5640? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
+    "355Gg+1856 355Gg 353Gg 376Ww 101Ww 101Ww 101Ww 352Gg+5638? 353Gg+5640? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
+    "383Ww 374Ww 374Ww 379Ww 101Ww 101Ww 101Ww 351Gg+5653? 352Gg+5652? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
+    "379Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
+    "101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 352Gg+5647? 354Gg+5651? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 377Ww 373Ww",
+    ". 373Ww 373Ww . . . . . . . . . . . . . . . . . ."
    ]
   },
   "fallosJS": []
