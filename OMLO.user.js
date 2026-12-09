@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.27.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.28.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.27.0
+// @version      5.28.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -673,6 +673,26 @@
           case 163: state.targetCancelAt=Date.now(); state.targetCancels=(state.targetCancels||0)+1; break; // clear attack/follow target
           case 50: r.skip(1); break; // client setting, CGe
           case 242: r.skip(1); break; // ping/beat response
+          case 146: r.skip(5); break; // ext 52: id(u32)+valor(u8), tras un tile
+          case 6: { // ext 52: lista de magias (palabras+nombre) antes del mapa; largo desconocido -> buscar el siguiente mapa (op 100) valido
+            let found=-1;
+            for(let j=r.p;j<bytes.length-6;j++){
+              if(bytes[j]!==100) continue;
+              const rr=new Reader(bytes,j+1);
+              try{
+                const x=rr.u16(),y=rr.u16(),z=rr.u8();
+                if(!isValidWorldPosition({x,y,z})) continue;
+                const g=state.thingExtra; let ok=false;
+                try{ decodeFullMap(rr,x,y,z,state.extLevel); ok=true; }
+                catch(_){ rr.p=j+6; state.thingExtra=!g; try{ decodeFullMap(rr,x,y,z,state.extLevel); ok=true; }catch(__){} }
+                state.thingExtra=g;
+                if(ok){ found=j; break; }
+              }catch(_){}
+            }
+            if(found>=0) r.p=found; else r.p=bytes.length;
+            state.spellListSkips=(state.spellListSkips||0)+1;
+            break;
+          }
           case 249: { // Primibia zCe: loot result (string, u8 count, entries: u16 typeId/u8 amount/u8 category)
             const message = r.str();
             const count = r.u8();
