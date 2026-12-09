@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.31.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.32.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.31.0
+// @version      5.32.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -330,7 +330,7 @@
   const packetPrefixHex = (bytes, max=64) => Array.from(bytes.slice(0, max), b => b.toString(16).padStart(2,"0")).join(" ");
   const snapshot = () => ({
     version: state.version, hooked: state.hooked, packetCount: state.packetCount,
-    parsedPackets: state.parsedPackets, resync:{ok:state.resyncOk||0,ops:state.resyncOps||{},desconocidos:state.resyncUnknown||0}, mapLoads: state.mapLoads, tileUpdates: state.tileUpdates,
+    parsedPackets: state.parsedPackets, resync:{aprendidos:state.opLenLearned||null,usadosAprendidos:state.opLenUsed||0,ok:state.resyncOk||0,ops:state.resyncOps||{},desconocidos:state.resyncUnknown||0}, mapLoads: state.mapLoads, tileUpdates: state.tileUpdates,
     movementUpdates: state.movementUpdates, rejectedPackets: state.rejectedPackets, addLog: (state.addLog||[]).slice(), frameTrace: (state.frameTrace||[]).slice(),
     shiftCounts: { ...state.shiftCounts }, shiftDecodedTiles: { ...state.shiftDecodedTiles },
     playerCreatureMoves: state.playerCreatureMoves, opcodeCounts: { ...state.opcodeCounts },
@@ -440,6 +440,28 @@
     for(let dx=0;dx<width;dx++) for(let dy=0;dy<height;dy++) {
       readTile(r, baseX+dx+offset, baseY+dy+offset, floor, skipState, tileMap, creatureMap, extLevel);
     }
+  }
+  // Aprendizaje de largos: un opcode desconocido que aparece al FINAL de la trama con siempre los mismos bytes detras
+  // es de largo fijo. Tras verlo varias veces se aprende (se guarda) y se salta en cualquier posicion de la trama.
+  const KNOWN_OPS = new Set([6,10,20,30,50,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,120,121,122,123,130,131,132,133,134,140,141,142,143,144,145,146,160,161,162,163,170,172,180,181,190,191,210,211,212,218,220,221,222,223,224,225,226,230,232,233,234,235,240,242,243,244,245,246,248,249,250,251,252,253,254]);
+  const opLenObs = (() => { try { return JSON.parse(localStorage.getItem('omlo.opObs.v1') || '{}') || {}; } catch (_) { return {}; } })();
+  function learnOpLen(r, op) {
+    const key = state.extLevel + ':' + op;
+    const learned = state.opLenLearned || (state.opLenLearned = (() => { try { return JSON.parse(localStorage.getItem('omlo.opLen.v1') || '{}') || {}; } catch (_) { return {}; } })());
+    const L = learned[key];
+    if (L != null) {
+      if (r.remaining >= L && (r.remaining === L || KNOWN_OPS.has(r.b[r.p + L]))) { r.skip(L); state.opLenUsed = (state.opLenUsed || 0) + 1; return true; }
+      return false;
+    }
+    const R = r.remaining; if (R > 64) return false;
+    const o = opLenObs[key] || (opLenObs[key] = { n: 0, c: {} });
+    o.n++; o.c[R] = (o.c[R] || 0) + 1;
+    if (o.n >= 5) {
+      const [bestR, cnt] = Object.entries(o.c).sort((a, b) => b[1] - a[1])[0];
+      if (cnt >= 4 && cnt / o.n >= 0.6) { learned[key] = Number(bestR); try { localStorage.setItem('omlo.opLen.v1', JSON.stringify(learned)); } catch (_) {} }
+    }
+    try { localStorage.setItem('omlo.opObs.v1', JSON.stringify(opLenObs)); } catch (_) {}
+    return false;
   }
   // Autorreparacion: ante un paquete desconocido busca el siguiente mapa completo (op 100) valido
   // (se valida decodificandolo entero) y continua desde ahi; si no hay, descarta el resto de la trama.
@@ -846,6 +868,7 @@
           case 190: if(!handleTopFloor(r)) return touched; touched=true; break;
           case 191: if(!handleBottomFloor(r)) return touched; touched=true; break;
           default:
+            if(learnOpLen(r,op)) break;
             if(state.extLevel>=40 && r.p>0 && resyncToMap(r,bytes,op)) { state.resyncUnknown=(state.resyncUnknown||0)+1; break; }
             // Packet frames may also carry chat/container/UI data. Stop at the first
             // opcode not needed by the world translator; never guess a packet length.
@@ -13245,14 +13268,16 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     const receding = prev != null && d0 > prev;           // el monstruo se está alejando: no retroceder, ni seguirlo
     let dl = 0; try { dl = window.__omloDanger?.level?.() || 0; } catch (_) {}
     st.danger = dl;
-    const keepEff = cfg.keep + dl;   // monstruos que aprendí que pegan fuerte: más distancia
+    let ka = { keep: 0, steps: 0 }; try { ka = window.__omloDanger?.kite?.() || ka; } catch (_) {}
+    st.kiteAdj = ka;
+    const keepEff = cfg.keep + dl + ka.keep;   // monstruos que aprendí que pegan fuerte: más distancia
     const must = st.fleeing ? d0 < 6 : (d0 < keepEff && !receding);
     if (!must) { st.note = st.fleeing ? 'huyendo: ya lejos' : 'a distancia ' + d0 + ': dispara'; return; }
     if (now - st.last < 900) return;           // un paso a la vez, con pausa para que no se enrede con el ataque
     if (!st.anchor) st.anchor = { x: p.x, y: p.y, z: p.z };
     // Límites para no alejarse de la pelea ni del cadáver: pocos pasos por pelea y nunca lejos del punto donde empezó
     if (!st.fleeing) {
-      if (st.run >= Number(cfg.maxSteps ?? 2)) { st.note = 'ya retrocedí ' + st.run + ' pasos: pelea aquí (monstruo a ' + d0 + ')'; return; }
+      if (st.run >= Number(cfg.maxSteps ?? 2) + (st.kiteAdj?.steps || 0)) { st.note = 'ya retrocedí ' + st.run + ' pasos: pelea aquí (monstruo a ' + d0 + ')'; return; }
       let looting = false; try { looting = (c.corpses?.() || 0) > 0 && !!c.config?.loot; } catch (_) {}
       if (looting && d0 > 1) { st.note = 'looteando: no retrocedo (monstruo a ' + d0 + ')'; return; }
     }
@@ -13441,6 +13466,9 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   let mon = {};
   try { mon = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) {}
   const bad = new Map();            // 'x,y,z' -> expira
+  const F = { on: false, start: 0, hp0: 0, min: 0, last: 0 };
+  let kite = { ema: 0, n: 0, keep: 0, steps: 0 };
+  try { Object.assign(kite, JSON.parse(localStorage.getItem('omlo.kite.v1') || '{}')); } catch (_) {}
   const S = { hp: null, maxHp: 0, at: 0, drops: 0, tileMarks: 0, lastDrop: null, near: [] };
   const BAD_MS = 30000, RADIUS = 7;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mon)); } catch (_) {} };
@@ -13467,6 +13495,18 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
         }
         save();
       }
+      // Peleas: mide cuanta vida se pierde por pelea y ajusta el kiting (EMA de las ultimas peleas).
+      if (mons.length) { if (!F.on) { F.on = true; F.start = now; F.hp0 = v.hp; F.min = v.hp; } F.min = Math.min(F.min, v.hp); F.last = now; }
+      else if (F.on && now - F.last > 3500) {
+        F.on = false;
+        const dur = (F.last - F.start) / 1000, lost = (F.hp0 - F.min) / v.maxHp * 100;
+        if (dur >= 3) {
+          kite.ema = kite.n ? kite.ema * 0.7 + lost * 0.3 : lost; kite.n++;
+          kite.keep = kite.ema >= 40 ? 2 : kite.ema >= 22 ? 1 : 0;
+          kite.steps = kite.ema >= 40 ? 2 : kite.ema >= 22 ? 1 : 0;
+          try { localStorage.setItem('omlo.kite.v1', JSON.stringify(kite)); } catch (_) {}
+        }
+      }
       S.hp = v.hp; S.maxHp = v.maxHp;
     } catch (_) {}
   }
@@ -13475,10 +13515,11 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   window.__omloDanger = {
     isBad(x, y, z) { const k = k3(x, y, z), u = bad.get(k); if (!u) return false; if (u < Date.now()) { bad.delete(k); return false; } return true; },
     // Nivel 0 normal, 1 dañino (>=1.5 %/s), 2 muy dañino (>=3.5 %/s) entre los monstruos a la vista.
+    kite() { return { keep: kite.keep || 0, steps: kite.steps || 0 }; },
     level() { let L = 0; for (const n of S.near || []) { const d = dps(n); L = Math.max(L, d >= 3.5 ? 2 : d >= 1.5 ? 1 : 0); } return L; },
     status() {
       const top = Object.entries(mon).filter(([, e]) => e.secs >= 20).map(([n, e]) => ({ n, dps: +(e.dmg / e.secs).toFixed(2), s: Math.round(e.secs), golpes: e.hits })).sort((a, b) => b.dps - a.dps).slice(0, 8);
-      return { nivel: this.level(), caidas: S.drops, casillasMarcadas: S.tileMarks, activas: [...bad.values()].filter(u => u > Date.now()).length, ultima: S.lastDrop, monstruos: top };
+      return { kiting: { perdidaPorPeliaPct: +kite.ema.toFixed(1), peleas: kite.n, masDistancia: kite.keep, masPasos: kite.steps }, nivel: this.level(), caidas: S.drops, casillasMarcadas: S.tileMarks, activas: [...bad.values()].filter(u => u > Date.now()).length, ultima: S.lastDrop, monstruos: top };
     },
     reset() { mon = {}; bad.clear(); save(); },
   };
