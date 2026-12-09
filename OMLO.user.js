@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.21.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.22.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.21.0
+// @version      5.22.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -11026,8 +11026,30 @@ window.__omloNativeFollowDiagnostics = () => ({
       }
     } catch (_) {}
   }
+  // Definición del DAT real del cliente (más completa que la tabla vieja del traductor de mapa).
+  const datCache = new Map();
+  function datDef(id) {
+    if (datCache.has(id)) return datCache.get(id);
+    let g = null;
+    try { const r = window.__omloTranslator?.getItemDefinition?.(id); if (r && r.sprites) g = r; } catch (_) {}
+    if (g || datCache.size > 4000) datCache.set(id, g);
+    return g;
+  }
+  let strictUnknown = true;        // si así no hay ruta, se reintenta permitiendo objetos desconocidos
+  let creatureTiles = new Set();   // casillas con criaturas (se rodean si hay otro camino)
+  function refreshCreatureTiles(p) {
+    const s = new Set();
+    try {
+      for (const c of window.__omloMapTranslator?.getCreatures?.() || []) {
+        const cp = c.pos ? { x: c.pos[0], y: c.pos[1], z: c.pos[2] } : (c.position || c);
+        if (cp && cp.z === p.z && !(cp.x === p.x && cp.y === p.y)) s.add(key(cp.x, cp.y, cp.z));
+      }
+    } catch (_) {}
+    creatureTiles = s;
+  }
   function walkable(x, y, z) {
     const k = key(x, y, z);
+    if (strictUnknown && creatureTiles.has(k)) { planStats.creature = (planStats.creature || 0) + 1; return false; }
     const until = blockedUntil.get(k);
     if (until) { if (until > Date.now()) { planStats.blocked = (planStats.blocked || 0) + 1; return false; } blockedUntil.delete(k); }
     if (hazards.has(k)) { planStats.hazard = (planStats.hazard || 0) + 1; return false; }
@@ -11036,8 +11058,11 @@ window.__omloNativeFollowDiagnostics = () => ({
     if (!tile || !tile.items?.length) { planStats.empty++; return false; }
     const d = defs();
     for (const it of tile.items) {
-      const id = it.typeId, f = d?.get(id);
-      if (f?.isUnpassable || learnedBlock.has(id)) { planStats.wall++; return false; }
+      const id = it.typeId, f = d?.get(id), g = datDef(id);
+      // Pared según la tabla vieja O según el DAT real (antes solo se miraba la tabla vieja y se chocaba con lo que solo el DAT marca).
+      if (f?.isUnpassable || g?.isUnpassable || learnedBlock.has(id)) { planStats.wall++; return false; }
+      // Objeto que ningún catálogo conoce y que nunca hemos pisado: se trata como obstáculo (rocas, bordes, muebles nuevos…).
+      if (strictUnknown && !f && !g && !safeTypes.has(id)) { planStats.unknown = (planStats.unknown || 0) + 1; return false; }
       if (unsafeTypes.has(id) || KNOWN_FLOOR_CHANGE_TYPES.has(id)) { planStats.unsafe = (planStats.unsafe || 0) + 1; return false; }
       // Un suelo poco común y nunca pisado por nosotros puede ser una escalera, hueco o trampilla.
       if (avoidRare && f?.isGround && !safeTypes.has(id) && (typeCounts.get(id) || 0) < MIN_COMMON) { planStats.rare++; return false; }
@@ -11211,7 +11236,9 @@ window.__omloNativeFollowDiagnostics = () => ({
       else if (now - pending.at < stepDelay + 350) return;
       else {
         if (eq(p, pending.from)) {
-          if (++stuck >= 2) {
+          let odd = false;
+          try { odd = (tileAt(pending.to.x, pending.to.y, p.z)?.items || []).some(it => !safeTypes.has(it.typeId) && !defs()?.get(it.typeId)?.isGround); } catch (_) {}
+          if (++stuck >= 2 || odd) {
             blockedUntil.set(key(pending.to.x, pending.to.y, p.z), now + (visited.has(key(pending.to.x, pending.to.y, p.z)) ? 8000 : 45000));
             if (!visited.has(key(pending.to.x, pending.to.y, p.z))) learnBlocker({ x: pending.to.x, y: pending.to.y, z: p.z });
             log('Casilla bloqueada ' + pending.to.x + ',' + pending.to.y + ': se busca otro camino.');
@@ -11225,9 +11252,13 @@ window.__omloNativeFollowDiagnostics = () => ({
 
     refreshCounts(p, false);
     // Si la meta anterior ya no sirve (descubierta o inaccesible), se elige otra.
+    refreshCreatureTiles(p);
+    strictUnknown = true;
     if (target && !(isGoalTile(target.x, target.y, p.z) && walkable(target.x, target.y, p.z))) target = null;
     let route = plan(p, target);
     if (!route && target) { target = null; route = plan(p, null); }
+    // Sin ruta «prudente»: se permite pasar por objetos desconocidos y criaturas (comportamiento anterior).
+    if (!route) { strictUnknown = false; route = plan(p, null); if (route) target = null; }
     if (!route && planStats.nodes < 12 && (unsafeTypes.size || hazards.size || blockedUntil.size) && now - healAt > 60000) {
       // Casi nada alcanzable pese a haber mapa: se olvida lo aprendido (casillas vetadas, tipos «inseguros») y se reintenta.
       healAt = now; unsafeTypes.clear(); hazards.clear(); blockedUntil.clear(); target = null; pending = null; noRoute = 0;
@@ -11999,16 +12030,25 @@ window.__omloNativeFollowDiagnostics = () => ({
         if(!input.containers().some(input.isBag)){say('No se pudo abrir la mochila equipada.');return true;}
       }
       if(cfg.lootMode!=='list'){
-        c.tries=(c.tries||0)+1;
-        if(cfg.lootMode==='key'&&cfg.lootKey){
+        // ¿El servidor ya respondió al intento anterior (paquete 249 = resultado del loot)? Entonces este cuerpo está listo.
+        const lr=window.__omloMapTranslator?.status?.()?.lastLootResponse;
+        if(c.lootAt&&lr&&lr.at>=c.lootAt){st.corpses.shift();st.lastNativeLoot=lr;say('Loot: '+(lr.message||'recogido'));return true;}
+        c.tries=(c.tries||0)+1;c.lootAt=Date.now();
+        // La tecla solo sirve si en el juego está asignada a «loot». Si el primer intento con tecla no obtiene respuesta,
+        // los siguientes usan el botón de loot nativo + toque en el cuerpo (lo que hace la mano).
+        if(cfg.lootMode==='key'&&cfg.lootKey&&c.tries===1){
           hkPress(cfg.lootKey);say('Loot: tecla '+cfg.lootKey.toUpperCase());
+        }else if(c.tries>=3&&!document.getElementById('mobile-loot-btn')){
+          say('Abriendo cadáver…');
+          const r=await input.run(()=>input.menuAction({x:c.x,y:c.y,z:c.z},/^(open|abrir)$/i));
+          if(r?.ok){await input.wait(450);const res=await input.run(lootOpenCorpses);if(res)say(res);}
         }else{
           const btn=document.getElementById('mobile-loot-btn');
           if(btn){try{await input.run(()=>btn.click());}catch(_){}await input.wait(150);}
           await input.run(()=>input.click({x:c.x,y:c.y,z:c.z},{force:true}));
           say('Loot: clic en el cuerpo ('+c.tries+'/3 · quedan '+Math.max(0,st.corpses.length-1)+')');
         }
-        if(c.tries>=3)st.corpses.shift();
+        if(c.tries>=4)st.corpses.shift();
         return true;
       }
       const names=lootNames();
