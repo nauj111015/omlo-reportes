@@ -1,6 +1,6 @@
 {
- "enviado": "2026-12-09T03:27:32.579Z",
- "motivo": "auto: 3 errores nuevos",
+ "enviado": "2026-12-09T03:32:06.061Z",
+ "motivo": "manual",
  "resumen": {
   "version": "3.2.4",
   "ext": 51,
@@ -214,7 +214,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 371,
+   "segundos": 457,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -256,8 +256,8 @@
     "activo": true,
     "soportado": true,
     "nota": "pantalla fija encendida",
-    "intentos": 1,
-    "logrados": 1,
+    "intentos": 3,
+    "logrados": 3,
     "bloqueado": true
    },
    "presencia": {
@@ -363,14 +363,14 @@
      {
       "w": 0,
       "s": 0,
-      "id": 3577,
-      "fp": "1surxaj:677"
+      "id": 3447,
+      "fp": "10h62qq:468"
      },
      {
       "w": 0,
       "s": 1,
-      "id": 3447,
-      "fp": "10h62qq:468"
+      "id": 3577,
+      "fp": "1surxaj:677"
      },
      {
       "w": 0,
@@ -393,18 +393,24 @@
      {
       "w": 0,
       "s": 5,
+      "id": 3447,
+      "fp": "10h62qq:468"
+     },
+     {
+      "w": 0,
+      "s": 6,
       "id": 3457,
       "fp": "1vfnhuv:242"
      },
      {
       "w": 0,
-      "s": 6,
+      "s": 7,
       "id": 2870,
       "fp": "1dq8hu:592"
      },
      {
       "w": 0,
-      "s": 7,
+      "s": 8,
       "id": 3003,
       "fp": "1u16wu9:505"
      }
@@ -414,13 +420,13 @@
     "activo": true,
     "tecla": "F11",
     "umbral": 300,
-    "segundos": 371,
-    "pulsaciones": 2,
+    "segundos": 457,
+    "pulsaciones": 4,
     "fallos": 0,
     "nota": "Food ok",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "06:11",
+    "textoFood": "07:37",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -512,18 +518,18 @@
     "key": "6",
     "mobileAdapterEnabled": false,
     "target": "game",
-    "at": 1796786787106
+    "at": 1796786956601
    },
    "claves": {
     "state": {
      "health": 285,
      "maxHealth": 0,
-     "mana": 133,
+     "mana": 185,
      "maxMana": 0,
      "level": 18,
      "magicLevel": 7,
      "experience": 76822,
-     "capacity": 43
+     "capacity": 62
     },
     "player": {
      "id": 6254
@@ -540,10 +546,10 @@
    "vitales": {
     "hp": 285,
     "maxHp": 285,
-    "mana": 133,
+    "mana": 185,
     "maxMana": 315,
     "hpPercent": 100,
-    "manaPercent": 42.22222222222222,
+    "manaPercent": 58.730158730158735,
     "fuenteMax": "mana máx. manual"
    },
    "acciones": [
@@ -586,7 +592,7 @@
     "sidebar-manager-right=",
     "btn-managecontainers=",
     "bb-manage=",
-    "skill-mana=133",
+    "skill-mana=185",
     "omlo-heal-mana-0=",
     "omlo-heal-mana-1=",
     "omlo-auto-mana-fluid-section=Auto Mana Fluid\n    ",
@@ -605,8 +611,8 @@
   "descansoMana": {
    "activo": true,
    "descansando": false,
-   "mana": 42.22222222222222,
-   "nota": "mana 42%: ok",
+   "mana": 58.730158730158735,
+   "nota": "mana 59%: ok",
    "descansos": 1,
    "bajo": 20,
    "retomar": 50
@@ -641,12 +647,13 @@
    "attempts": 0,
    "casts": 0,
    "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
-   "mana": 133,
+   "mana": 185,
    "manaMax": 315,
-   "comida": 371,
+   "comida": 457,
    "manoVacia": false,
    "blankRune": false,
    "mochilaIds": [
+    3447,
     3577,
     3447,
     3447,
