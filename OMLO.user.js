@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.25.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.26.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.25.0
+// @version      5.26.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -13116,10 +13116,11 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
 (() => {
   'use strict';
   const KEY = 'omlo.paladin.v1';
-  const cfg = { enabled: false, keep: 3, closeKey: '', farKey: '', fleeAt: 35, maxSteps: 2 };
+  const cfg = { enabled: false, keep: 3, closeKey: '', farKey: '', fleeAt: 35, maxSteps: 4, v: 0 };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
   cfg.enabled = false; // siempre arranca apagado
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ keep: cfg.keep, closeKey: cfg.closeKey, farKey: cfg.farKey, fleeAt: cfg.fleeAt, maxSteps: cfg.maxSteps })); } catch (_) {} };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ keep: cfg.keep, closeKey: cfg.closeKey, farKey: cfg.farKey, fleeAt: cfg.fleeAt, maxSteps: cfg.maxSteps, v: 2 })); } catch (_) {} };
+  if (cfg.v !== 2) { cfg.maxSteps = 4; cfg.v = 2; }   // versión nueva: más pasos por pelea (antes 2)
   const st = { retreats: 0, note: 'apagado', last: 0, prevChase: null, minD: null, n: 0, spells: 0, spellAt: 0, trail: [], hp: null, fleeing: false, run: 0, anchor: null, clearAt: 0 };
   const tk = (x, y, z) => x + ',' + y + ',' + z;
   function readHp() {
@@ -13194,12 +13195,36 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       if (!ok) continue;
       const d = Math.min(...mons.map(m => cheb(m, tt)));
       if (d <= d0) continue;                    // tiene que alejarme de verdad
-      if (!st.fleeing && st.anchor && cheb(tt, st.anchor) > 3) continue;   // no salirse del radio de 3 casillas
+      if (!st.fleeing && st.anchor && cheb(tt, st.anchor) > 5) continue;   // no salirse del radio de 5 casillas
       let onward = 0;
       for (const [ex2, ey2] of DIRS) { const u = { x: tt.x + ex2, y: tt.y + ey2 }; if (!(u.x === p.x && u.y === p.y)) { try { if (ex.walkableAt(u.x, u.y, tt.z)) onward++; } catch (_) {} } }
       const trail = inTrail.has(tk(tt.x, tt.y, tt.z)) ? 1 : 0;   // camino ya recorrido: se prefiere
       const score = d * 10 + onward + trail * 15;
       if (!best || score > best.score) best = { key, score, d, trail };
+    }
+    if (!best) {
+      // Arrinconado (pared/esquina): ningún paso directo aleja. Se busca un camino corto (hasta 4 pasos, rodeando monstruos y paredes)
+      // hasta una casilla más lejos de los monstruos y se da el primer paso, aunque ese paso no aleje todavía (deslizarse por la pared).
+      const monT = new Set(mons.map(m => tk(m.x, m.y, p.z)));
+      const seen = new Map([[tk(p.x, p.y, p.z), null]]);
+      let frontier = [{ x: p.x, y: p.y, first: null }], pick = null;
+      for (let depth = 1; depth <= 4 && frontier.length; depth++) {
+        const next = [];
+        for (const f of frontier) for (const [dx, dy, key] of DIRS) {
+          const nx = f.x + dx, ny = f.y + dy, k2 = tk(nx, ny, p.z);
+          if (seen.has(k2) || monT.has(k2)) continue;
+          let ok = false; try { ok = ex.walkableAt(nx, ny, p.z); } catch (_) {}
+          if (!ok) continue;
+          if (!st.fleeing && st.anchor && cheb({ x: nx, y: ny }, st.anchor) > 5) continue;
+          const first = f.first || key; seen.set(k2, first);
+          const d = Math.min(...mons.map(m => cheb(m, { x: nx, y: ny })));
+          const sc = d * 10 - depth;
+          if (d > d0 && (!pick || sc > pick.sc)) pick = { sc, first, d, depth };
+          next.push({ x: nx, y: ny, first });
+        }
+        frontier = next;
+      }
+      if (pick) best = { key: pick.first, score: pick.sc, d: pick.d, trail: 0 };
     }
     if (!best) { st.note = (st.fleeing ? 'huir: ' : '') + 'sin espacio para retroceder: pelea aquí'; return; }
     st.last = now; st.retreats++; st.run++;
