@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.10.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.11.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.10.0
+// @version      5.11.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3343,7 +3343,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.8</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v3.9</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -7565,6 +7565,7 @@ window.__omloNativeFollowDiagnostics = () => ({
   const defaultConfig = {
     rune: { enabled: false, spell: 'adori gran', mana: 280 },
     magic: { enabled: false, spell: '', pct: 95, gap: 2 },
+    fluid: { enabled: false, pct: 30, key: '6', gap: 1.5 },
     food: { enabled: true, maxWeight: 100 },
     heal: {
       enabled: false,
@@ -7578,6 +7579,7 @@ window.__omloNativeFollowDiagnostics = () => ({
   function mergeConfig() {
     config.rune = { ...defaultConfig.rune, ...(config.rune || {}) };
     config.magic = { ...defaultConfig.magic, ...(config.magic || {}) };
+    config.fluid = { ...defaultConfig.fluid, ...(config.fluid || {}) };
     config.food = { ...defaultConfig.food, ...(config.food || {}) };
     config.heal = { ...defaultConfig.heal, ...(config.heal || {}) };
     config.heal.actions = defaultConfig.heal.actions.map((d, i) => ({ ...d, ...(config.heal.actions?.[i] || {}) }));
@@ -8536,6 +8538,66 @@ window.__omloNativeFollowDiagnostics = () => ({
     spell.addEventListener('input', save); mana.addEventListener('input', save);
     return card;
   }
+  // Mana Fluid por porcentaje (hotkey)
+  const fluidState = { last: 0, uses: 0 };
+  function fluidStatus(m) { const e = $('omlo-fluid-status'); if (e) e.textContent = m; }
+  function fluidTick() {
+    const c = config.fluid;
+    if (!c || !c.enabled) return;
+    if (Date.now() - fluidState.last < Number(c.gap || 1.5) * 1000) return;
+    let v; try { v = playerVitals(); } catch (_) { return; }
+    const mana = Number(v.mana), max = Number(v.maxMana);
+    if (!(mana >= 0) || !(max > 0)) { fluidStatus('Leyendo mana…'); return; }
+    const pct = mana / max * 100;
+    if (pct > Number(c.pct)) { fluidStatus(`Mana ${Math.round(pct)}% · usa Mana Fluid al ≤ ${c.pct}% · usos ${fluidState.uses}`); return; }
+    if (!resolveHotkey(c.key)) { fluidStatus('Tecla no válida.'); return; }
+    if (dispatchHotkey(c.key)) { fluidState.last = Date.now(); fluidState.uses++; fluidStatus(`Tecla ${c.key} enviada con mana ${Math.round(pct)}% · usos ${fluidState.uses}`); }
+  }
+  // Orden de pestañas: Explorar y atacar (explorador + ataque), Curación, Utilidades (solo training)
+  const layoutDone = {};
+  function hideEl(el) { if (el && el.dataset.omloHide !== '1') { el.dataset.omloHide = '1'; el.style.setProperty('display', 'none', 'important'); } }
+  function layoutTick() {
+    const root = $('omlo-tabbed-interface');
+    if (!root) return;
+    const hunt = root.querySelector('[data-omlo-grid="hunt"]'), train = root.querySelector('[data-omlo-grid="train"]'), other = root.querySelector('[data-omlo-grid="other"]');
+    if (!hunt || !train || !other) return;
+    // pestaña 3 → Utilidades
+    const tb = $('omlo-tab-button-other');
+    if (tb && tb.dataset.omloRen !== '1') { tb.dataset.omloRen = '1'; const sp = tb.querySelectorAll('span'); if (sp[0]) sp[0].textContent = 'Utilidades'; if (sp[1]) sp[1].textContent = 'Training · runas · paladín'; }
+    // Ataque automático: de Otros a Explorar y atacar
+    const atk = $('minibia-bot-auto-attack-enabled')?.closest('.mb-section, .mb-column-section');
+    if (atk && atk.parentElement !== hunt) { atk.dataset.omloTabbedItem = 'true'; hunt.appendChild(atk); }
+    // Combate y entrenamiento: fuera de vista (sus controles internos siguen disponibles para el módulo paladín)
+    const combat = $('omlo-training');
+    if (combat) {
+      hideEl(combat);
+      if (!layoutDone.combatOff) {
+        layoutDone.combatOff = true;
+        for (const id of ['omc-attack', 'omc-train']) { const cb = $(id); if (cb && cb.checked) { cb.checked = false; cb.dispatchEvent(new Event('change', { bubbles: true })); } }
+      }
+    }
+    // Explorar y atacar: solo explorador + ataque
+    for (const el of Array.from(hunt.children)) {
+      if (el === atk) { el.style.removeProperty('display'); continue; }
+      const ids = [el.id || '', ...Array.from(el.querySelectorAll('[id]'), n => n.id)].join(' ').toLowerCase();
+      if (ids.includes('omlo-studio') && !ids.includes('omlo-training')) continue;
+      hideEl(el);
+    }
+    // Mana Fluid antiguo (queda reemplazado por el de la tarjeta de curación)
+    for (const el of Array.from(train.children)) {
+      if (el.dataset.omloHide === '1') continue;
+      const t = String(el.querySelector('.mb-label')?.textContent || '').trim();
+      if (/^Auto Mana Fluid$/i.test(t)) {
+        hideEl(el);
+        const cb = el.querySelector('input[type="checkbox"]'); if (cb && cb.checked) { cb.checked = false; cb.dispatchEvent(new Event('change', { bubbles: true })); }
+      }
+    }
+    // Utilidades: solo Entrenar magias, Rune Maker y Entrenar paladín (en ese orden)
+    const keep = ['omlo-magic-train-section', 'omlo-rune-maker-section', 'omlo-train-card'].map(id => $(id)).filter(Boolean);
+    for (const k of keep) { k.style.removeProperty('display'); if (k.parentElement !== other) other.appendChild(k); }
+    for (const el of Array.from(other.children)) { if (!keep.includes(el)) hideEl(el); }
+    keep.forEach((k, i) => { if (other.children[i] !== k) other.insertBefore(k, other.children[i] || null); });
+  }
   // Entrenar magias: lanza una magia cada vez que la mana está llena (o sobre el % elegido)
   const magicState = { last: 0, casts: 0, msg: 'Desactivado.' };
   function installMagicCard(trainGrid) {
@@ -8816,7 +8878,7 @@ window.__omloNativeFollowDiagnostics = () => ({
 
   // Percent-based Auto Heal is independent of the old fixed-HP Minibia heal module.
   const healState = { lastActionAt: 0, lastAction: 'disabled', lastError: null, casts: 0, skipped: 0 };
-  function healActionRows() { return [0,1,2].map(i => ({
+  function healActionRows() { return [0,1].map(i => ({
     index:i,
     threshold: clamp($(`omlo-heal-threshold-${i}`)?.value ?? config.heal.actions[i].threshold, 1, 100),
     mode: String($(`omlo-heal-mode-${i}`)?.value ?? config.heal.actions[i].mode),
@@ -8841,13 +8903,28 @@ window.__omloNativeFollowDiagnostics = () => ({
       <div class="mb-label">Curación automática por porcentaje</div>
       <label class="mb-toggle"><input type="checkbox" id="omlo-percent-heal-enabled"><span>Activar curación automática</span></label>
       <div class="mb-small-note">Cada acción se activa cuando HP % es igual o menor a su umbral. Se evalúa primero el umbral más bajo. Tipo Hotkey permite usar potion; Mana = 0 desactiva el requisito de mana para esa acción.</div>
-      ${[0,1,2].map(i=>`<div class="omlo-heal-action" data-heal-index="${i}">
+      ${[0,1].map(i=>`<div class="omlo-heal-action" data-heal-index="${i}">
         <label class="omlo-field"><span>Vida %</span><input id="omlo-heal-threshold-${i}" type="number" min="1" max="100" step="1"></label>
         <label class="omlo-field"><span>Tipo</span><select id="omlo-heal-mode-${i}"><option value="spell">Magia</option><option value="hotkey">Hotkey</option></select></label>
         <label class="omlo-field"><span>Magia / tecla</span><input id="omlo-heal-action-${i}" type="text" maxlength="64" autocomplete="off"></label>
         <label class="omlo-field"><span>Mana</span><input id="omlo-heal-mana-${i}" type="number" min="0" max="5000" step="1"></label>
       </div>`).join('')}
+      <div class="mb-label" style="margin-top:10px">Mana Fluid por porcentaje</div>
+      <label class="mb-toggle"><input type="checkbox" id="omlo-fluid-enabled"><span>Activar Mana Fluid automático</span></label>
+      <div class="omlo-heal-action">
+        <label class="omlo-field"><span>Mana %</span><input id="omlo-fluid-pct" type="number" min="1" max="100" step="1"></label>
+        <label class="omlo-field"><span>Tipo</span><select disabled><option>Hotkey</option></select></label>
+        <label class="omlo-field"><span>Tecla (1-9, F1-F12)</span><input id="omlo-fluid-key" type="text" maxlength="3" autocomplete="off"></label>
+        <label class="omlo-field"><span>Cada (s)</span><input id="omlo-fluid-gap" type="number" min="1" max="30" step="0.5"></label>
+      </div>
+      <div class="mb-small-note">Cuando la mana % es igual o menor al umbral, presiona la tecla (configúrala en el juego como Mana Fluid → Use on Yourself).</div>
+      <div class="mb-small-note omlo-status" id="omlo-fluid-status" aria-live="polite">Mana Fluid desactivado.</div>
       <div class="mb-small-note omlo-status" id="omlo-percent-heal-status" aria-live="polite">Curación desactivada.</div>`;
+    { const fe=$('omlo-fluid-enabled'),fp=$('omlo-fluid-pct'),fk=$('omlo-fluid-key'),fg=$('omlo-fluid-gap');
+      fe.checked=!!config.fluid.enabled; fp.value=String(config.fluid.pct); fk.value=String(config.fluid.key||''); fg.value=String(config.fluid.gap);
+      const sv=()=>{config.fluid.enabled=fe.checked;config.fluid.pct=clamp(fp.value||30,1,100);config.fluid.key=fk.value.trim();config.fluid.gap=clamp(fg.value||1.5,1,30);saveConfig();};
+      fe.addEventListener('change',()=>{sv();fluidStatus(fe.checked?'Activo; vigilando mana…':'Mana Fluid desactivado.');});
+      fp.addEventListener('change',sv);fk.addEventListener('input',sv);fg.addEventListener('change',sv); }
     const enabled = $('omlo-percent-heal-enabled'); enabled.checked = !!config.heal.enabled;
     config.heal.actions.forEach((a,i)=>{
       $(`omlo-heal-threshold-${i}`).value = String(a.threshold);
@@ -8856,7 +8933,7 @@ window.__omloNativeFollowDiagnostics = () => ({
       $(`omlo-heal-mana-${i}`).value = String(a.mana ?? 0);
     });
     enabled.addEventListener('change', () => { saveHealInputs(); healState.lastAction = enabled.checked ? 'armed' : 'disabled'; if (enabled.checked) try { botModule('heal')?.stop?.(); } catch (_) {} });
-    for (let i=0;i<3;i++) {
+    for (let i=0;i<2;i++) {
       $(`omlo-heal-threshold-${i}`).addEventListener('input', saveHealInputs);
       $(`omlo-heal-action-${i}`).addEventListener('input', saveHealInputs);
       $(`omlo-heal-mana-${i}`).addEventListener('input', saveHealInputs);
@@ -8960,6 +9037,8 @@ window.__omloNativeFollowDiagnostics = () => ({
       syncTrainerExclusion();
       if (config.rune.enabled) void runeMakerTick();
       magicTick();
+      fluidTick();
+      layoutTick();
       healTick();
       const snapshot = scanFoodInventory();
       // Update native Loot List asynchronously before excess-stack handling.
