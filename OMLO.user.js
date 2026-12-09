@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.20.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.21.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.20.0
+// @version      5.21.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3344,7 +3344,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v4.8</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">v4.9</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -10067,11 +10067,15 @@ window.__omloNativeFollowDiagnostics = () => ({
     const pip=window.__omloIsPip();
     const root=document.documentElement;
     if(pip)pipLayout(true);
+    else if(pipHidden.size||document.querySelector('[data-omlo-pip-hid]')){   // seguro: al salir de la ventana flotante nada debe quedar oculto
+      try{pipLayout(false);for(const el of document.querySelectorAll('[data-omlo-pip-hid]')){el.style.removeProperty('display');el.removeAttribute('data-omlo-pip-hid');}}catch(_){}
+      for(const ms of [100,500,1200,2500])setTimeout(()=>{try{window.dispatchEvent(new Event('resize'));}catch(_){}},ms);
+    }
     if(root.classList.contains('omlo-pip')===pip)return;
     root.classList.toggle('omlo-pip',pip);
     if(!pip){pipLayout(false);}
     else setTimeout(()=>{try{window.dispatchEvent(new Event('resize'));}catch(_){}},200);
-    if(!pip)setTimeout(()=>{try{window.dispatchEvent(new Event('resize'));}catch(_){}keepPanelReachable();},150);
+    if(!pip){for(const ms of [150,600,1400,3000])setTimeout(()=>{try{window.dispatchEvent(new Event('resize'));}catch(_){}keepPanelReachable();},ms);}
   }
   // Si la barra de título queda fuera de la pantalla no hay de dónde arrastrar: se devuelve a la vista.
   function keepPanelReachable(){
