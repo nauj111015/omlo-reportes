@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.29.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.30.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.29.0
+// @version      5.30.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -122,6 +122,7 @@
         explorador:{activo:c.running,pasos:c.steps,espera:c.holdReason,atasco:c.stuck,evitarRaras:c.avoidRare,plan:c.planStats,peligros:c.hazards,visitadas:c.visited,destino:c.target,tiposInseguros:c.unsafeTypes,casillasPeligro:c.hazards,log:String(c.log||'').split('\n').slice(-60)},
         paneles:(()=>{try{return window.__omloLayoutDiag?.();}catch(e){return String(e);}})(),
         flechas:(()=>{try{return window.__omloArrows?.status();}catch(e){return String(e);}})(),
+        peligro:(()=>{try{return window.__omloDanger?.status?.();}catch(e){return String(e);}})(),
         camposDano:(()=>{try{return {ids:[...window.__omloFieldIds||[]]};}catch(e){return String(e);}})(),
         lootUI:{loot:document.getElementById('omc-loot')?.checked??null,caminar:document.getElementById('omc-walk')?.checked??null,maestro:window.__omloMaster?.status?.()?.apagado??null,presencia:window.__omloPresence?.status?.()?.active??null},
         combate:{ignorados:(()=>{try{return window.__omloCombat?.ignorados?.()}catch(_){return null}})(),historial:k.historial,ataque:k.attack,loot:k.loot,lootMode:k.lootMode,lootKey:k.lootKey,lootWalk:k.lootWalk,cuerpos:k.corpses,estado:k.status,ultimoLoot:k.lastNativeLoot,monstruos:k.monsters,objetivo:k.target,recuperaciones:k.recoveries,spearOn:k.spearOn},
@@ -11117,6 +11118,7 @@ window.__omloNativeFollowDiagnostics = () => ({
     const until = blockedUntil.get(k);
     if (until) { if (until > Date.now()) { planStats.blocked = (planStats.blocked || 0) + 1; return false; } blockedUntil.delete(k); }
     if (hazards.has(k)) { planStats.hazard = (planStats.hazard || 0) + 1; return false; }
+    try { if (window.__omloDanger?.isBad(x, y, z)) { planStats.danger = (planStats.danger || 0) + 1; return false; } } catch (_) {}
     const tile = tileAt(x, y, z);
     // Una criatura en la casilla no la vuelve intransitable: se mueve o se ataca; si de verdad bloquea, el contador de atascos la veta 45 s.
     if (!tile || !tile.items?.length) { planStats.empty++; return false; }
@@ -13231,7 +13233,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     const d0 = Math.min(...mons.map(m => cheb(m, p)));
     st.minD = d0;
     const now = Date.now();
-    st.fleeing = cfg.fleeAt > 0 && st.hp !== null && st.hp < cfg.fleeAt;
+    st.fleeing = cfg.fleeAt > 0 && st.hp !== null && st.hp < cfg.fleeAt + 8 * (window.__omloDanger?.level?.() || 0);
     // Hechizo según distancia (tecla F; vacío = no usar).
     const spellKey = d0 <= 2 ? cfg.closeKey : cfg.farKey;
     if (spellKey && d0 <= 7 && now - st.spellAt > 2200) {
@@ -13239,7 +13241,10 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     }
     const prev = st.prevD; st.prevD = d0; st.prevAt = now;
     const receding = prev != null && d0 > prev;           // el monstruo se está alejando: no retroceder, ni seguirlo
-    const must = st.fleeing ? d0 < 6 : (d0 < cfg.keep && !receding);
+    let dl = 0; try { dl = window.__omloDanger?.level?.() || 0; } catch (_) {}
+    st.danger = dl;
+    const keepEff = cfg.keep + dl;   // monstruos que aprendí que pegan fuerte: más distancia
+    const must = st.fleeing ? d0 < 6 : (d0 < keepEff && !receding);
     if (!must) { st.note = st.fleeing ? 'huyendo: ya lejos' : 'a distancia ' + d0 + ': dispara'; return; }
     if (now - st.last < 900) return;           // un paso a la vez, con pausa para que no se enrede con el ataque
     if (!st.anchor) st.anchor = { x: p.x, y: p.y, z: p.z };
@@ -13425,6 +13430,58 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
 })();
 
 // ============================================================================
+// OMLO — Aprendizaje de peligro: mide cuánta vida pierde el personaje y de quién viene el daño.
+//  - Por monstruo (nombre): daño recibido por segundo estando cerca. Los más dañinos suben la distancia de kiting y la vida de huida.
+//  - Por casilla: si baja la vida estando lejos de todo monstruo (hechizos de área, fuego, rayos), esa casilla y sus vecinas se evitan 30 s.
+(() => {
+  if (window.__omloDanger) return;
+  const KEY = 'omlo.danger.v1';
+  let mon = {};
+  try { mon = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) {}
+  const bad = new Map();            // 'x,y,z' -> expira
+  const S = { hp: null, maxHp: 0, at: 0, drops: 0, tileMarks: 0, lastDrop: null, near: [] };
+  const BAD_MS = 30000, RADIUS = 7;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mon)); } catch (_) {} };
+  const k3 = (x, y, z) => x + ',' + y + ',' + z;
+  const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  function tick() {
+    try {
+      const v = window.__omloVitals?.(); const p = window.__omloInput?.playerPos?.();
+      if (!v || !p || !(v.hp >= 0) || !(v.maxHp > 0)) return;
+      const now = Date.now(), dt = S.at ? Math.min(2, (now - S.at) / 1000) : 0; S.at = now;
+      const mons = (window.__omloCombat?.monstersDetail?.() || []).filter(m => m.z === p.z && cheb(m, p) <= RADIUS);
+      S.near = mons.map(m => m.name);
+      for (const m of mons) { const e = mon[m.name] || (mon[m.name] = { dmg: 0, secs: 0, hits: 0 }); e.secs += dt; }
+      if (S.hp != null && S.hp - v.hp >= v.maxHp * 0.03) {
+        const lost = (S.hp - v.hp) / v.maxHp * 100;     // % de vida perdida
+        S.drops++; S.lastDrop = { at: new Date().toLocaleTimeString(), pct: Math.round(lost), cerca: mons.map(m => m.name + '@' + cheb(m, p)).slice(0, 5), pos: { x: p.x, y: p.y } };
+        const adj = mons.filter(m => cheb(m, p) <= 1);
+        if (mons.length) { const share = lost / mons.length; for (const m of mons) { const e = mon[m.name]; e.dmg += share; e.hits++; } }
+        // Daño sin nadie pegado (o sin nadie): lo causa el piso o un hechizo de área -> marcar casilla y vecinas.
+        if (!adj.length) {
+          for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) bad.set(k3(p.x + dx, p.y + dy, p.z), now + BAD_MS);
+          bad.delete(k3(p.x, p.y, p.z)); bad.set(k3(p.x, p.y, p.z), now + BAD_MS);
+          S.tileMarks++;
+        }
+        save();
+      }
+      S.hp = v.hp; S.maxHp = v.maxHp;
+    } catch (_) {}
+  }
+  setInterval(tick, 400);
+  const dps = n => { const e = mon[n]; return e && e.secs >= 20 ? e.dmg / e.secs : 0; };   // % de vida por segundo con datos suficientes
+  window.__omloDanger = {
+    isBad(x, y, z) { const k = k3(x, y, z), u = bad.get(k); if (!u) return false; if (u < Date.now()) { bad.delete(k); return false; } return true; },
+    // Nivel 0 normal, 1 dañino (>=1.5 %/s), 2 muy dañino (>=3.5 %/s) entre los monstruos a la vista.
+    level() { let L = 0; for (const n of S.near || []) { const d = dps(n); L = Math.max(L, d >= 3.5 ? 2 : d >= 1.5 ? 1 : 0); } return L; },
+    status() {
+      const top = Object.entries(mon).filter(([, e]) => e.secs >= 20).map(([n, e]) => ({ n, dps: +(e.dmg / e.secs).toFixed(2), s: Math.round(e.secs), golpes: e.hits })).sort((a, b) => b.dps - a.dps).slice(0, 8);
+      return { nivel: this.level(), caidas: S.drops, casillasMarcadas: S.tileMarks, activas: [...bad.values()].filter(u => u > Date.now()).length, ultima: S.lastDrop, monstruos: top };
+    },
+    reset() { mon = {}; bad.clear(); save(); },
+  };
+})();
+
 // OMLO — Descanso por mana: si la mana baja del umbral, deja de atacar/explorar (no lurea monstruos)
 // hasta recuperar la mana. Solo se detiene el Explorador; ataque (sin magias), loot, comida y curación siguen activos.
 // ============================================================================
