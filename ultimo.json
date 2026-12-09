@@ -1,6 +1,6 @@
 {
- "enviado": "2026-12-09T11:59:21.727Z",
- "motivo": "auto: 47 errores nuevos",
+ "enviado": "2026-12-09T12:01:49.451Z",
+ "motivo": "manual",
  "resumen": {
   "version": "3.2.4",
   "ext": 52,
@@ -82,27 +82,6 @@
     }
    ],
    "ultimosAgregados": [
-    {
-     "h": "08:58:53",
-     "x": 0,
-     "y": 0,
-     "z": 10,
-     "id": 2889,
-     "ex": 0,
-     "st": false,
-     "liq": true
-    },
-    {
-     "h": "08:58:53",
-     "op": 107,
-     "x": -1,
-     "y": -1,
-     "z": 10,
-     "i": 1,
-     "id": 99,
-     "st": false,
-     "liq": false
-    },
     {
      "h": "08:58:55",
      "x": 0,
@@ -294,6 +273,28 @@
      "ex": 0,
      "st": false,
      "liq": false
+    },
+    {
+     "h": "09:01:30",
+     "op": 107,
+     "x": 0,
+     "y": -5,
+     "z": 10,
+     "i": 1,
+     "id": 4142,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "09:01:43",
+     "op": 107,
+     "x": 0,
+     "y": -6,
+     "z": 10,
+     "i": 2,
+     "id": 4142,
+     "st": false,
+     "liq": false
     }
    ],
    "tramasLanza": [
@@ -358,7 +359,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 9,
+   "segundos": 0,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -769,13 +770,13 @@
     "activo": false,
     "tecla": "F9",
     "umbral": 500,
-    "segundos": 9,
+    "segundos": 0,
     "pulsaciones": 28,
     "fallos": 0,
     "nota": "apagado",
     "metodo": "tecla",
     "casilleroEncontrado": true,
-    "textoFood": "00:09",
+    "textoFood": "00:00",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -864,27 +865,27 @@
   },
   "paneles": {
    "hunt": [
+    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR",
     "omlo-studio | Combate y entrenamiento",
     "omlo-food-cap-section | Límite de comida cargada [oculto]",
     "omlo-hkattack-card | Ataque con hotkey",
-    "omlo-loot-card | Loot (drop al cazar)",
-    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR"
+    "omlo-loot-card | Loot (drop al cazar)"
    ],
    "train": [
-    "omlo-percent-heal-section | Curación automática por porcentaje",
     "omlo-ae-card | Auto Eat por teclaDESACTIVADOTecla Comer",
+    "omlo-percent-heal-section | Curación automática por porcentaje",
     "? | Loaded routines: Panic Runner, magic lev",
     "omlo-auto-mana-fluid-section | Auto Mana Fluid [oculto]"
    ],
    "other": [
-    "omlo-magic-train-section | Entrenar magias",
-    "omlo-rune-maker-section | Auto Rune Maker",
     "omlo-train-card | Entrenar paladín · lanzas y piedrasENTRE",
-    "omlo-lowhp-card | Alarma de vida y mana baja",
-    "omlo-manarest-card | Descanso por mana baja",
     "omlo-pal-card | Cazar con paladínPALADÍN DESACTIVADOMant",
     "omlo-wake-card | Pantalla siempre encendidaPANTALLA ENCEN [oculto]",
     "? | Reload Bot [oculto]",
+    "omlo-magic-train-section | Entrenar magias",
+    "omlo-rune-maker-section | Auto Rune Maker",
+    "omlo-lowhp-card | Alarma de vida y mana baja",
+    "omlo-manarest-card | Descanso por mana baja",
     "? | Ataque automático [oculto]",
     "omlo-fishing-section | Pesca automática [oculto]",
     "? | Panic Runner Home: not set",
@@ -932,7 +933,7 @@
    "nivel": 0,
    "caidas": 7,
    "casillasMarcadas": 3,
-   "activas": 9,
+   "activas": 0,
    "ultima": {
     "at": "8:59:09 a.m.",
     "pct": 4,
@@ -987,13 +988,7 @@
    "presencia": false
   },
   "combate": {
-   "ignorados": [
-    {
-     "id": 1073786511,
-     "name": "dwarf",
-     "seg": 82
-    }
-   ],
+   "ignorados": [],
    "historial": [
     "08:56:48 Loot: tecla F11",
     "08:56:51 Loot: No loot.",
@@ -1048,7 +1043,7 @@
   "curacion": {
    "version": "1.0.0",
    "enabled": true,
-   "status": "healthy-78.6%",
+   "status": "healthy-79.9%",
    "lastError": null,
    "casts": 6,
    "mobileAdapterEnabled": false,
@@ -1062,9 +1057,9 @@
    },
    "claves": {
     "state": {
-     "health": 232,
-     "maxHealth": 295,
-     "mana": 169,
+     "health": 234,
+     "maxHealth": 293,
+     "mana": 175,
      "maxMana": 201,
      "level": 19,
      "magicLevel": 7,
@@ -1084,12 +1079,12 @@
     }
    },
    "vitales": {
-    "hp": 232,
-    "maxHp": 295,
-    "mana": 169,
+    "hp": 234,
+    "maxHp": 293,
+    "mana": 175,
     "maxMana": 200,
-    "hpPercent": 78.64406779661017,
-    "manaPercent": 84.5,
+    "hpPercent": 79.86348122866895,
+    "manaPercent": 87.5,
     "fuenteMax": "barra de la pantalla"
    },
    "acciones": [
@@ -1130,7 +1125,7 @@
    "idsBarra": [
     "sidebar-manager-left=",
     "sidebar-manager-right=",
-    "skill-mana=169",
+    "skill-mana=175",
     "btn-managecontainers=",
     "bb-manage=",
     "omlo-heal-mana-0=",
@@ -1145,14 +1140,14 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": true
+    "firstInHealTab": false
    }
   },
   "descansoMana": {
    "activo": true,
    "descansando": false,
-   "mana": 83,
-   "nota": "mana 83%: ok",
+   "mana": 87.5,
+   "nota": "mana 88%: ok",
    "descansos": 1,
    "bajo": 20,
    "retomar": 50
@@ -1161,8 +1156,8 @@
    "activa": true,
    "alarmaSonando": false,
    "silenciada": false,
-   "vida": 232,
-   "nota": "vida 232 (alarma ≤ 89)",
+   "vida": 234,
+   "nota": "vida 234 (alarma ≤ 88)",
    "alarmas": 0,
    "umbral": 30,
    "unidad": "%",
@@ -1182,14 +1177,14 @@
    "manaMin": 240,
    "busy": false,
    "nextAttemptAt": 0,
-   "lastAction": "Esperando mana: 169/240.",
+   "lastAction": "Esperando mana: 175/240.",
    "lastError": null,
    "attempts": 0,
    "casts": 0,
-   "listo": "Esperando mana: 169/240.",
-   "mana": 169,
+   "listo": "Esperando mana: 175/240.",
+   "mana": 175,
    "manaMax": 200,
-   "comida": 9,
+   "comida": 0,
    "manoVacia": true,
    "blankRune": false,
    "mochilaIds": [
