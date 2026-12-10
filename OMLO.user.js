@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.40.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.41.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.40.0
+// @version      5.41.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -332,7 +332,7 @@
   const packetPrefixHex = (bytes, max=64) => Array.from(bytes.slice(0, max), b => b.toString(16).padStart(2,"0")).join(" ");
   const snapshot = () => ({
     version: state.version, hooked: state.hooked, packetCount: state.packetCount,
-    parsedPackets: state.parsedPackets, resync:{sinCantidad:state.tileNoCount||0,aprendidos:state.opLenLearned||null,usadosAprendidos:state.opLenUsed||0,ok:state.resyncOk||0,ops:state.resyncOps||{},desconocidos:state.resyncUnknown||0}, mapLoads: state.mapLoads, tileUpdates: state.tileUpdates,
+    parsedPackets: state.parsedPackets, resync:{mapasDeBits:state.bitmapPackets||0,sinCantidad:state.tileNoCount||0,aprendidos:state.opLenLearned||null,usadosAprendidos:state.opLenUsed||0,ok:state.resyncOk||0,ops:state.resyncOps||{},desconocidos:state.resyncUnknown||0}, mapLoads: state.mapLoads, tileUpdates: state.tileUpdates,
     movementUpdates: state.movementUpdates, rejectedPackets: state.rejectedPackets, addLog: (state.addLog||[]).slice(), frameTrace: (state.frameTrace||[]).slice(),
     shiftCounts: { ...state.shiftCounts }, shiftDecodedTiles: { ...state.shiftDecodedTiles },
     playerCreatureMoves: state.playerCreatureMoves, opcodeCounts: { ...state.opcodeCounts },
@@ -497,6 +497,9 @@
       try{
         const x=rr.u16(),y=rr.u16(),z=rr.u8();
         if(!isValidWorldPosition({x,y,z})) continue;
+        if(x<1000||y<1000||z>15) continue;
+        const lg=state.lastGoodPosition||state.position;
+        if(lg && lg.x>=1000 && (Math.abs(x-lg.x)>80||Math.abs(y-lg.y)>80||Math.abs(z-lg.z)>2)) continue;   // con posicion conocida, el mapa nuevo debe estar cerca
         const g=state.thingExtra; let ok=false;
         try{ decodeFullMap(rr,x,y,z,state.extLevel); ok=true; }
         catch(_){ rr.p=j+6; state.thingExtra=!g; try{ decodeFullMap(rr,x,y,z,state.extLevel); ok=true; }catch(__){} }
@@ -745,6 +748,16 @@
           case 163: state.targetCancelAt=Date.now(); state.targetCancels=(state.targetCancels||0)+1; break; // clear attack/follow target
           case 50: r.skip(1); break; // client setting, CGe
           case 242: r.skip(1); break; // ping/beat response
+          case 219: { // ext 52: mapa de bits (ej. al subir de nivel): 8 bytes + ancho u8 + alto u8 + ceil(ancho/8)*alto bytes
+            if (r.remaining<10) { resyncToMap(r,bytes,op); break; }
+            r.skip(8); const bw=r.u8(), bh=r.u8(), n=Math.ceil(bw/8)*bh;
+            if (bw<8||bh<1||n>r.remaining||(r.remaining>n&&!KNOWN_OPS.has(r.b[r.p+n]))) { resyncToMap(r,bytes,op); break; }
+            r.skip(n); state.bitmapPackets=(state.bitmapPackets||0)+1; break;
+          }
+          case 236: { // ext 52: aviso con 3 bytes (ej. antes de "Your depot contains N items.")
+            if (r.remaining>=3 && (r.remaining===3 || KNOWN_OPS.has(r.b[r.p+3]))) { r.skip(3); break; }
+            resyncToMap(r,bytes,op); break;
+          }
           case 146: r.skip(5); break; // ext 52: id(u32)+valor(u8), tras un tile
           case 6: { resyncToMap(r,bytes,6); break; } // ext 52: lista de magias antes del mapa
           case 249: { // Primibia zCe: loot result (string, u8 count, entries: u16 typeId/u8 amount/u8 category)
