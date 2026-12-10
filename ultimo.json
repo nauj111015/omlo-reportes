@@ -1,5 +1,5 @@
 {
- "enviado": "2026-12-10T02:58:36.988Z",
+ "enviado": "2026-12-10T03:03:36.986Z",
  "motivo": "auto: 5 errores nuevos",
  "resumen": {
   "version": "3.2.4",
@@ -398,7 +398,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 328,
+   "segundos": 388,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -448,8 +448,8 @@
     "activo": true,
     "soportado": true,
     "nota": "pantalla fija encendida",
-    "intentos": 37,
-    "logrados": 37,
+    "intentos": 39,
+    "logrados": 39,
     "bloqueado": true
    },
    "presencia": {
@@ -776,57 +776,20 @@
      }
     ],
     "alerta": "",
-    "nota": "nada que tirar",
-    "enMochila": [
-     {
-      "w": 0,
-      "s": 0,
-      "id": 3447,
-      "fp": "10h62qq:468"
-     },
-     {
-      "w": 0,
-      "s": 1,
-      "id": 3577,
-      "fp": "1surxaj:677"
-     },
-     {
-      "w": 0,
-      "s": 2,
-      "id": 3447,
-      "fp": "10h62qq:468"
-     },
-     {
-      "w": 0,
-      "s": 3,
-      "id": 3003,
-      "fp": "1u16wu9:505"
-     },
-     {
-      "w": 0,
-      "s": 4,
-      "id": 3457,
-      "fp": "1vfnhuv:242"
-     },
-     {
-      "w": 0,
-      "s": 5,
-      "id": 2870,
-      "fp": "1dq8hu:592"
-     }
-    ]
+    "nota": "abre la mochila",
+    "enMochila": []
    },
    "autoEatTecla": {
     "activo": true,
     "tecla": "F10",
     "umbral": 300,
-    "segundos": 328,
-    "pulsaciones": 106,
+    "segundos": 388,
+    "pulsaciones": 108,
     "fallos": 0,
     "nota": "Food ok",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "05:28",
+    "textoFood": "06:28",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -947,9 +910,9 @@
   },
   "flechas": {
    "activo": true,
-   "nota": "flechas: 100 · mochila 36",
+   "nota": "flechas: 100 · mochila 56",
    "flechas": 100,
-   "mochila": 36,
+   "mochila": 56,
    "repuestas": 4,
    "fallos": 0,
    "fallosTecla": 0,
@@ -1054,14 +1017,6 @@
   "combate": {
    "ignorados": [],
    "historial": [
-    "23:39:53 Yendo al cadáver en 32634,31913…",
-    "23:39:54 Yendo al cadáver en 32634,31914…",
-    "23:39:54 Sin monstruos a 5 casillas.",
-    "23:39:55 Yendo al cadáver en 32642,31923…",
-    "23:39:55 Sin monstruos a 5 casillas.",
-    "23:39:55 Yendo al cadáver en 32644,31923…",
-    "23:39:56 Yendo al cadáver en 32634,31913…",
-    "23:39:56 Yendo al cadáver en 32634,31914…",
     "23:39:57 Sin monstruos a 5 casillas.",
     "23:39:59 Yendo al cadáver en 32634,31913…",
     "23:39:59 Yendo al cadáver en 32634,31914…",
@@ -1083,14 +1038,22 @@
     "23:58:33 Yendo al cadáver en 32634,31915…",
     "23:58:33 Sin monstruos a 5 casillas.",
     "23:58:36 Yendo al cadáver en 32634,31915…",
-    "23:58:36 Sin monstruos a 5 casillas."
+    "23:58:36 Sin monstruos a 5 casillas.",
+    "23:58:38 Yendo al cadáver en 32634,31915…",
+    "23:58:39 Sin monstruos a 5 casillas.",
+    "23:58:41 Yendo al cadáver en 32634,31915…",
+    "23:58:41 Sin monstruos a 5 casillas.",
+    "23:58:44 Yendo al cadáver en 32634,31915…",
+    "23:58:44 Sin monstruos a 5 casillas.",
+    "23:59:02 No llego a los cadáveres tras 45 s; los dejo y sigo.",
+    "23:59:02 Sin monstruos a 5 casillas."
    ],
    "ataque": true,
    "loot": true,
    "lootMode": "key",
    "lootKey": "F12",
    "lootWalk": true,
-   "cuerpos": 1,
+   "cuerpos": 0,
    "estado": "Sin monstruos a 5 casillas.",
    "ultimoLoot": {
     "message": "You looted a white mushroom, a letter, a copper shield.",
@@ -1139,12 +1102,12 @@
     "state": {
      "health": 295,
      "maxHealth": 0,
-     "mana": 157,
+     "mana": 133,
      "maxMana": 0,
      "level": 19,
      "magicLevel": 7,
      "experience": 91519,
-     "capacity": 89
+     "capacity": 101
     },
     "player": {
      "id": 6254
@@ -1161,10 +1124,10 @@
    "vitales": {
     "hp": 295,
     "maxHp": 295,
-    "mana": 157,
+    "mana": 133,
     "maxMana": 200,
     "hpPercent": 100,
-    "manaPercent": 78.5,
+    "manaPercent": 66.5,
     "fuenteMax": "barra de la pantalla"
    },
    "acciones": [
@@ -1207,7 +1170,7 @@
     "sidebar-manager-right=",
     "btn-managecontainers=",
     "bb-manage=",
-    "skill-mana=157",
+    "skill-mana=133",
     "omlo-heal-mana-0=",
     "omlo-heal-mana-1=",
     "omlo-auto-mana-fluid-section=Auto Mana Fluid\n    ",
@@ -1244,7 +1207,7 @@
    "pausa": true,
    "audio": "running",
    "bgAudio": "running",
-   "sirena": "activo",
+   "sirena": "pausado",
    "sirenaUltimo": "ok 01:17:42",
    "huecosDeTick": 0,
    "mayorHuecoMs": 0,
@@ -1261,13 +1224,15 @@
    "lastError": null,
    "attempts": 0,
    "casts": 0,
-   "listo": "Abre tu backpack de runas y deja al menos una Blank Rune visible.",
-   "mana": 157,
+   "listo": "Esperando mana: 133/140.",
+   "mana": 133,
    "manaMax": 200,
-   "comida": 328,
+   "comida": 388,
    "manoVacia": true,
    "blankRune": false,
    "mochilaIds": [
+    3447,
+    3447,
     3447,
     3577,
     3447,
