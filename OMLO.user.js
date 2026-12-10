@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.41.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.42.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.41.0
+// @version      5.42.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -511,6 +511,7 @@
     ro[op]=(ro[op]||0)+1;
     state.spellListSkips=(state.spellListSkips||0)+1;
     if(found>=0){ r.p=found; state.resyncOk=(state.resyncOk||0)+1; return true; }
+    try{ const fs=state.fullSamples||(state.fullSamples=[]); if(fs.length<4&&!fs.some(f=>f.op===op)&&bytes.length<=1400)fs.push({op,at:r.p-1,ext:state.extLevel,extra:state.thingExtra,pos:state.position?{...state.position}:null,sinMapa:1,hex:Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('')}); }catch(_){}
     r.p=bytes.length; return false;
   }
   function decodeFullMap(r, x, y, z, extLevel) {
@@ -852,7 +853,7 @@
             const x=r.u16(), y=r.u16(), z=r.u8();
             const header={x,y,z,at:Date.now(),remaining:r.remaining};
             state.lastMapHeader=header;
-            if (!isValidWorldPosition({x,y,z})) {
+            if (!isValidWorldPosition({x,y,z}) || x<1000 || y<1000) {
               state.invalidPositionPackets++;
               state.rejectedPackets++;
               state.lastRejectedMapHeader=header;
