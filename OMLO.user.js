@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.38.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.39.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.38.0
+// @version      5.39.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -13700,23 +13700,63 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       if (own) out.push(el);
     }
   }
-  function findGroup() {
-    const all = []; deepFind(document, all, 0);
-    // el mas profundo que contiene el texto
-    const deep = all.filter(e => !all.some(o => o !== e && e.contains(o)));
-    const t = deep[0]; if (!t) return null;
-    let el = t, best = t;
-    for (let i = 0; el && i < 14; i++, el = up(el)) {
-      if (el === document.body || el === document.documentElement) break;
-      if (inOmlo(el) || el.id === 'minibia-bot-panel') break;
-      if (el.querySelector && el.querySelector('canvas, #minibia-bot-panel, [id^="omlo"]')) break;
-      const r = el.getBoundingClientRect();
-      if (r.width > innerWidth * 0.6 || r.height > innerHeight * 0.6) break;
-      best = el;
-      const tx = el.textContent || '';
-      if (/P1/.test(tx) && /F8/.test(tx)) break;
+  const LBL = /^\s*(P1|F([1-9]|1[0-2])|touch\s*to\s*loot)\s*$/i;
+  const area = r => r.width * r.height;
+  function labels() {
+    const out = [];
+    (function walk(root, d) {
+      if (d > 6) return;
+      for (const el of root.querySelectorAll ? root.querySelectorAll('*') : []) {
+        if (el.shadowRoot) walk(el.shadowRoot, d + 1);
+        if (el.tagName === 'IFRAME') { try { if (el.contentDocument) walk(el.contentDocument, d + 1); } catch (_) {} }
+        if (inOmlo(el) || /^(SCRIPT|STYLE|CANVAS)$/.test(el.tagName)) continue;
+        const own = Array.from(el.childNodes).filter(n => n.nodeType === 3).map(n => n.nodeValue).join('');
+        if (!(LBL.test(own) || (el.childElementCount === 0 && LBL.test(el.textContent || '')) || RX.test(el.getAttribute?.('aria-label') || '') || RX.test(el.getAttribute?.('title') || ''))) continue;
+        const r = el.getBoundingClientRect(); if (r.width > 160 || r.height > 160 || r.width < 4) continue;
+        out.push(el);
+      }
+    })(document, 0);
+    return out;
+  }
+  function lca(list) {
+    let chain = []; for (let e = list[0]; e; e = up(e)) chain.push(e);
+    for (const el of list.slice(1)) { const set = new Set(); for (let e = el; e; e = up(e)) set.add(e); chain = chain.filter(x => set.has(x)); }
+    return chain[0] || null;
+  }
+  function circleOf(el) {   // sube desde la etiqueta hasta el boton circular (40-140 px, casi cuadrado)
+    let e = el, best = el;
+    for (let i = 0; e && i < 6; i++, e = up(e)) {
+      const r = e.getBoundingClientRect();
+      if (r.width > 150 || r.height > 150) break;
+      if (r.width >= 36 && Math.abs(r.width - r.height) < 12) best = e;
     }
     return best;
+  }
+  function findTargets() {
+    const L = labels(); S.nLabels = L.length;
+    if (!L.length) return [];
+    const root = L.length > 1 ? lca(L) : null;
+    if (root && !(root.querySelector && root.querySelector('canvas, #minibia-bot-panel, [id^="omlo"]')) && !inOmlo(root) && root !== document.body && root !== document.documentElement) {
+      const r = root.getBoundingClientRect();
+      if (area(r) < innerWidth * innerHeight * 0.45) { S.modo = 'grupo'; return [root]; }
+    }
+    // el contenedor es enorme (capa de toda la pantalla): ocultar cada circulo dentro de la zona de los botones etiquetados
+    const circles = L.map(circleOf);
+    let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+    for (const c of circles) { const r = c.getBoundingClientRect(); x1 = Math.min(x1, r.left); y1 = Math.min(y1, r.top); x2 = Math.max(x2, r.right); y2 = Math.max(y2, r.bottom); }
+    x1 -= 40; y1 -= 40; x2 += 40; y2 += 40;
+    const set = new Set(circles);
+    if (root) for (const e of root.querySelectorAll('*')) {
+      if (inOmlo(e) || /^(SCRIPT|STYLE|CANVAS)$/.test(e.tagName)) continue;
+      const r = e.getBoundingClientRect();
+      if (r.width < 36 || r.width > 150 || Math.abs(r.width - r.height) > 12) continue;
+      if (r.left < x1 || r.right > x2 || r.top < y1 || r.bottom > y2) continue;
+      const br = parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0;
+      if (br >= r.width * 0.35 || e.tagName === 'BUTTON') set.add(e);
+    }
+    // quitar los que estan dentro de otro elegido
+    const arr = [...set]; S.modo = 'circulos';
+    return arr.filter(e => !arr.some(o => o !== e && o.contains(e)));
   }
   function diag() {
     const out = [];
@@ -13735,9 +13775,14 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   function apply() {
     try {
       if (want()) {
-        const g = (S.el && document.contains(S.el)) ? S.el : findGroup();
-        if (g) { S.el = g; S.found = true; S.info = desc(g); g.style.setProperty('display', 'none', 'important'); S.hidden = true; }
-      } else if (S.el) { S.el.style.removeProperty('display'); S.hidden = false; }
+        const t = findTargets();
+        if (t.length) {
+          for (const e of (S.els || [])) if (!t.includes(e)) e.style.removeProperty('display');
+          S.els = t; S.found = true; S.info = t.slice(0, 3).map(desc).join(' | ') + ' (' + S.modo + ', ' + t.length + ')';
+          for (const e of t) e.style.setProperty('display', 'none', 'important');
+          S.hidden = true;
+        }
+      } else if (S.els) { for (const e of S.els) e.style.removeProperty('display'); S.els = null; S.hidden = false; }
     } catch (_) {}
   }
   setInterval(apply, 1500);
@@ -13757,7 +13802,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     setInterval(note, 2000); note(); return true;
   }
   setInterval(() => { try { install(); } catch (_) {} }, 3000);
-  window.__omloTouchUI = { status: () => ({ diag: S.found ? null : diag(), modo: mode, pantalla: [screen.width, screen.height], tablet: isBig(), encontrado: S.found, oculto: S.hidden, ruta: S.info }) };
+  window.__omloTouchUI = { status: () => ({ diag: S.found ? { etiquetas: S.nLabels, modo: S.modo } : diag(), modo: mode, pantalla: [screen.width, screen.height], tablet: isBig(), encontrado: S.found, oculto: S.hidden, ruta: S.info }) };
 })();
 
 // OMLO — Descanso por mana: si la mana baja del umbral, deja de atacar/explorar (no lurea monstruos)
