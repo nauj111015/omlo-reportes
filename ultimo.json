@@ -1,5 +1,5 @@
 {
- "enviado": "2026-12-10T02:08:06.973Z",
+ "enviado": "2026-12-10T02:13:06.980Z",
  "motivo": "auto: 3 errores nuevos",
  "resumen": {
   "version": "3.2.4",
@@ -410,7 +410,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 108,
+   "segundos": 432,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -460,8 +460,8 @@
     "activo": true,
     "soportado": true,
     "nota": "pantalla fija encendida",
-    "intentos": 21,
-    "logrados": 21,
+    "intentos": 22,
+    "logrados": 22,
     "bloqueado": true
    },
    "presencia": {
@@ -792,16 +792,16 @@
     "enMochila": []
    },
    "autoEatTecla": {
-    "activo": false,
+    "activo": true,
     "tecla": "F10",
     "umbral": 300,
-    "segundos": 108,
-    "pulsaciones": 87,
+    "segundos": 432,
+    "pulsaciones": 90,
     "fallos": 0,
-    "nota": "apagado",
+    "nota": "Food ok",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "01:48",
+    "textoFood": "07:12",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -898,7 +898,7 @@
    ],
    "train": [
     "omlo-percent-heal-section | Curación automática por porcentaje",
-    "omlo-ae-card | Auto Eat por teclaDESACTIVADOTecla Comer",
+    "omlo-ae-card | Auto Eat por teclaACTIVADOTecla Comer co",
     "? | Loaded routines: Panic Runner, magic lev",
     "omlo-auto-mana-fluid-section | Auto Mana Fluid [oculto]"
    ],
@@ -922,9 +922,9 @@
   },
   "flechas": {
    "activo": true,
-   "nota": "flechas: 100 · mochila 56",
+   "nota": "flechas: 100 · mochila 66",
    "flechas": 100,
-   "mochila": 56,
+   "mochila": 66,
    "repuestas": 4,
    "fallos": 0,
    "fallosTecla": 0,
@@ -1114,12 +1114,12 @@
     "state": {
      "health": 295,
      "maxHealth": 0,
-     "mana": 142,
+     "mana": 169,
      "maxMana": 0,
      "level": 19,
      "magicLevel": 7,
      "experience": 91519,
-     "capacity": 88
+     "capacity": 120
     },
     "player": {
      "id": 6254
@@ -1136,10 +1136,10 @@
    "vitales": {
     "hp": 295,
     "maxHp": 295,
-    "mana": 142,
+    "mana": 169,
     "maxMana": 200,
     "hpPercent": 100,
-    "manaPercent": 71,
+    "manaPercent": 84.5,
     "fuenteMax": "barra de la pantalla"
    },
    "acciones": [
@@ -1182,7 +1182,7 @@
     "sidebar-manager-right=",
     "btn-managecontainers=",
     "bb-manage=",
-    "skill-mana=142",
+    "skill-mana=169",
     "omlo-heal-mana-0=",
     "omlo-heal-mana-1=",
     "omlo-auto-mana-fluid-section=Auto Mana Fluid\n    ",
@@ -1219,7 +1219,7 @@
    "pausa": true,
    "audio": "running",
    "bgAudio": "running",
-   "sirena": "pausado",
+   "sirena": "activo",
    "sirenaUltimo": "ok 01:17:42",
    "huecosDeTick": 0,
    "mayorHuecoMs": 0,
@@ -1237,12 +1237,13 @@
    "attempts": 0,
    "casts": 0,
    "listo": "Abre tu backpack de runas y deja al menos una Blank Rune visible.",
-   "mana": 142,
+   "mana": 169,
    "manaMax": 200,
-   "comida": 108,
+   "comida": 432,
    "manoVacia": true,
    "blankRune": false,
    "mochilaIds": [
+    3447,
     3447,
     3577,
     3003,
@@ -1263,7 +1264,7 @@
    "legend": "W/G=tabla vieja (pared/suelo), w/g=DAT real, ?=id desconocido, *C=criatura, .=sin dato",
    "rows": [
     "416Gg+7816? 416Gg+7815? 416Gg+7816? 416Gg 416Gg+5861?+5863? 416Gg+7645? 727Ww+4461Ww 728Ww 727Ww+4463Ww 727Ww+4467Ww 101Ww 101Ww+7645? 429Gg 429Gg 429Gg 429Gg+2853 429Gg 429Gg 429Gg 429Gg+2853+21411? 429Gg",
-    "416Gg+7843? 416Gg 416Gg 416Gg 416Gg 416Gg+7645? 727Ww+4461Ww 727Ww 727Ww 727Ww+4457Ww 101Ww 101Ww+7645?+2931 413Gg 429Gg 429Gg 429Gg 429Gg+2853 429Gg 429Gg 429Gg 429Gg+7708?+2928",
+    "416Gg+7843? 416Gg 416Gg 416Gg 416Gg 416Gg+7645? 727Ww+4461Ww 727Ww 727Ww 727Ww+4457Ww 101Ww 101Ww+7645?+2931 413Gg 429Gg 429Gg 429Gg 429Gg+2853 429Gg 429Gg 429Gg 429Gg+7708?+2928*C",
     "416Gg 416Gg 416Gg 416Gg 416Gg 416Gg+7645? 727Ww+4458Ww 727Ww+4462Ww 727Ww+4459Ww 727Ww+4468Ww 101Ww 101Ww+7645? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+2853+2853+2853+2853+2853+2853+2853+2853+2853 429Gg 429Gg 429Gg+2526Ww",
     "416Gg 416Gg 416Gg+7708? 416Gg 416Gg+2523Ww 416Gg+7645? 101Ww 727Ww+4466Ww 727Ww+4468Ww 101Ww 101Ww 101Ww+7650? 429Gg+7646? 429Gg+7654? 429Gg+7679? 429Gg+7687? 429Gg+7680? 429Gg+7704? 429Gg+7704? 429Gg+7704? 429Gg+7704?",
     "416Gg 416Gg 416Gg 416Gg 416Gg+2523Ww+2523Ww 416Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7645? 429Gg+2321Ww+3498Ww 10145? 429Gg+2853+2853+2853+2853+2853+2853+2853+2853+2853 429Gg+2853+3504+2853 429Gg+2853+3504+2853+2853+2853 429Gg 429Gg",
