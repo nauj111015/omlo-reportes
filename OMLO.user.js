@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.37.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.38.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.37.0
+// @version      5.38.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -13686,19 +13686,50 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   const S = { found: false, hidden: false, info: null, el: null };
   const isBig = () => Math.min(screen.width || 0, screen.height || 0) >= 600;
   const want = () => mode === 'on' || (mode === 'auto' && isBig());
+  const RX = /touch\s*to\s*loot/i;
+  const inOmlo = e => !!(e.closest && e.closest('#minibia-bot-panel, [id^="omlo"], [class*="omlo"]'));
+  const up = e => e.parentElement || (e.getRootNode && e.getRootNode().host) || null;
+  function deepFind(root, out, depth) {
+    if (depth > 6) return;
+    const els = root.querySelectorAll ? root.querySelectorAll('*') : [];
+    for (const el of els) {
+      if (el.shadowRoot) deepFind(el.shadowRoot, out, depth + 1);
+      if (el.tagName === 'IFRAME') { try { if (el.contentDocument) deepFind(el.contentDocument, out, depth + 1); } catch (_) {} }
+      if (inOmlo(el) || /^(SCRIPT|STYLE|CANVAS)$/.test(el.tagName)) continue;
+      const own = RX.test(el.textContent || '') || RX.test(el.getAttribute?.('aria-label') || '') || RX.test(el.getAttribute?.('title') || '') || RX.test(el.getAttribute?.('alt') || '');
+      if (own) out.push(el);
+    }
+  }
   function findGroup() {
-    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => (/touch\s*to\s*loot/i.test(n.nodeValue || '') && !(n.parentElement && n.parentElement.closest('#minibia-bot-panel, [id^="omlo"], [class*="omlo"]'))) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
-    const t = w.nextNode(); if (!t) return null;
-    let el = t.parentElement, best = null;
-    for (let i = 0; el && el !== document.body && i < 12; i++, el = el.parentElement) {
-      if (el.querySelector('canvas, #minibia-bot-panel, [id^="omlo"]') || el.id === 'minibia-bot-panel' || /^omlo/.test(el.id || '')) break;
+    const all = []; deepFind(document, all, 0);
+    // el mas profundo que contiene el texto
+    const deep = all.filter(e => !all.some(o => o !== e && e.contains(o)));
+    const t = deep[0]; if (!t) return null;
+    let el = t, best = t;
+    for (let i = 0; el && i < 14; i++, el = up(el)) {
+      if (el === document.body || el === document.documentElement) break;
+      if (inOmlo(el) || el.id === 'minibia-bot-panel') break;
+      if (el.querySelector && el.querySelector('canvas, #minibia-bot-panel, [id^="omlo"]')) break;
       const r = el.getBoundingClientRect();
       if (r.width > innerWidth * 0.6 || r.height > innerHeight * 0.6) break;
-      const tx = el.textContent || '';
-      if (/P1/.test(tx) && /F8/.test(tx)) { best = el; break; }
       best = el;
+      const tx = el.textContent || '';
+      if (/P1/.test(tx) && /F8/.test(tx)) break;
     }
     return best;
+  }
+  function diag() {
+    const out = [];
+    try {
+      for (const el of document.querySelectorAll('body *')) {
+        if (inOmlo(el)) continue;
+        const cs = getComputedStyle(el); if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
+        const r = el.getBoundingClientRect(); if (r.width < 20 || r.height < 20 || r.width > 700 || r.height > 500) continue;
+        out.push((el.tagName.toLowerCase()) + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '') + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + '@' + Math.round(r.left) + ',' + Math.round(r.top) + ' "' + (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 24) + '"');
+        if (out.length >= 14) break;
+      }
+    } catch (_) {}
+    return { fijos: out, canvas: [...document.querySelectorAll('canvas')].map(c => c.id + ':' + c.width + 'x' + c.height).slice(0, 5), iframes: document.querySelectorAll('iframe').length, shadow: [...document.querySelectorAll('*')].filter(e => e.shadowRoot).length };
   }
   const desc = e => { const o = []; for (let x = e, i = 0; x && i < 4; x = x.parentElement, i++) o.push(x.tagName.toLowerCase() + (x.id ? '#' + x.id : '') + (x.className && typeof x.className === 'string' ? '.' + x.className.trim().split(/\s+/).slice(0, 3).join('.') : '')); return o.join(' < '); };
   function apply() {
@@ -13726,7 +13757,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     setInterval(note, 2000); note(); return true;
   }
   setInterval(() => { try { install(); } catch (_) {} }, 3000);
-  window.__omloTouchUI = { status: () => ({ modo: mode, pantalla: [screen.width, screen.height], tablet: isBig(), encontrado: S.found, oculto: S.hidden, ruta: S.info }) };
+  window.__omloTouchUI = { status: () => ({ diag: S.found ? null : diag(), modo: mode, pantalla: [screen.width, screen.height], tablet: isBig(), encontrado: S.found, oculto: S.hidden, ruta: S.info }) };
 })();
 
 // OMLO — Descanso por mana: si la mana baja del umbral, deja de atacar/explorar (no lurea monstruos)
