@@ -1,5 +1,5 @@
 {
- "enviado": "2026-12-10T03:39:01.997Z",
+ "enviado": "2026-12-10T03:44:06.976Z",
  "motivo": "auto: 5 errores nuevos",
  "resumen": {
   "version": "3.2.4",
@@ -408,7 +408,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 423,
+   "segundos": 118,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -793,13 +793,13 @@
     "activo": true,
     "tecla": "F10",
     "umbral": 300,
-    "segundos": 423,
-    "pulsaciones": 121,
-    "fallos": 0,
-    "nota": "Food ok",
+    "segundos": 118,
+    "pulsaciones": 126,
+    "fallos": 5,
+    "nota": "esperando reintento",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "07:03",
+    "textoFood": "01:58",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -888,27 +888,27 @@
   },
   "paneles": {
    "hunt": [
-    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR",
     "omlo-studio | Combate y entrenamiento",
     "omlo-food-cap-section | Límite de comida cargada [oculto]",
     "omlo-hkattack-card | Ataque con hotkey",
-    "omlo-loot-card | Loot (drop al cazar)"
+    "omlo-loot-card | Loot (drop al cazar)",
+    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR"
    ],
    "train": [
-    "omlo-ae-card | Auto Eat por teclaACTIVADOTecla Comer co",
     "omlo-percent-heal-section | Curación automática por porcentaje",
+    "omlo-ae-card | Auto Eat por teclaACTIVADOTecla Comer co",
     "? | Loaded routines: Panic Runner, magic lev",
     "omlo-auto-mana-fluid-section | Auto Mana Fluid [oculto]"
    ],
    "other": [
+    "omlo-magic-train-section | Entrenar magias",
+    "omlo-rune-maker-section | Auto Rune Maker",
     "omlo-train-card | Entrenar paladín · lanzas y piedrasENTRE",
+    "omlo-lowhp-card | Alarma de vida y mana baja",
+    "omlo-manarest-card | Descanso por mana baja",
     "omlo-pal-card | Cazar con paladínPALADÍN ACTIVADOMantene",
     "omlo-wake-card | Pantalla siempre encendidaPANTALLA ENCEN [oculto]",
     "? | Reload Bot [oculto]",
-    "omlo-magic-train-section | Entrenar magias",
-    "omlo-rune-maker-section | Auto Rune Maker",
-    "omlo-lowhp-card | Alarma de vida y mana baja",
-    "omlo-manarest-card | Descanso por mana baja",
     "? | Ataque automático [oculto]",
     "omlo-fishing-section | Pesca automática [oculto]",
     "? | Panic Runner Home: not set",
@@ -1193,7 +1193,7 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": false
+    "firstInHealTab": true
    }
   },
   "descansoMana": {
@@ -1237,7 +1237,7 @@
    "listo": "Abre tu backpack de runas y deja al menos una Blank Rune visible.",
    "mana": 154,
    "manaMax": 200,
-   "comida": 423,
+   "comida": 118,
    "manoVacia": true,
    "blankRune": false,
    "mochilaIds": [
@@ -1261,12 +1261,12 @@
    },
    "legend": "W/G=tabla vieja (pared/suelo), w/g=DAT real, ?=id desconocido, *C=criatura, .=sin dato",
    "rows": [
-    "416Gg+7843? 416Gg 416Gg 416Gg 416Gg 416Gg+7645? 727Ww+4461Ww 727Ww 727Ww 727Ww+4457Ww 101Ww 101Ww+7645?+2931 413Gg 429Gg 429Gg 429Gg 429Gg+2853 429Gg 429Gg 429Gg+3507+2853+2853+2853+2853+2853+2853+2853+2853 429Gg+2928*C",
-    "416Gg 416Gg 416Gg 416Gg 416Gg 416Gg+7645? 727Ww+4461Ww 727Ww 727Ww 727Ww+4457Ww 101Ww 101Ww+7645?+2931 413Gg 429Gg 429Gg 429Gg 429Gg+2853 429Gg 429Gg 429Gg 429Gg+7708?+2928",
+    "416Gg+7843? 416Gg 416Gg 416Gg 416Gg 416Gg+7645? 727Ww+4461Ww 727Ww 727Ww 727Ww+4457Ww 101Ww 101Ww+7645?+2931 413Gg 429Gg 429Gg 429Gg 429Gg+2853 429Gg 429Gg+3375 429Gg+3507+2853+2853+2853+2853+2853+2853+2853+2853 429Gg+2928*C",
+    "416Gg 416Gg 416Gg 416Gg 416Gg 416Gg+7645? 727Ww+4461Ww 727Ww 727Ww 727Ww+4457Ww 101Ww 101Ww+7645?+2931 413Gg 429Gg 429Gg 429Gg 429Gg+2853 429Gg 429Gg 429Gg 429Gg+2928",
     "416Gg 416Gg 416Gg 416Gg 416Gg 416Gg+7645? 727Ww+4458Ww 727Ww+4462Ww 727Ww+4459Ww 727Ww+4468Ww 101Ww 101Ww+7645? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+2526Ww*C",
     "416Gg 416Gg 416Gg+7708? 416Gg 416Gg+2523Ww 416Gg+7645? 101Ww 727Ww+4466Ww 727Ww+4468Ww 101Ww 101Ww 101Ww+7650? 429Gg+7646? 429Gg+7654? 429Gg+7679? 429Gg+7687? 429Gg+7680? 429Gg+7704? 429Gg+7704? 429Gg+7704? 429Gg+7704?",
-    "416Gg+7705? 416Gg 416Gg 416Gg 416Gg+2523Ww+2523Ww 416Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww*C 101Ww+3447 101Ww 101Ww+7645?+2931 429Gg+2853+2853 429Gg 429Gg 429Gg+3375+3504 429Gg",
-    "429Gg 416Gg+7647?+7705? 416Gg+7646? 416Gg+7646? 416Gg+7646? 416Gg+7649? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 429Gg+2320Ww+3498Ww*C 10145? 429Gg 429Gg+2853*C 429Gg",
+    "416Gg+7705? 416Gg 416Gg 416Gg 416Gg+2523Ww+2523Ww 416Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+3447 101Ww 101Ww+7645?+2931 429Gg+2853+2853 429Gg 429Gg 429Gg+3375+3504 429Gg",
+    "429Gg 416Gg+7647?+7705? 416Gg+7646? 416Gg+7646? 416Gg+7646? 416Gg+7649? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww*C 101Ww 429Gg+2320Ww+3498Ww*C 10145? 429Gg 429Gg+2853*C 429Gg",
     "429Gg+7705? 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7680? 101Ww+7680? 101Ww+7646?+2929 101Ww+7646? 101Ww+7646? 101Ww+7646? 101Ww+7654? 101Ww+7646? 101Ww+2929 429Gg+7679?+2853+2853+2853+2853+2853+3274 429Gg+7687?+7697? 429Gg 429Gg 429Gg",
     "429Gg 429Gg+7650?+7705? 101Ww+7646?+2597 101Ww+7646? 101Ww+7646?*C 101Ww+7679?+2929 101Ww+7687?+7699? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+5372?+3430+3559+3505 429Gg+7645? 429Gg 429Gg+2853 429Gg+2853 429Gg+3378+3378*C 429Gg 429Gg 429Gg",
     "429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+3501Ww 429Gg 429Gg 429Gg*C 429Gg 429Gg 429Gg+2853*C 429Gg+7706? 429Gg 429Gg 429Gg+2853 10145?+3378+3003+3273+3457+3274+3377+3430+3378+3559 429Gg 429Gg 429Gg+7708?+2929",
