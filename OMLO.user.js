@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.35.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.36.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.35.0
+// @version      5.36.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -123,6 +123,7 @@
         paneles:(()=>{try{return window.__omloLayoutDiag?.();}catch(e){return String(e);}})(),
         flechas:(()=>{try{return window.__omloArrows?.status();}catch(e){return String(e);}})(),
         ia:(()=>{try{return window.__omloAI?.status?.();}catch(e){return String(e);}})(),
+        botonesTactiles:(()=>{try{return window.__omloTouchUI?.status?.();}catch(e){return String(e);}})(),
         perfiles:(()=>{try{return window.__omloProfiles?.status?.();}catch(e){return String(e);}})(),
         peligro:(()=>{try{return window.__omloDanger?.status?.();}catch(e){return String(e);}})(),
         camposDano:(()=>{try{return {ids:[...window.__omloFieldIds||[]]};}catch(e){return String(e);}})(),
@@ -13625,7 +13626,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   if (window.__omloProfiles) return;
   const STORE = 'omlo.profiles.v1', ACTIVE = 'omlo.profiles.active';
   const own = k => /^(omlo\.|minibiaBot\.)/.test(k) && k !== STORE && k !== ACTIVE
-    && !/report\.token|^omlo\.ai\.v1|fieldIds|opLen|opObs|botPanel|studio\.routes|reconnect|position|size|ui3/i.test(k);
+    && !/report\.token|^omlo\.ai\.v1|fieldIds|opLen|opObs|botPanel|studio\.routes|reconnect|position|size|ui3|touchUI/i.test(k);
   const ls = window.localStorage;
   const rawSet = Storage.prototype.setItem;
   let switching = false;
@@ -13673,6 +13674,59 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   setInterval(() => { try { save(); } catch (_) {} }, 15000);
   window.addEventListener('pagehide', () => { try { save(); } catch (_) {} });
   window.__omloProfiles = { status: () => ({ activo: ls.getItem(ACTIVE) || null, personajeVisto: S.name, guardados: Object.keys(read()), cambios: S.switches, nota: S.note }), save };
+})();
+
+// OMLO — Botones tactiles del juego (circulos F1-F12, P1, "touch to loot"): se pueden ocultar en pantallas grandes (tablet) y dejar en el celular.
+// Modo: auto = se ocultan si el lado corto de la pantalla mide 600 px o mas · siempre · nunca. El joystick de movimiento no se toca.
+(() => {
+  if (window.__omloTouchUI) return;
+  const KEY = 'omlo.touchUI.v1';
+  let mode = 'auto';
+  try { mode = JSON.parse(localStorage.getItem(KEY) || '{}').mode || 'auto'; } catch (_) {}
+  const S = { found: false, hidden: false, info: null, el: null };
+  const isBig = () => Math.min(screen.width || 0, screen.height || 0) >= 600;
+  const want = () => mode === 'on' || (mode === 'auto' && isBig());
+  function findGroup() {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => /touch\s*to\s*loot/i.test(n.nodeValue || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+    const t = w.nextNode(); if (!t) return null;
+    let el = t.parentElement, best = null;
+    for (let i = 0; el && el !== document.body && i < 12; i++, el = el.parentElement) {
+      if (el.querySelector('canvas')) break;
+      const r = el.getBoundingClientRect();
+      if (r.width > innerWidth * 0.6 || r.height > innerHeight * 0.6) break;
+      const tx = el.textContent || '';
+      if (/P1/.test(tx) && /F8/.test(tx)) { best = el; break; }
+      best = el;
+    }
+    return best;
+  }
+  const desc = e => { const o = []; for (let x = e, i = 0; x && i < 4; x = x.parentElement, i++) o.push(x.tagName.toLowerCase() + (x.id ? '#' + x.id : '') + (x.className && typeof x.className === 'string' ? '.' + x.className.trim().split(/\s+/).slice(0, 3).join('.') : '')); return o.join(' < '); };
+  function apply() {
+    try {
+      if (want()) {
+        const g = (S.el && document.contains(S.el)) ? S.el : findGroup();
+        if (g) { S.el = g; S.found = true; S.info = desc(g); g.style.setProperty('display', 'none', 'important'); S.hidden = true; }
+      } else if (S.el) { S.el.style.removeProperty('display'); S.hidden = false; }
+    } catch (_) {}
+  }
+  setInterval(apply, 1500);
+  function install() {
+    if (document.getElementById('omlo-touch-card')) return true;
+    const grid = document.querySelector('[data-omlo-grid="other"]'); if (!grid) return false;
+    const card = document.createElement('section');
+    card.id = 'omlo-touch-card'; card.className = 'mb-section mb-column-section omlo-advanced-card';
+    card.innerHTML = `<div class="mb-label">Botones táctiles del juego</div>
+      <label class="omlo-field"><span>Círculos F1-F12 / touch to loot</span>
+        <select id="omlo-touch-mode"><option value="auto">Automático: ocultar en tablet</option><option value="on">Siempre ocultar</option><option value="off">Nunca ocultar</option></select></label>
+      <div class="mb-small-note" id="omlo-touch-note"></div>`;
+    grid.appendChild(card);
+    const sel = document.getElementById('omlo-touch-mode'); sel.value = mode;
+    const note = () => { const n = document.getElementById('omlo-touch-note'); if (n) n.textContent = (want() ? (S.hidden ? 'Ocultos ahora.' : 'Debería ocultarlos; esperando encontrarlos…') : 'Visibles ahora.') + ' Pantalla: ' + (screen.width||0) + '×' + (screen.height||0) + (isBig() ? ' (tablet)' : ' (celular)'); };
+    sel.addEventListener('change', () => { mode = sel.value; try { localStorage.setItem(KEY, JSON.stringify({ mode })); } catch (_) {} apply(); note(); });
+    setInterval(note, 2000); note(); return true;
+  }
+  setInterval(() => { try { install(); } catch (_) {} }, 3000);
+  window.__omloTouchUI = { status: () => ({ modo: mode, pantalla: [screen.width, screen.height], tablet: isBig(), encontrado: S.found, oculto: S.hidden, ruta: S.info }) };
 })();
 
 // OMLO — Descanso por mana: si la mana baja del umbral, deja de atacar/explorar (no lurea monstruos)
