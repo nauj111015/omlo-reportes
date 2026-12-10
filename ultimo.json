@@ -1,6 +1,6 @@
 {
- "enviado": "2026-12-10T10:53:31.917Z",
- "motivo": "manual",
+ "enviado": "2026-12-10T10:54:32.334Z",
+ "motivo": "auto: 1 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 52,
@@ -16,14 +16,14 @@
    "desconocidos": 1
   },
   "mapLoads": 2,
-  "tiles": 4,
+  "tiles": 649,
   "posicion": {
-   "x": 15616,
+   "x": 15607,
    "y": 0,
    "z": 0
   },
   "erroresMapa": {
-   "parseErrors": 0,
+   "parseErrors": 1,
    "rechazados": 0,
    "porOpcode": {},
    "muestrasRechazo": {},
@@ -296,11 +296,18 @@
      "hex": "8cef9e00400083397ff97c09010084397ff97c09b4020032358cef9e00400085367ffa7c09397ff97c090300dd770d0000000100780a770d00005ba01c0131011500f1c40100"
     }
    ],
-   "ultimoError": null,
-   "ultimos": []
+   "ultimoError": "zero item at 15598,-9,2",
+   "ultimos": [
+    {
+     "op": 104,
+     "at": 736,
+     "len": 736,
+     "hex": "f5 6d 2f 7f fa 7c 08 02 2e 7f fa 7c 08 68 47 0c 20 00 00 ff ff ff 47 0c 20 00 64 11 00 00 0e ff ff ff 5f 01 00 00 00 ff ff ff 5f 01 00 00 64 04 00 00 a4 0d 00 00 01 00 ff ff ff 5f 01 00 00 b4 11 00 00 5c 04 00 00 00"
+    }
+   ]
   },
   "comida": {
-   "segundos": 905,
+   "segundos": 845,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -350,8 +357,8 @@
     "activo": true,
     "soportado": true,
     "nota": "pantalla fija encendida",
-    "intentos": 1,
-    "logrados": 1,
+    "intentos": 3,
+    "logrados": 3,
     "bloqueado": true
    },
    "presencia": {
@@ -361,9 +368,9 @@
     "savedPaused": null
    },
    "paladin": {
-    "activo": true,
+    "activo": false,
     "distanciaMin": 4,
-    "nota": "sin monstruos",
+    "nota": "apagado",
     "monstruos": 0,
     "masCercano": null,
     "retrocesos": 27,
@@ -376,7 +383,7 @@
     "huirBajo": 35
    },
    "autoDrop": {
-    "activo": true,
+    "activo": false,
     "objetos": [
      {
       "itemId": 3268,
@@ -646,16 +653,16 @@
     ]
    },
    "autoEatTecla": {
-    "activo": true,
+    "activo": false,
     "tecla": "F9",
     "umbral": 500,
-    "segundos": 905,
+    "segundos": 845,
     "pulsaciones": 1,
     "fallos": 0,
-    "nota": "Food ok",
+    "nota": "apagado",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "15:05",
+    "textoFood": "14:05",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -679,9 +686,6 @@
    "tiposInseguros": [],
    "casillasPeligro": 2,
    "log": [
-    "07:52:22  Meta nueva 32560,31993 (a 13 pasos, estoy en 32550,31990)",
-    "07:52:22  Explorando hacia 32560, 31993 · faltan 13 casillas · teclas",
-    "07:52:22  Meta nueva 32561,31993 (a 13 pasos, estoy en 32551,31990)",
     "07:52:22  Explorando hacia 32561, 31993 · faltan 13 casillas · teclas",
     "07:52:23  Meta nueva 32562,31993 (a 13 pasos, estoy en 32552,31990)",
     "07:52:23  Explorando hacia 32562, 31993 · faltan 13 casillas · teclas",
@@ -738,32 +742,35 @@
     "07:53:26  Exploración detenida.",
     "07:53:27  Memoria de exploración borrada.",
     "07:53:27  Exploración detenida.",
-    "07:53:28  No hay datos del mapa en tu casilla. Diag: mapa=sí getTileWorld=function idJugador=6254 posición=15616,0,0 (fuente: stateDigest-native-player) casilla=no gameClient=sí | red: hook=true paquetes=5638 analizados=4903 mapasCargados=2 rechazados=0 erroresLectura=0 ext=52 casillas=4 últimoError=- cabeceraMapa={\"x\":15616,\"y\":0,\"z\":0,\"at\":1796899969544,\"remaining\":2} rechazada=null posiciónTraductor={\"x\":15616,\"y\":0,\"z\":0} | RECHAZOS por opcode={} | ERRORES:  | último rechazado op null: -"
+    "07:53:28  No hay datos del mapa en tu casilla. Diag: mapa=sí getTileWorld=function idJugador=6254 posición=15616,0,0 (fuente: stateDigest-native-player) casilla=no gameClient=sí | red: hook=true paquetes=5638 analizados=4903 mapasCargados=2 rechazados=0 erroresLectura=0 ext=52 casillas=4 últimoError=- cabeceraMapa={\"x\":15616,\"y\":0,\"z\":0,\"at\":1796899969544,\"remaining\":2} rechazada=null posiciónTraductor={\"x\":15616,\"y\":0,\"z\":0} | RECHAZOS por opcode={} | ERRORES:  | último rechazado op null: -",
+    "07:53:36  Memoria de exploración borrada.",
+    "07:53:38  Exploración detenida.",
+    "07:53:39  No hay datos del mapa en tu casilla. Diag: mapa=sí getTileWorld=function idJugador=6254 posición=15616,0,0 (fuente: stateDigest-native-player) casilla=no gameClient=sí | red: hook=true paquetes=5688 analizados=4939 mapasCargados=2 rechazados=0 erroresLectura=0 ext=52 casillas=5 últimoError=- cabeceraMapa={\"x\":15616,\"y\":0,\"z\":0,\"at\":1796899969544,\"remaining\":2} rechazada=null posiciónTraductor={\"x\":15616,\"y\":0,\"z\":0} | RECHAZOS por opcode={} | ERRORES:  | último rechazado op null: -"
    ]
   },
   "paneles": {
    "hunt": [
+    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR",
     "omlo-studio | Combate y entrenamiento",
     "omlo-food-cap-section | Límite de comida cargada [oculto]",
     "omlo-hkattack-card | Ataque con hotkey",
-    "omlo-loot-card | Loot (drop al cazar)",
-    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR"
+    "omlo-loot-card | Loot (drop al cazar)"
    ],
    "train": [
+    "omlo-ae-card | Auto Eat por teclaDESACTIVADOTecla Comer",
     "omlo-percent-heal-section | Curación automática por porcentaje",
-    "omlo-ae-card | Auto Eat por teclaACTIVADOTecla Comer co",
     "? | Loaded routines: Panic Runner, magic lev",
     "omlo-auto-mana-fluid-section | Auto Mana Fluid [oculto]"
    ],
    "other": [
-    "omlo-magic-train-section | Entrenar magias",
-    "omlo-rune-maker-section | Auto Rune Maker",
     "omlo-train-card | Entrenar paladín · lanzas y piedrasENTRE",
-    "omlo-lowhp-card | Alarma de vida y mana baja",
-    "omlo-manarest-card | Descanso por mana baja",
-    "omlo-pal-card | Cazar con paladínPALADÍN ACTIVADOMantene",
+    "omlo-pal-card | Cazar con paladínPALADÍN DESACTIVADOMant",
     "omlo-wake-card | Pantalla siempre encendidaPANTALLA ENCEN [oculto]",
     "? | Reload Bot [oculto]",
+    "omlo-magic-train-section | Entrenar magias",
+    "omlo-rune-maker-section | Auto Rune Maker",
+    "omlo-lowhp-card | Alarma de vida y mana baja",
+    "omlo-manarest-card | Descanso por mana baja",
     "? | Ataque automático [oculto]",
     "omlo-fishing-section | Pesca automática [oculto]",
     "? | Panic Runner Home: not set",
@@ -929,15 +936,14 @@
    ]
   },
   "lootUI": {
-   "loot": true,
+   "loot": false,
    "caminar": true,
-   "maestro": false,
+   "maestro": true,
    "presencia": false
   },
   "combate": {
    "ignorados": [],
    "historial": [
-    "07:51:20 1 monstruo cerca · atacando poison spider",
     "07:51:20 Yendo al cadáver en 32523,31990…",
     "07:51:21 1 monstruo cerca",
     "07:51:21 tecla F12 → poison spider",
@@ -966,15 +972,16 @@
     "07:52:46 1 monstruo cerca · tecla F12 → rotworm",
     "07:52:46 1 monstruo cerca · atacando rotworm",
     "07:52:49 Buscando el cadáver…",
-    "07:52:50 Sin monstruos a 5 casillas."
+    "07:52:50 Sin monstruos a 5 casillas.",
+    "07:53:42 Desactivado."
    ],
-   "ataque": true,
-   "loot": true,
+   "ataque": false,
+   "loot": false,
    "lootMode": "key",
    "lootKey": "F11",
    "lootWalk": true,
    "cuerpos": 0,
-   "estado": "Sin monstruos a 5 casillas.",
+   "estado": "Desactivado.",
    "ultimoLoot": {
     "message": "No loot.",
     "count": 0,
@@ -1006,8 +1013,8 @@
     "state": {
      "health": 315,
      "maxHealth": 315,
-     "mana": 157,
-     "maxMana": 231,
+     "mana": 193,
+     "maxMana": 230,
      "level": 21,
      "magicLevel": 8,
      "experience": 116018,
@@ -1019,7 +1026,7 @@
     "noTrap": {
      "id": 6254,
      "pos": [
-      15616,
+      15607,
       0,
       0
      ]
@@ -1028,10 +1035,10 @@
    "vitales": {
     "hp": 315,
     "maxHp": 315,
-    "mana": 157,
+    "mana": 193,
     "maxMana": 230,
     "hpPercent": 100,
-    "manaPercent": 68.26086956521739,
+    "manaPercent": 83.91304347826087,
     "fuenteMax": "barra de la pantalla"
    },
    "acciones": [
@@ -1072,7 +1079,7 @@
    "idsBarra": [
     "sidebar-manager-left=",
     "sidebar-manager-right=",
-    "skill-mana=157",
+    "skill-mana=193",
     "btn-managecontainers=",
     "bb-manage=",
     "omlo-heal-mana-0=",
@@ -1087,14 +1094,14 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": true
+    "firstInHealTab": false
    }
   },
   "descansoMana": {
    "activo": true,
    "descansando": false,
-   "mana": 66.95652173913044,
-   "nota": "mana 67%: ok",
+   "mana": 82.6086956521739,
+   "nota": "mana 83%: ok",
    "descansos": 1,
    "bajo": 20,
    "retomar": 50
@@ -1124,14 +1131,14 @@
    "manaMin": 240,
    "busy": false,
    "nextAttemptAt": 0,
-   "lastAction": "Esperando mana: 154/240.",
+   "lastAction": "Esperando mana: 190/240.",
    "lastError": null,
    "attempts": 0,
    "casts": 0,
-   "listo": "Esperando mana: 157/240.",
-   "mana": 157,
+   "listo": "Esperando mana: 193/240.",
+   "mana": 193,
    "manaMax": 230,
-   "comida": 905,
+   "comida": 845,
    "manoVacia": true,
    "blankRune": false,
    "mochilaIds": [
@@ -1157,7 +1164,7 @@
   },
   "mapa": {
    "pos": {
-    "x": 15616,
+    "x": 15607,
     "y": 0,
     "z": 0
    },
