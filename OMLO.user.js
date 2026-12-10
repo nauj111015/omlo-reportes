@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.36.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.37.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.36.0
+// @version      5.37.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -13687,11 +13687,11 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   const isBig = () => Math.min(screen.width || 0, screen.height || 0) >= 600;
   const want = () => mode === 'on' || (mode === 'auto' && isBig());
   function findGroup() {
-    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => /touch\s*to\s*loot/i.test(n.nodeValue || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => (/touch\s*to\s*loot/i.test(n.nodeValue || '') && !(n.parentElement && n.parentElement.closest('#minibia-bot-panel, [id^="omlo"], [class*="omlo"]'))) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
     const t = w.nextNode(); if (!t) return null;
     let el = t.parentElement, best = null;
     for (let i = 0; el && el !== document.body && i < 12; i++, el = el.parentElement) {
-      if (el.querySelector('canvas')) break;
+      if (el.querySelector('canvas, #minibia-bot-panel, [id^="omlo"]') || el.id === 'minibia-bot-panel' || /^omlo/.test(el.id || '')) break;
       const r = el.getBoundingClientRect();
       if (r.width > innerWidth * 0.6 || r.height > innerHeight * 0.6) break;
       const tx = el.textContent || '';
@@ -13716,7 +13716,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     const card = document.createElement('section');
     card.id = 'omlo-touch-card'; card.className = 'mb-section mb-column-section omlo-advanced-card';
     card.innerHTML = `<div class="mb-label">Botones táctiles del juego</div>
-      <label class="omlo-field"><span>Círculos F1-F12 / touch to loot</span>
+      <label class="omlo-field"><span>Círculos de hotkeys del juego</span>
         <select id="omlo-touch-mode"><option value="auto">Automático: ocultar en tablet</option><option value="on">Siempre ocultar</option><option value="off">Nunca ocultar</option></select></label>
       <div class="mb-small-note" id="omlo-touch-note"></div>`;
     grid.appendChild(card);
