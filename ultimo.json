@@ -1,5 +1,5 @@
 {
- "enviado": "2026-12-10T02:23:12.009Z",
+ "enviado": "2026-12-10T02:28:17.025Z",
  "motivo": "auto: 3 errores nuevos",
  "resumen": {
   "version": "3.2.4",
@@ -134,61 +134,6 @@
     }
    ],
    "ultimosAgregados": [
-    {
-     "h": "22:36:32",
-     "op": 107,
-     "x": 4,
-     "y": 1,
-     "z": 9,
-     "i": 1,
-     "id": 99,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "22:36:38",
-     "op": 107,
-     "x": 3,
-     "y": -4,
-     "z": 9,
-     "i": 1,
-     "id": 99,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "22:36:55",
-     "op": 107,
-     "x": 2,
-     "y": -4,
-     "z": 9,
-     "i": 1,
-     "id": 99,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "22:36:56",
-     "op": 107,
-     "x": 2,
-     "y": -5,
-     "z": 9,
-     "i": 1,
-     "id": 99,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "22:36:56",
-     "op": 107,
-     "x": 2,
-     "y": -6,
-     "z": 9,
-     "i": 1,
-     "id": 99,
-     "st": false,
-     "liq": false
-    },
     {
      "h": "22:37:21",
      "x": -5,
@@ -343,6 +288,60 @@
      "ex": 0,
      "st": false,
      "liq": false
+    },
+    {
+     "h": "23:24:28",
+     "x": 6,
+     "y": -6,
+     "z": 8,
+     "id": 97,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "23:25:02",
+     "op": 107,
+     "x": 6,
+     "y": -6,
+     "z": 8,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "23:25:02",
+     "op": 107,
+     "x": 6,
+     "y": -6,
+     "z": 8,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "23:25:06",
+     "op": 107,
+     "x": 7,
+     "y": -6,
+     "z": 8,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "23:25:06",
+     "op": 107,
+     "x": 6,
+     "y": -6,
+     "z": 8,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
     }
    ],
    "tramasLanza": [
@@ -407,7 +406,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 412,
+   "segundos": 195,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -457,8 +456,8 @@
     "activo": true,
     "soportado": true,
     "nota": "pantalla no visible",
-    "intentos": 27,
-    "logrados": 27,
+    "intentos": 29,
+    "logrados": 29,
     "bloqueado": false
    },
    "presencia": {
@@ -823,13 +822,13 @@
     "activo": true,
     "tecla": "F10",
     "umbral": 300,
-    "segundos": 412,
-    "pulsaciones": 92,
-    "fallos": 0,
-    "nota": "Food ok",
-    "metodo": "casillero",
+    "segundos": 195,
+    "pulsaciones": 97,
+    "fallos": 4,
+    "nota": "esperando reintento",
+    "metodo": "tecla",
     "casilleroEncontrado": true,
-    "textoFood": "06:52",
+    "textoFood": "03:15",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -918,27 +917,27 @@
   },
   "paneles": {
    "hunt": [
-    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR",
     "omlo-studio | Combate y entrenamiento",
     "omlo-food-cap-section | Límite de comida cargada [oculto]",
     "omlo-hkattack-card | Ataque con hotkey",
-    "omlo-loot-card | Loot (drop al cazar)"
+    "omlo-loot-card | Loot (drop al cazar)",
+    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR"
    ],
    "train": [
-    "omlo-ae-card | Auto Eat por teclaACTIVADOTecla Comer co",
     "omlo-percent-heal-section | Curación automática por porcentaje",
+    "omlo-ae-card | Auto Eat por teclaACTIVADOTecla Comer co",
     "? | Loaded routines: Panic Runner, magic lev",
     "omlo-auto-mana-fluid-section | Auto Mana Fluid [oculto]"
    ],
    "other": [
+    "omlo-magic-train-section | Entrenar magias",
+    "omlo-rune-maker-section | Auto Rune Maker",
     "omlo-train-card | Entrenar paladín · lanzas y piedrasENTRE",
+    "omlo-lowhp-card | Alarma de vida y mana baja",
+    "omlo-manarest-card | Descanso por mana baja",
     "omlo-pal-card | Cazar con paladínPALADÍN ACTIVADOMantene",
     "omlo-wake-card | Pantalla siempre encendidaPANTALLA ENCEN [oculto]",
     "? | Reload Bot [oculto]",
-    "omlo-magic-train-section | Entrenar magias",
-    "omlo-rune-maker-section | Auto Rune Maker",
-    "omlo-lowhp-card | Alarma de vida y mana baja",
-    "omlo-manarest-card | Descanso por mana baja",
     "? | Ataque automático [oculto]",
     "omlo-fishing-section | Pesca automática [oculto]",
     "? | Panic Runner Home: not set",
@@ -950,9 +949,9 @@
   },
   "flechas": {
    "activo": true,
-   "nota": "flechas: 100 · mochila 86",
+   "nota": "flechas: 100 · mochila 96",
    "flechas": 100,
-   "mochila": 86,
+   "mochila": 96,
    "repuestas": 4,
    "fallos": 0,
    "fallosTecla": 0,
@@ -1142,12 +1141,12 @@
     "state": {
      "health": 295,
      "maxHealth": 0,
-     "mana": 178,
+     "mana": 103,
      "maxMana": 0,
      "level": 19,
      "magicLevel": 7,
      "experience": 91519,
-     "capacity": 132
+     "capacity": 138
     },
     "player": {
      "id": 6254
@@ -1164,10 +1163,10 @@
    "vitales": {
     "hp": 295,
     "maxHp": 295,
-    "mana": 178,
+    "mana": 103,
     "maxMana": 200,
     "hpPercent": 100,
-    "manaPercent": 89,
+    "manaPercent": 51.5,
     "fuenteMax": "barra de la pantalla"
    },
    "acciones": [
@@ -1210,7 +1209,7 @@
     "sidebar-manager-right=",
     "btn-managecontainers=",
     "bb-manage=",
-    "skill-mana=178",
+    "skill-mana=103",
     "omlo-heal-mana-0=",
     "omlo-heal-mana-1=",
     "omlo-auto-mana-fluid-section=Auto Mana Fluid\n    ",
@@ -1223,7 +1222,7 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": false
+    "firstInHealTab": true
    }
   },
   "descansoMana": {
@@ -1264,10 +1263,10 @@
    "lastError": null,
    "attempts": 0,
    "casts": 0,
-   "listo": "Abre tu backpack de runas y deja al menos una Blank Rune visible.",
-   "mana": 178,
+   "listo": "Esperando mana: 103/140.",
+   "mana": 103,
    "manaMax": 200,
-   "comida": 412,
+   "comida": 195,
    "manoVacia": true,
    "blankRune": false,
    "mochilaIds": [
