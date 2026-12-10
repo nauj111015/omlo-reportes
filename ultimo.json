@@ -1,5 +1,5 @@
 {
- "enviado": "2026-12-10T01:37:46.986Z",
+ "enviado": "2026-12-10T01:42:51.972Z",
  "motivo": "auto: 3 errores nuevos",
  "resumen": {
   "version": "3.2.4",
@@ -134,16 +134,6 @@
     }
    ],
    "ultimosAgregados": [
-    {
-     "h": "22:34:38",
-     "x": 9,
-     "y": -7,
-     "z": 9,
-     "id": 99,
-     "ex": 0,
-     "st": false,
-     "liq": false
-    },
     {
      "h": "22:34:46",
      "x": 9,
@@ -346,6 +336,16 @@
      "id": 99,
      "st": false,
      "liq": false
+    },
+    {
+     "h": "22:42:10",
+     "x": -2,
+     "y": 4,
+     "z": 10,
+     "id": 99,
+     "ex": 0,
+     "st": false,
+     "liq": false
     }
    ],
    "tramasLanza": [
@@ -410,7 +410,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 318,
+   "segundos": 373,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -460,8 +460,8 @@
     "activo": true,
     "soportado": true,
     "nota": "pantalla fija encendida",
-    "intentos": 13,
-    "logrados": 13,
+    "intentos": 16,
+    "logrados": 16,
     "bloqueado": true
    },
    "presencia": {
@@ -788,45 +788,20 @@
      }
     ],
     "alerta": "",
-    "nota": "nada que tirar",
-    "enMochila": [
-     {
-      "w": 0,
-      "s": 0,
-      "id": 3577,
-      "fp": "1surxaj:677"
-     },
-     {
-      "w": 0,
-      "s": 1,
-      "id": 3003,
-      "fp": "1u16wu9:505"
-     },
-     {
-      "w": 0,
-      "s": 2,
-      "id": 3457,
-      "fp": "1vfnhuv:242"
-     },
-     {
-      "w": 0,
-      "s": 3,
-      "id": 2870,
-      "fp": "1dq8hu:592"
-     }
-    ]
+    "nota": "pantalla no visible: espero",
+    "enMochila": []
    },
    "autoEatTecla": {
     "activo": true,
     "tecla": "F10",
     "umbral": 300,
-    "segundos": 318,
-    "pulsaciones": 80,
+    "segundos": 373,
+    "pulsaciones": 82,
     "fallos": 0,
     "nota": "Food ok",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "05:18",
+    "textoFood": "06:13",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -947,9 +922,9 @@
   },
   "flechas": {
    "activo": true,
-   "nota": "flechas: 86 · mochila 0",
+   "nota": "flechas: 86 · mochila 20",
    "flechas": 86,
-   "mochila": 0,
+   "mochila": 20,
    "repuestas": 4,
    "fallos": 0,
    "fallosTecla": 0,
@@ -1054,24 +1029,6 @@
   "combate": {
    "ignorados": [],
    "historial": [
-    "22:37:31 Yendo al cadáver en 32646,31922…",
-    "22:37:31 Yendo al cadáver en 32654,31912…",
-    "22:37:32 Yendo al cadáver en 32646,31915…",
-    "22:37:32 Yendo al cadáver en 32654,31919…",
-    "22:37:33 Sin monstruos a 5 casillas.",
-    "22:37:33 Yendo al cadáver en 32644,31922…",
-    "22:37:34 Yendo al cadáver en 32646,31922…",
-    "22:37:35 Sin monstruos a 5 casillas.",
-    "22:37:36 Yendo al cadáver en 32654,31919…",
-    "22:37:36 Yendo al cadáver en 32644,31922…",
-    "22:37:37 Yendo al cadáver en 32646,31922…",
-    "22:37:38 Yendo al cadáver en 32646,31913…",
-    "22:37:38 Yendo al cadáver en 32654,31919…",
-    "22:37:39 Yendo al cadáver en 32644,31922…",
-    "22:37:39 Yendo al cadáver en 32656,31910…",
-    "22:37:40 Yendo al cadáver en 32656,31912…",
-    "22:37:40 Yendo al cadáver en 32646,31922…",
-    "22:37:40 Yendo al cadáver en 32646,31913…",
     "22:37:41 Sin monstruos a 5 casillas.",
     "22:37:42 Yendo al cadáver en 32656,31919…",
     "22:37:42 Yendo al cadáver en 32656,31910…",
@@ -1083,15 +1040,33 @@
     "22:37:45 Yendo al cadáver en 32656,31910…",
     "22:37:45 Sin monstruos a 5 casillas.",
     "22:37:46 Yendo al cadáver en 32646,31913…",
-    "22:37:46 Yendo al cadáver en 32656,31912…"
+    "22:37:46 Yendo al cadáver en 32656,31912…",
+    "22:37:47 Sin monstruos a 5 casillas.",
+    "22:37:47 Yendo al cadáver en 32656,31919…",
+    "22:37:48 Sin monstruos a 5 casillas.",
+    "22:37:48 Yendo al cadáver en 32654,31910…",
+    "22:37:49 Yendo al cadáver en 32646,31913…",
+    "22:37:49 Sin monstruos a 5 casillas.",
+    "22:37:50 Yendo al cadáver en 32646,31915…",
+    "22:37:50 Yendo al cadáver en 32654,31912…",
+    "22:37:51 Yendo al cadáver en 32654,31910…",
+    "22:37:51 Sin monstruos a 5 casillas.",
+    "22:37:52 Yendo al cadáver en 32656,31919…",
+    "22:37:52 Sin monstruos a 5 casillas.",
+    "22:37:53 Yendo al cadáver en 32646,31915…",
+    "22:37:53 Yendo al cadáver en 32654,31912…",
+    "22:37:54 Yendo al cadáver en 32654,31910…",
+    "22:37:54 Sin monstruos a 5 casillas.",
+    "22:37:55 No llego a los cadáveres tras 45 s; los dejo y sigo.",
+    "22:37:55 Sin monstruos a 5 casillas."
    ],
    "ataque": true,
    "loot": true,
    "lootMode": "key",
    "lootKey": "F12",
    "lootWalk": true,
-   "cuerpos": 10,
-   "estado": "Yendo al cadáver en 32656,31912…",
+   "cuerpos": 0,
+   "estado": "Sin monstruos a 5 casillas.",
    "ultimoLoot": {
     "message": "You looted a white mushroom, a letter, a copper shield.",
     "count": 3,
@@ -1139,12 +1114,12 @@
     "state": {
      "health": 295,
      "maxHealth": 0,
-     "mana": 172,
+     "mana": 151,
      "maxMana": 0,
      "level": 19,
      "magicLevel": 7,
      "experience": 91519,
-     "capacity": 33
+     "capacity": 45
     },
     "player": {
      "id": 6254
@@ -1161,10 +1136,10 @@
    "vitales": {
     "hp": 295,
     "maxHp": 295,
-    "mana": 172,
+    "mana": 151,
     "maxMana": 200,
     "hpPercent": 100,
-    "manaPercent": 86,
+    "manaPercent": 75.5,
     "fuenteMax": "barra de la pantalla"
    },
    "acciones": [
@@ -1207,7 +1182,7 @@
     "sidebar-manager-right=",
     "btn-managecontainers=",
     "bb-manage=",
-    "skill-mana=172",
+    "skill-mana=151",
     "omlo-heal-mana-0=",
     "omlo-heal-mana-1=",
     "omlo-auto-mana-fluid-section=Auto Mana Fluid\n    ",
@@ -1262,12 +1237,14 @@
    "attempts": 0,
    "casts": 0,
    "listo": "Abre tu backpack de runas y deja al menos una Blank Rune visible.",
-   "mana": 172,
+   "mana": 151,
    "manaMax": 200,
-   "comida": 318,
+   "comida": 373,
    "manoVacia": true,
    "blankRune": false,
    "mochilaIds": [
+    3447,
+    3447,
     3577,
     3003,
     3457,
