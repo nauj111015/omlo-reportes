@@ -1,5 +1,5 @@
 {
- "enviado": "2026-12-10T10:53:18.837Z",
+ "enviado": "2026-12-10T10:53:31.917Z",
  "motivo": "manual",
  "resumen": {
   "version": "3.2.4",
@@ -16,7 +16,7 @@
    "desconocidos": 1
   },
   "mapLoads": 2,
-  "tiles": 3,
+  "tiles": 4,
   "posicion": {
    "x": 15616,
    "y": 0,
@@ -300,7 +300,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 918,
+   "segundos": 905,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -575,7 +575,7 @@
       "w": 0,
       "s": 2,
       "id": 3492,
-      "fp": "1totnwi:171"
+      "fp": "1axgbjr:173"
      },
      {
       "w": 0,
@@ -649,20 +649,20 @@
     "activo": true,
     "tecla": "F9",
     "umbral": 500,
-    "segundos": 918,
+    "segundos": 905,
     "pulsaciones": 1,
     "fallos": 0,
     "nota": "Food ok",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "15:18",
+    "textoFood": "15:05",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
   },
   "explorador": {
    "activo": false,
-   "pasos": 284,
+   "pasos": 0,
    "espera": "",
    "atasco": 0,
    "evitarRaras": true,
@@ -674,18 +674,11 @@
     "creature": 1
    },
    "peligros": 2,
-   "visitadas": 211,
+   "visitadas": 0,
    "destino": null,
    "tiposInseguros": [],
    "casillasPeligro": 2,
    "log": [
-    "07:52:19  Explorando hacia 32556, 31994 · faltan 14 casillas · teclas",
-    "07:52:19  Meta nueva 32557,31992 (a 12 pasos, estoy en 32547,31990)",
-    "07:52:19  Explorando hacia 32557, 31992 · faltan 12 casillas · teclas",
-    "07:52:20  Meta nueva 32558,31995 (a 15 pasos, estoy en 32548,31990)",
-    "07:52:20  Explorando hacia 32558, 31995 · faltan 15 casillas · teclas",
-    "07:52:21  Meta nueva 32559,31992 (a 12 pasos, estoy en 32549,31990)",
-    "07:52:21  Explorando hacia 32559, 31992 · faltan 12 casillas · teclas",
     "07:52:22  Meta nueva 32560,31993 (a 13 pasos, estoy en 32550,31990)",
     "07:52:22  Explorando hacia 32560, 31993 · faltan 13 casillas · teclas",
     "07:52:22  Meta nueva 32561,31993 (a 13 pasos, estoy en 32551,31990)",
@@ -738,7 +731,14 @@
     "07:52:46  En espera: atacando (1 cerca)",
     "07:52:46  En espera: atacando (1 cerca). Continúa sola al terminar.",
     "07:52:49  En espera: abriendo cadáveres. Continúa sola al terminar.",
-    "07:52:49  Se detectó un cambio de piso (Z 9 → 0). Explorador detenido y casilla aprendida. Vuelve al piso original y pulsa Explorar."
+    "07:52:49  Se detectó un cambio de piso (Z 9 → 0). Explorador detenido y casilla aprendida. Vuelve al piso original y pulsa Explorar.",
+    "07:53:23  Exploración detenida.",
+    "07:53:24  No hay datos del mapa en tu casilla. Diag: mapa=sí getTileWorld=function idJugador=6254 posición=15616,0,0 (fuente: stateDigest-native-player) casilla=no gameClient=sí | red: hook=true paquetes=5623 analizados=4893 mapasCargados=2 rechazados=0 erroresLectura=0 ext=52 casillas=4 últimoError=- cabeceraMapa={\"x\":15616,\"y\":0,\"z\":0,\"at\":1796899969544,\"remaining\":2} rechazada=null posiciónTraductor={\"x\":15616,\"y\":0,\"z\":0} | RECHAZOS por opcode={} | ERRORES:  | último rechazado op null: -",
+    "07:53:25  No hay datos del mapa en tu casilla. Diag: mapa=sí getTileWorld=function idJugador=6254 posición=15616,0,0 (fuente: stateDigest-native-player) casilla=no gameClient=sí | red: hook=true paquetes=5628 analizados=4897 mapasCargados=2 rechazados=0 erroresLectura=0 ext=52 casillas=4 últimoError=- cabeceraMapa={\"x\":15616,\"y\":0,\"z\":0,\"at\":1796899969544,\"remaining\":2} rechazada=null posiciónTraductor={\"x\":15616,\"y\":0,\"z\":0} | RECHAZOS por opcode={} | ERRORES:  | último rechazado op null: -",
+    "07:53:26  Exploración detenida.",
+    "07:53:27  Memoria de exploración borrada.",
+    "07:53:27  Exploración detenida.",
+    "07:53:28  No hay datos del mapa en tu casilla. Diag: mapa=sí getTileWorld=function idJugador=6254 posición=15616,0,0 (fuente: stateDigest-native-player) casilla=no gameClient=sí | red: hook=true paquetes=5638 analizados=4903 mapasCargados=2 rechazados=0 erroresLectura=0 ext=52 casillas=4 últimoError=- cabeceraMapa={\"x\":15616,\"y\":0,\"z\":0,\"at\":1796899969544,\"remaining\":2} rechazada=null posiciónTraductor={\"x\":15616,\"y\":0,\"z\":0} | RECHAZOS por opcode={} | ERRORES:  | último rechazado op null: -"
    ]
   },
   "paneles": {
@@ -1006,8 +1006,8 @@
     "state": {
      "health": 315,
      "maxHealth": 315,
-     "mana": 148,
-     "maxMana": 232,
+     "mana": 157,
+     "maxMana": 231,
      "level": 21,
      "magicLevel": 8,
      "experience": 116018,
@@ -1028,10 +1028,10 @@
    "vitales": {
     "hp": 315,
     "maxHp": 315,
-    "mana": 148,
+    "mana": 157,
     "maxMana": 230,
     "hpPercent": 100,
-    "manaPercent": 64.34782608695652,
+    "manaPercent": 68.26086956521739,
     "fuenteMax": "barra de la pantalla"
    },
    "acciones": [
@@ -1072,7 +1072,7 @@
    "idsBarra": [
     "sidebar-manager-left=",
     "sidebar-manager-right=",
-    "skill-mana=148",
+    "skill-mana=157",
     "btn-managecontainers=",
     "bb-manage=",
     "omlo-heal-mana-0=",
@@ -1093,8 +1093,8 @@
   "descansoMana": {
    "activo": true,
    "descansando": false,
-   "mana": 64.34782608695652,
-   "nota": "mana 64%: ok",
+   "mana": 66.95652173913044,
+   "nota": "mana 67%: ok",
    "descansos": 1,
    "bajo": 20,
    "retomar": 50
@@ -1124,14 +1124,14 @@
    "manaMin": 240,
    "busy": false,
    "nextAttemptAt": 0,
-   "lastAction": "Esperando mana: 148/240.",
+   "lastAction": "Esperando mana: 154/240.",
    "lastError": null,
    "attempts": 0,
    "casts": 0,
-   "listo": "Esperando mana: 148/240.",
-   "mana": 148,
+   "listo": "Esperando mana: 157/240.",
+   "mana": 157,
    "manaMax": 230,
-   "comida": 918,
+   "comida": 905,
    "manoVacia": true,
    "blankRune": false,
    "mochilaIds": [
