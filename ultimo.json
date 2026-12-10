@@ -1,5 +1,5 @@
 {
- "enviado": "2026-12-10T03:08:41.973Z",
+ "enviado": "2026-12-10T03:13:46.980Z",
  "motivo": "auto: 5 errores nuevos",
  "resumen": {
   "version": "3.2.4",
@@ -409,7 +409,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 443,
+   "segundos": 318,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -794,13 +794,13 @@
     "activo": true,
     "tecla": "F10",
     "umbral": 300,
-    "segundos": 443,
-    "pulsaciones": 110,
+    "segundos": 318,
+    "pulsaciones": 111,
     "fallos": 0,
     "nota": "Food ok",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "07:23",
+    "textoFood": "05:18",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -889,27 +889,27 @@
   },
   "paneles": {
    "hunt": [
-    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR",
     "omlo-studio | Combate y entrenamiento",
     "omlo-food-cap-section | Límite de comida cargada [oculto]",
     "omlo-hkattack-card | Ataque con hotkey",
-    "omlo-loot-card | Loot (drop al cazar)"
+    "omlo-loot-card | Loot (drop al cazar)",
+    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR"
    ],
    "train": [
-    "omlo-ae-card | Auto Eat por teclaACTIVADOTecla Comer co",
     "omlo-percent-heal-section | Curación automática por porcentaje",
+    "omlo-ae-card | Auto Eat por teclaACTIVADOTecla Comer co",
     "? | Loaded routines: Panic Runner, magic lev",
     "omlo-auto-mana-fluid-section | Auto Mana Fluid [oculto]"
    ],
    "other": [
+    "omlo-magic-train-section | Entrenar magias",
+    "omlo-rune-maker-section | Auto Rune Maker",
     "omlo-train-card | Entrenar paladín · lanzas y piedrasENTRE",
+    "omlo-lowhp-card | Alarma de vida y mana baja",
+    "omlo-manarest-card | Descanso por mana baja",
     "omlo-pal-card | Cazar con paladínPALADÍN ACTIVADOMantene",
     "omlo-wake-card | Pantalla siempre encendidaPANTALLA ENCEN [oculto]",
     "? | Reload Bot [oculto]",
-    "omlo-magic-train-section | Entrenar magias",
-    "omlo-rune-maker-section | Auto Rune Maker",
-    "omlo-lowhp-card | Alarma de vida y mana baja",
-    "omlo-manarest-card | Descanso por mana baja",
     "? | Ataque automático [oculto]",
     "omlo-fishing-section | Pesca automática [oculto]",
     "? | Panic Runner Home: not set",
@@ -921,9 +921,9 @@
   },
   "flechas": {
    "activo": true,
-   "nota": "flechas: 100 · mochila 76",
+   "nota": "flechas: 100 · mochila 86",
    "flechas": 100,
-   "mochila": 76,
+   "mochila": 86,
    "repuestas": 4,
    "fallos": 0,
    "fallosTecla": 0,
@@ -1113,12 +1113,12 @@
     "state": {
      "health": 295,
      "maxHealth": 0,
-     "mana": 100,
+     "mana": 181,
      "maxMana": 0,
      "level": 19,
      "magicLevel": 7,
      "experience": 91519,
-     "capacity": 113
+     "capacity": 119
     },
     "player": {
      "id": 6254
@@ -1135,10 +1135,10 @@
    "vitales": {
     "hp": 295,
     "maxHp": 295,
-    "mana": 100,
+    "mana": 181,
     "maxMana": 200,
     "hpPercent": 100,
-    "manaPercent": 50,
+    "manaPercent": 90.5,
     "fuenteMax": "barra de la pantalla"
    },
    "acciones": [
@@ -1181,7 +1181,7 @@
     "sidebar-manager-right=",
     "btn-managecontainers=",
     "bb-manage=",
-    "skill-mana=100",
+    "skill-mana=181",
     "omlo-heal-mana-0=",
     "omlo-heal-mana-1=",
     "omlo-auto-mana-fluid-section=Auto Mana Fluid\n    ",
@@ -1194,7 +1194,7 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": false
+    "firstInHealTab": true
    }
   },
   "descansoMana": {
@@ -1235,13 +1235,14 @@
    "lastError": null,
    "attempts": 0,
    "casts": 0,
-   "listo": "Esperando mana: 100/140.",
-   "mana": 100,
+   "listo": "Abre tu backpack de runas y deja al menos una Blank Rune visible.",
+   "mana": 181,
    "manaMax": 200,
-   "comida": 443,
+   "comida": 318,
    "manoVacia": true,
    "blankRune": false,
    "mochilaIds": [
+    3447,
     3447,
     3577,
     3447,
