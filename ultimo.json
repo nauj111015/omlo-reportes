@@ -1,5 +1,5 @@
 {
- "enviado": "2026-12-10T02:13:06.980Z",
+ "enviado": "2026-12-10T02:18:11.968Z",
  "motivo": "auto: 3 errores nuevos",
  "resumen": {
   "version": "3.2.4",
@@ -410,7 +410,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 432,
+   "segundos": 307,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -460,8 +460,8 @@
     "activo": true,
     "soportado": true,
     "nota": "pantalla fija encendida",
-    "intentos": 22,
-    "logrados": 22,
+    "intentos": 25,
+    "logrados": 25,
     "bloqueado": true
    },
    "presencia": {
@@ -795,13 +795,13 @@
     "activo": true,
     "tecla": "F10",
     "umbral": 300,
-    "segundos": 432,
-    "pulsaciones": 90,
+    "segundos": 307,
+    "pulsaciones": 91,
     "fallos": 0,
     "nota": "Food ok",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "07:12",
+    "textoFood": "05:07",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -890,27 +890,27 @@
   },
   "paneles": {
    "hunt": [
+    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR",
     "omlo-studio | Combate y entrenamiento",
     "omlo-food-cap-section | Límite de comida cargada [oculto]",
     "omlo-hkattack-card | Ataque con hotkey",
-    "omlo-loot-card | Loot (drop al cazar)",
-    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR"
+    "omlo-loot-card | Loot (drop al cazar)"
    ],
    "train": [
-    "omlo-percent-heal-section | Curación automática por porcentaje",
     "omlo-ae-card | Auto Eat por teclaACTIVADOTecla Comer co",
+    "omlo-percent-heal-section | Curación automática por porcentaje",
     "? | Loaded routines: Panic Runner, magic lev",
     "omlo-auto-mana-fluid-section | Auto Mana Fluid [oculto]"
    ],
    "other": [
-    "omlo-magic-train-section | Entrenar magias",
-    "omlo-rune-maker-section | Auto Rune Maker",
     "omlo-train-card | Entrenar paladín · lanzas y piedrasENTRE",
-    "omlo-lowhp-card | Alarma de vida y mana baja",
-    "omlo-manarest-card | Descanso por mana baja",
     "omlo-pal-card | Cazar con paladínPALADÍN ACTIVADOMantene",
     "omlo-wake-card | Pantalla siempre encendidaPANTALLA ENCEN [oculto]",
     "? | Reload Bot [oculto]",
+    "omlo-magic-train-section | Entrenar magias",
+    "omlo-rune-maker-section | Auto Rune Maker",
+    "omlo-lowhp-card | Alarma de vida y mana baja",
+    "omlo-manarest-card | Descanso por mana baja",
     "? | Ataque automático [oculto]",
     "omlo-fishing-section | Pesca automática [oculto]",
     "? | Panic Runner Home: not set",
@@ -922,9 +922,9 @@
   },
   "flechas": {
    "activo": true,
-   "nota": "flechas: 100 · mochila 66",
+   "nota": "flechas: 100 · mochila 86",
    "flechas": 100,
-   "mochila": 66,
+   "mochila": 86,
    "repuestas": 4,
    "fallos": 0,
    "fallosTecla": 0,
@@ -1114,12 +1114,12 @@
     "state": {
      "health": 295,
      "maxHealth": 0,
-     "mana": 169,
+     "mana": 133,
      "maxMana": 0,
      "level": 19,
      "magicLevel": 7,
      "experience": 91519,
-     "capacity": 120
+     "capacity": 119
     },
     "player": {
      "id": 6254
@@ -1136,10 +1136,10 @@
    "vitales": {
     "hp": 295,
     "maxHp": 295,
-    "mana": 169,
+    "mana": 133,
     "maxMana": 200,
     "hpPercent": 100,
-    "manaPercent": 84.5,
+    "manaPercent": 66.5,
     "fuenteMax": "barra de la pantalla"
    },
    "acciones": [
@@ -1182,7 +1182,7 @@
     "sidebar-manager-right=",
     "btn-managecontainers=",
     "bb-manage=",
-    "skill-mana=169",
+    "skill-mana=133",
     "omlo-heal-mana-0=",
     "omlo-heal-mana-1=",
     "omlo-auto-mana-fluid-section=Auto Mana Fluid\n    ",
@@ -1195,7 +1195,7 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": true
+    "firstInHealTab": false
    }
   },
   "descansoMana": {
@@ -1219,7 +1219,7 @@
    "pausa": true,
    "audio": "running",
    "bgAudio": "running",
-   "sirena": "activo",
+   "sirena": "pausado",
    "sirenaUltimo": "ok 01:17:42",
    "huecosDeTick": 0,
    "mayorHuecoMs": 0,
@@ -1236,14 +1236,13 @@
    "lastError": null,
    "attempts": 0,
    "casts": 0,
-   "listo": "Abre tu backpack de runas y deja al menos una Blank Rune visible.",
-   "mana": 169,
+   "listo": "Esperando mana: 133/140.",
+   "mana": 133,
    "manaMax": 200,
-   "comida": 432,
+   "comida": 307,
    "manoVacia": true,
    "blankRune": false,
    "mochilaIds": [
-    3447,
     3447,
     3577,
     3003,
