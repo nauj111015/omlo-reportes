@@ -1,5 +1,5 @@
 {
- "enviado": "2026-12-10T04:15:38.579Z",
+ "enviado": "2026-12-10T04:20:38.589Z",
  "motivo": "auto: 2 errores nuevos",
  "resumen": {
   "version": "3.2.4",
@@ -115,7 +115,7 @@
    ]
   },
   "comida": {
-   "segundos": 163,
+   "segundos": 0,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -396,24 +396,30 @@
      {
       "w": 0,
       "s": 2,
+      "id": 3447,
+      "fp": "10h62qq:468"
+     },
+     {
+      "w": 0,
+      "s": 3,
       "id": 3577,
       "fp": "10pmv6l:534"
      },
      {
       "w": 0,
-      "s": 3,
+      "s": 4,
       "id": 3003,
       "fp": "1u16wu9:505"
      },
      {
       "w": 0,
-      "s": 4,
+      "s": 5,
       "id": 3457,
       "fp": "1vfnhuv:242"
      },
      {
       "w": 0,
-      "s": 5,
+      "s": 6,
       "id": 2870,
       "fp": "1dq8hu:592"
      }
@@ -423,13 +429,13 @@
     "activo": false,
     "tecla": "F9",
     "umbral": 500,
-    "segundos": 163,
+    "segundos": 0,
     "pulsaciones": 0,
     "fallos": 0,
     "nota": "apagado",
     "metodo": null,
     "casilleroEncontrado": null,
-    "textoFood": "02:43",
+    "textoFood": "00:00",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -606,12 +612,12 @@
     "state": {
      "health": 295,
      "maxHealth": 295,
-     "mana": 172,
-     "maxMana": 200,
+     "mana": 169,
+     "maxMana": 201,
      "level": 19,
      "magicLevel": 7,
      "experience": 91519,
-     "capacity": 216
+     "capacity": 209
     },
     "player": {
      "id": 6254
@@ -628,10 +634,10 @@
    "vitales": {
     "hp": 295,
     "maxHp": 295,
-    "mana": 172,
+    "mana": 169,
     "maxMana": 200,
     "hpPercent": 100,
-    "manaPercent": 86,
+    "manaPercent": 84.5,
     "fuenteMax": "barra de la pantalla"
    },
    "acciones": [
@@ -672,7 +678,7 @@
    "idsBarra": [
     "sidebar-manager-left=",
     "sidebar-manager-right=",
-    "skill-mana=172",
+    "skill-mana=169",
     "btn-managecontainers=",
     "bb-manage=",
     "omlo-heal-mana-0=",
@@ -693,8 +699,8 @@
   "descansoMana": {
    "activo": true,
    "descansando": false,
-   "mana": 86,
-   "nota": "mana 86%: ok",
+   "mana": 84.5,
+   "nota": "mana 85%: ok",
    "descansos": 1,
    "bajo": 20,
    "retomar": 50
@@ -724,17 +730,18 @@
    "manaMin": 240,
    "busy": false,
    "nextAttemptAt": 0,
-   "lastAction": "Esperando mana: 172/240.",
+   "lastAction": "Esperando mana: 169/240.",
    "lastError": null,
    "attempts": 0,
    "casts": 0,
-   "listo": "Esperando mana: 172/240.",
-   "mana": 172,
+   "listo": "Esperando mana: 169/240.",
+   "mana": 169,
    "manaMax": 200,
-   "comida": 163,
+   "comida": 0,
    "manoVacia": true,
    "blankRune": false,
    "mochilaIds": [
+    3447,
     3447,
     3447,
     3577,
