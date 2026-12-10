@@ -1,294 +1,276 @@
 {
- "enviado": "2026-12-10T11:09:47.321Z",
- "motivo": "auto: 40 errores nuevos",
+ "enviado": "2026-12-10T18:23:43.439Z",
+ "motivo": "auto: 1 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 52,
   "resync": {
+   "mapasDeBits": 0,
    "sinCantidad": 0,
-   "aprendidos": {},
-   "usadosAprendidos": 0,
-   "ok": 2,
+   "aprendidos": {
+    "52:237": 5,
+    "52:236": 36
+   },
+   "usadosAprendidos": 13,
+   "ok": 1,
    "ops": {
     "6": 1,
-    "46": 1,
-    "217": 1,
-    "236": 1
+    "231": 1
    },
-   "desconocidos": 1
+   "desconocidos": 0
   },
   "mapLoads": 2,
-  "tiles": 5837,
+  "tiles": 6885,
   "posicion": {
-   "x": 15686,
-   "y": 16,
-   "z": 1
+   "x": 32641,
+   "y": 31917,
+   "z": 8
   },
   "erroresMapa": {
-   "parseErrors": 39,
-   "rechazados": 2,
+   "parseErrors": 0,
+   "rechazados": 1,
    "porOpcode": {
-    "46": 1,
-    "236": 1
+    "231": 1
    },
    "muestrasRechazo": {
-    "46": {
-     "at": 812,
-     "len": 813,
-     "hex": "65 00 00 00 00 ff ff ff 65 00 00 00 00 ff ff ff 65 00 00 00 00 ff ff ff ec 02 00 00 b4 15 1d 00 59 6f 75 72 20 64 65 70 6f 74 20 63 6f 6e 74 61 69 6e 73 20 32 34 20 69 74 65 6d 73 2e",
+    "231": {
+     "at": 833,
+     "len": 834,
+     "hex": "ff ff ff 77 01 00 00 00 ff ff ff 7d 01 00 00 00 ff ff ff 63 01 00 00 4b 07 00 00 cc 0c 00 00 00 ff ff ff 62 01 00 00 49 07 00 00 00 ff ff ff e7 01 82 7f ad 7c 08 01 01 76 0d 00 00 02",
      "marca": 60,
      "trail": [
-      "245@0",
-      "109@1",
-      "146@13",
-      "104@19",
-      "46@812"
+      "109@0",
+      "102@12",
+      "231@820"
      ],
-     "ini": "f5 6d 89 7f a7 7c 08 01 88 7f a7 7c"
-    },
-    "236": {
-     "at": 785,
-     "len": 786,
-     "hex": "ff 65 00 00 00 00 ff ff ff 5f 01 00 00 07 16 00 00 00 ff ff ff 60 01 00 00 09 16 00 00 00 ff ff ff 65 00 00 00 00 ff ff ff 65 00 00 00 00 ff ff ff 75 01 00 00 eb 18 00 00 00 ff ff ff",
-     "marca": 60,
-     "trail": [
-      "111@0",
-      "236@2"
-     ],
-     "ini": "6f 01 ec 00 00 00 6d 88 7f a7 7c 08"
+     "ini": "6d 80 7f ad 7c 08 01 81 7f ad 7c 08"
     }
    },
    "paquetesCompletos": [
     {
-     "op": 46,
-     "at": 812,
+     "op": 231,
+     "at": 833,
      "ext": 52,
      "extra": true,
      "pos": {
-      "x": 15692,
-      "y": 12,
-      "z": 1
+      "x": 32641,
+      "y": 31917,
+      "z": 8
      },
-     "hex": "f56d897fa77c0801887fa77c08926e180000016801ffffff3c04000000ffffff68040000cf12000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff670000006011000000ffffff670000006111000000ffffff6700000000ffffff67000000b51100006a11000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffffd70200006d11000000ffffffd70200006d11000000ffffffd70200006d11000000ffffffd70200006d11000000ffffffd70200006d11000000ffffffd70200006a11000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff65000000071e0000131e000000ffffffad010000ad0d000000ffffffad01000000ffffffad01000000ffffffad0100004008000000ffffffad01000000ffffffad010000df1d000000ffffffad010000dd1d0000191e000000ffffffad010000dd1d000000ffffffad010000251e000000ffffffad010000dd1d000000ffffffad010000dd1d000000ffffffad010000e41d000000ffffffad010000e41d000000ffffffad010000251e000000ffffffad010000dd1d000000ffffffad010000dd1d000000ffffffad010000e41d000000ffffffad010000e41d000000ffffffad010000251e000000ffffffad010000dd1d000000ffffffad010000dd1d000000ffffff7801000000ffffff7b01000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffffec020000b4151d00596f7572206465706f7420636f6e7461696e73203234206974656d732e"
-    },
-    {
-     "op": 236,
-     "at": 785,
-     "ext": 52,
-     "extra": true,
-     "pos": {
-      "x": 15692,
-      "y": 12,
-      "z": 1
-     },
-     "hex": "6f01ec0000006d887fa77c0801897fa77c08926e18000000666804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffffad010000250b0000250b000000ffffffad010000b00d0000b00d000000ffffffad01000000ffffffad01000000ffffffad0100001c1e0000710b000000ffffffad010000ad0d000000ffffffad01000000ffffffad010000181e000000ffffffad01000000ffffffad01000000ffffffad010000250b000000ffffffad010000ad0d000000ffffffad0100001c1e0000710b000000ffffffad01000000ffffffad01000000ffffffad01000000ffffff65000000de1d0000a61e000000ffffffad0100008e1e0000a41e000000ffffffad01000000ffffffad010000250b000000ffffffad01000000ffffffad0100000e09000000ffffffad01000000ffffffad01000000ffffffad01000000ffffffad01000000ffffffad01000063000000240000400000ffffffad01000000ffffffad010000de1d000000ffffff6500000000ffffff6500000000ffffff65000000e61d000000ffffff2a110000b1120000ca0c000000ffffff2a110000b312000040070000800d000000ffffff6301000000ffffff7f01000000ffffff7b01000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff5f0100000716000000ffffff600100000916000000ffffff6500000000ffffff6500000000ffffff75010000eb18000000ffffff"
+     "hex": "6d807fad7c0801817fad7c08666804000000ffffff6804000000ffffff6804000000ffffff68040000d012000000ffffff3e04000001ffffff7411000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff68040000d012000000ffffff3e04000000ffffff3a04000000ffffff680400003a0400004b1d000000ffffff4c1d000001ffffff6804000000ffffff6804000000ffffff6804000000ffffff6804000000ffffff680400003a04000000ffffff670000005d1100006c11000000ffffff6700000000ffffff670000006b11000000ffffff670000006911000000ffffff670000007411000000ffffff6804000000ffffff680400003a04000000ffffffa51100005d11000000ffffff67000000b31100003f07000000ffffff6700000000ffffff6700000000ffffffad010000181e000000ffffffad01000000ffffffad01000000ffffffad01000000ffffffad01000000ffffffad01000000ffffffad01000000ffffffad01000000ffffffad01000000ffffffad01000000ffffffad01000000ffffffad010000de1d000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffffad010000dd1d000000ffffffad010000dd1d000000ffffffad010000dd1d000000ffffffad010000dd1d000000ffffffad010000dd1d000000ffffffad010000dd1d000000ffffffad010000dd1d000000ffffffad010000dd1d000000ffffffad010000dd1d000000ffffffad010000dd1d000000ffffffad010000dd1d000000ffffffad010000dd1d000000ffffffad010000e21d000000ffffffad0100001b1e000000ffffffad0100001b1e000000ffffffad010000df1d00001b1e000000ffffff62010000e70d0000a40d00000eca0c0000ca0c0000a40d00000de70d0000b10d0000a40d000004e70d000000ffffff7f01000000ffffff7801000000ffffff7b01000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff6500000000ffffff7901000000ffffff7701000000ffffff7701000000ffffff7d01000000ffffff630100004b070000cc0c000000ffffff620100004907000000ffffffe701827fad7c080101760d000002"
     }
    ],
    "ultimosAgregados": [
     {
-     "h": "07:51:50",
-     "x": 0,
-     "y": -5,
-     "z": 7,
-     "id": 99,
-     "ex": 0,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "07:51:51",
-     "x": 1,
-     "y": -5,
-     "z": 7,
-     "id": 99,
-     "ex": 0,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "07:51:55",
+     "h": "15:21:21",
      "op": 107,
-     "x": 5,
-     "y": -5,
-     "z": 9,
+     "x": 1,
+     "y": 0,
+     "z": 10,
      "i": 1,
-     "id": 2890,
-     "st": false,
-     "liq": true
-    },
-    {
-     "h": "07:52:01",
-     "x": 8,
-     "y": -5,
-     "z": 11,
      "id": 99,
-     "ex": 0,
      "st": false,
      "liq": false
     },
     {
-     "h": "07:52:01",
-     "x": 8,
-     "y": -5,
-     "z": 11,
-     "id": 99,
-     "ex": 0,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "07:52:03",
+     "h": "15:21:21",
      "op": 107,
      "x": -1,
-     "y": 0,
-     "z": 9,
-     "i": 1,
-     "id": 2890,
-     "st": false,
-     "liq": true
-    },
-    {
-     "h": "07:52:03",
-     "x": -7,
-     "y": 7,
-     "z": 7,
-     "id": 99,
-     "ex": 0,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "07:52:04",
-     "x": -4,
-     "y": 7,
-     "z": 10,
-     "id": 99,
-     "ex": 0,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "07:52:04",
-     "x": 8,
-     "y": 2,
-     "z": 11,
-     "id": 99,
-     "ex": 0,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "07:52:07",
-     "x": -3,
-     "y": 7,
-     "z": 10,
-     "id": 99,
-     "ex": 0,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "07:52:13",
-     "op": 107,
-     "x": -3,
-     "y": -5,
-     "z": 9,
-     "i": 1,
-     "id": 2890,
-     "st": false,
-     "liq": true
-    },
-    {
-     "h": "07:52:13",
-     "x": 8,
-     "y": -5,
-     "z": 7,
-     "id": 99,
-     "ex": 0,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "07:52:15",
-     "op": 107,
-     "x": -5,
-     "y": -5,
-     "z": 9,
-     "i": 1,
-     "id": 2890,
-     "st": false,
-     "liq": true
-    },
-    {
-     "h": "07:52:18",
-     "op": 107,
-     "x": -7,
-     "y": -6,
-     "z": 9,
-     "i": 1,
-     "id": 2887,
-     "st": false,
-     "liq": true
-    },
-    {
-     "h": "07:52:21",
-     "op": 107,
-     "x": -9,
-     "y": -6,
-     "z": 9,
-     "i": 1,
-     "id": 2890,
-     "st": false,
-     "liq": true
-    },
-    {
-     "h": "07:52:24",
-     "x": -3,
-     "y": 6,
-     "z": 11,
-     "id": 99,
-     "ex": 0,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "07:52:36",
-     "op": 107,
-     "x": 8,
      "y": 1,
-     "z": 9,
+     "z": 10,
      "i": 1,
      "id": 99,
      "st": false,
      "liq": false
     },
     {
-     "h": "07:52:46",
+     "h": "15:21:21",
      "op": 107,
-     "x": 6,
-     "y": -1,
-     "z": 9,
+     "x": 1,
+     "y": 1,
+     "z": 10,
      "i": 1,
      "id": 99,
      "st": false,
      "liq": false
     },
     {
-     "h": "07:52:46",
-     "x": 4,
-     "y": -1,
-     "z": 9,
-     "id": 2889,
+     "h": "15:21:23",
+     "op": 107,
+     "x": -1,
+     "y": 1,
+     "z": 10,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "15:21:23",
+     "op": 107,
+     "x": -4,
+     "y": 1,
+     "z": 10,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "15:21:24",
+     "op": 107,
+     "x": -4,
+     "y": 1,
+     "z": 10,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "15:21:25",
+     "op": 107,
+     "x": -4,
+     "y": 3,
+     "z": 10,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "15:21:26",
+     "op": 107,
+     "x": -2,
+     "y": 5,
+     "z": 10,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "15:21:26",
+     "op": 107,
+     "x": -1,
+     "y": 5,
+     "z": 10,
+     "i": 2,
+     "id": 99,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "15:21:54",
+     "x": 5,
+     "y": -5,
+     "z": 7,
+     "id": 99,
      "ex": 0,
      "st": false,
-     "liq": true
+     "liq": false
     },
     {
-     "h": "07:52:49",
+     "h": "15:22:20",
+     "op": 107,
      "x": 3,
      "y": -1,
      "z": 9,
-     "id": 4005,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "15:22:30",
+     "op": 107,
+     "x": 3,
+     "y": 0,
+     "z": 9,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "15:22:30",
+     "op": 107,
+     "x": 4,
+     "y": 0,
+     "z": 9,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "15:22:31",
+     "op": 107,
+     "x": 5,
+     "y": 0,
+     "z": 9,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "15:22:45",
+     "x": 9,
+     "y": -1,
+     "z": 9,
+     "id": 97,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "15:22:45",
+     "x": 9,
+     "y": 0,
+     "z": 9,
+     "id": 97,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "15:23:03",
+     "x": 8,
+     "y": 6,
+     "z": 10,
+     "id": 99,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "15:23:08",
+     "x": 9,
+     "y": -3,
+     "z": 9,
+     "id": 99,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "15:23:08",
+     "op": 107,
+     "x": 0,
+     "y": 0,
+     "z": 8,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "15:23:25",
+     "x": 9,
+     "y": 5,
+     "z": 9,
+     "id": 99,
      "ex": 0,
      "st": false,
      "liq": false
@@ -296,86 +278,67 @@
    ],
    "tramasLanza": [
     {
-     "h": "07:57:25",
-     "n": 199,
+     "h": "15:16:45",
+     "n": 163,
      "rej": 0,
-     "ops": "107,133,134,160,140,131,132,180,160,140,107",
-     "hex": "6b487fbc7c0602630000009a8600400385487fbc7c06447fbd7c060500869a86004000a0e3003b010b0055c50100150000c100e600081764dc081b131d0a362c0a8c6e180000"
+     "ops": "140,131,132,106,140,133,221,120,160,163,254,222",
+     "hex": "8ccb6601400083277ff07c07010084277ff07c07b4020032356a277ff07c07490b0000028ccb6601400085287fef7c07277ff07c070300dd770d0000000100780a770d000040"
     },
     {
-     "h": "07:57:26",
-     "n": 173,
+     "h": "15:17:59",
+     "n": 165,
      "rej": 0,
-     "ops": "140,131,132,108,106,140,133,221,120,160,254,222",
-     "hex": "8c9a8600402983487fbc7c06010084487fbc7c06b4020033336c487fbc7c06016a487fbc7c06490b0000028c9a8600402985447fbd7c06487fbc7c060300dd770d0000000100"
+     "ops": "140,131,132,106,140,133,221,120,160,254,222",
+     "hex": "8c534101402f83277fdc7c08010084277fdc7c08b4020033346a277fdc7c08490b0000028c534101402f85247fe07c08277fdc7c080300dd770d0000000100780a770d00003f"
     },
     {
-     "h": "07:57:28",
-     "n": 197,
+     "h": "15:18:01",
+     "n": 165,
      "rej": 0,
-     "ops": "161,220,140,131,132,108,106,140,133,221,120,160,254,222",
-     "hex": "a11b60132f1d500a0036132c080a00dc081b131d0a362c0a8c9a8600401d83487fbc7c06010084487fbc7c06b4020033326c487fbc7c06016a487fbc7c06490b0000028c9a86"
+     "ops": "140,131,132,106,140,133,221,120,160,254,222",
+     "hex": "8c534101401e83257fdc7c08010084257fdc7c08b4020031316a257fdc7c08490b0000028c534101401e85257fe07c08257fdc7c080300dd770d0000000100780a770d00003e"
     },
     {
-     "h": "07:57:30",
+     "h": "15:18:03",
+     "n": 166,
+     "rej": 0,
+     "ops": "140,131,132,106,140,133,221,120,160,163,254,222",
+     "hex": "8c534101400083257fde7c08010084257fde7c08b4020032306a257fde7c08490b0000028c534101400085257fe07c08257fde7c080300dd770d0000000100780a770d00003d"
+    },
+    {
+     "h": "15:18:37",
      "n": 79,
      "rej": 0,
      "ops": "133,221,120,160,131,254",
-     "hex": "85447fbd7c06487fbb7c060300dd770d0000000100780a770d000054a000013b010d0055c50100150000ab00e600081764dc081b131d0a362c0a83487fbb7c060300fe010100"
+     "hex": "85347fd27c06357fd17c060300dd770d0000000100780a770d00003ca03b013b01030032fa01001500479d00e600083462dc081b131d0a362c0a83357fd17c060300fe010100"
     },
     {
-     "h": "07:57:33",
-     "n": 79,
+     "h": "15:18:39",
+     "n": 165,
      "rej": 0,
-     "ops": "133,221,120,160,131,254",
-     "hex": "85447fbd7c06477fbb7c060300dd770d0000000100780a770d000053a0ff003b010e0055c50100150000ae00e600081764dc081b131d0a362c0a83477fbb7c060300fe010100"
+     "ops": "140,131,132,106,140,133,221,120,160,163,254,222",
+     "hex": "8c056401400083357fd17c06110084357fd17c061e020032306a357fd17c06490b0000048c056401400085347fd27c06357fd17c060300dd770d0000000100780a770d00003b"
     },
     {
-     "h": "07:57:35",
-     "n": 166,
+     "h": "15:18:45",
+     "n": 121,
      "rej": 0,
-     "ops": "140,131,132,106,140,133,221,120,160,254,222",
-     "hex": "8c9a8600401583467fbb7c06010084467fbb7c06b4020032306a467fbb7c06490b0000028c9a8600401585447fbd7c06467fbb7c060300dd770d0000000100780a770d000052"
+     "ops": "109,134,131,107,133,221,120,160,131,254",
+     "hex": "6d367fca7c0601367fcb7c06868c6701400083357fca7c0604006b367fcb7c0601630000008c6701400385357fca7c06367fcb7c060300dd770d0000000100780a770d00003a"
     },
     {
-     "h": "07:57:37",
-     "n": 166,
+     "h": "15:18:47",
+     "n": 165,
      "rej": 0,
-     "ops": "140,131,132,106,140,133,221,120,160,254,222",
-     "hex": "8c9a8600400683487fbb7c06010084487fbb7c06b4020034306a487fbb7c06490b0000028c9a8600400685447fbd7c06487fbb7c060300dd770d0000000100780a770d000051"
-    },
-    {
-     "h": "07:57:39",
-     "n": 174,
-     "rej": 0,
-     "ops": "140,131,132,108,106,140,133,221,120,160,163,254,222",
-     "hex": "8c9a8600400083487fbc7c06010084487fbc7c06b4020031376c487fbc7c06016a487fbc7c06490b0000028c9a8600400085447fbd7c06487fbc7c060300dd770d0000000100"
+     "ops": "140,131,132,106,140,133,221,120,160,163,254,222",
+     "hex": "8c8c6701400083357fcb7c06110084357fcb7c061e020032306a357fcb7c06490b0000048c8c6701400085367fc97c06357fcb7c060300dd770d0000000100780a770d000039"
     }
    ],
-   "ultimoError": "zero item at 15678,0,2",
-   "ultimos": [
-    {
-     "op": 101,
-     "at": 1001,
-     "len": 1005,
-     "hex": "6d 8c 7f b3 7c 09 01 8c 7f b2 7c 09 65 68 04 00 00 cf 12 00 00 00 ff ff ff 67 00 00 00 68 11 00 00 3c 04 00 00 00 ff ff ff 67 00 00 00 64 11 00 00 00 ff ff ff 67 00 00 00 00 ff ff ff 67 00 00 00 00 ff ff ff 67 00 00"
-    },
-    {
-     "op": 104,
-     "at": 834,
-     "len": 841,
-     "hex": "6d 8c 7f b2 7c 09 01 8b 7f b2 7c 09 68 68 04 00 00 00 ff ff ff 68 04 00 00 00 ff ff ff 68 04 00 00 00 ff ff ff 68 04 00 00 00 ff ff ff 68 04 00 00 00 ff ff ff 68 04 00 00 00 ff ff ff 68 04 00 00 00 ff ff ff 68 04 00"
-    },
-    {
-     "op": 104,
-     "at": 799,
-     "len": 5416,
-     "hex": "6d 86 7f a4 7c 09 01 85 7f a4 7c 09 92 6e 18 00 00 00 68 68 04 00 00 00 ff ff ff 68 04 00 00 00 ff ff ff 68 04 00 00 3a 04 00 00 00 ff ff ff 67 00 00 00 bd 11 00 00 65 11 00 00 00 ff ff ff a3 11 00 00 60 11 00 00 00"
-    }
-   ]
+   "ultimoError": null,
+   "ultimos": []
   },
   "comida": {
-   "segundos": 578,
+   "segundos": 495,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -389,7 +352,7 @@
      "ids": [
       3277
      ],
-     "mano": 6,
+     "mano": 5,
      "fallos": 0,
      "registro": [],
      "via": "",
@@ -403,18 +366,18 @@
      "aprendido": {
       "kind": "touch",
       "ctrl": false,
-      "ox": 1,
-      "oy": -14,
-      "hold": 900,
-      "n": 19,
-      "at": 1796900319396
+      "ox": 3,
+      "oy": 5,
+      "hold": 754,
+      "n": 43,
+      "at": 1796924900381
      },
      "ignoradas": 0,
      "pausaHasta": 0,
      "lootWalk": true,
      "chase": "stand",
      "modo": "offensive",
-     "monstruos": 0
+     "monstruos": 1
     },
     "explorador": false,
     "nota": "",
@@ -436,12 +399,12 @@
     "savedPaused": null
    },
    "paladin": {
-    "activo": true,
+    "activo": false,
     "distanciaMin": 4,
-    "nota": "sin monstruos",
+    "nota": "apagado",
     "monstruos": 0,
     "masCercano": null,
-    "retrocesos": 27,
+    "retrocesos": 23,
     "persecucion": "stand",
     "hechizos": 0,
     "vida": null,
@@ -451,113 +414,8 @@
     "huirBajo": 35
    },
    "autoDrop": {
-    "activo": true,
+    "activo": false,
     "objetos": [
-     {
-      "itemId": 3268,
-      "name": "",
-      "fps": [
-       "1ok1nk3:192"
-      ]
-     },
-     {
-      "itemId": 3272,
-      "name": "",
-      "fps": [
-       "txgc1:162"
-      ]
-     },
-     {
-      "itemId": 3264,
-      "name": "",
-      "fps": [
-       "1c2wkmz:128"
-      ]
-     },
-     {
-      "itemId": 3559,
-      "name": "",
-      "fps": [
-       "qgfzsp:402"
-      ]
-     },
-     {
-      "itemId": 3273,
-      "name": "",
-      "fps": [
-       "1t0aypy:246"
-      ]
-     },
-     {
-      "itemId": 3376,
-      "name": "",
-      "fps": [
-       "6zcg5:314"
-      ]
-     },
-     {
-      "itemId": 3492,
-      "name": "",
-      "fps": [
-       "m1ovl2:131"
-      ]
-     },
-     {
-      "itemId": 3105,
-      "name": "",
-      "fps": [
-       "1mbmnp6:139"
-      ]
-     },
-     {
-      "itemId": 3308,
-      "name": "",
-      "fps": [
-       "13hg0c:191"
-      ]
-     },
-     {
-      "itemId": 3286,
-      "name": "",
-      "fps": [
-       "3bytly:274"
-      ]
-     },
-     {
-      "itemId": 3130,
-      "name": "",
-      "fps": [
-       "1ryuklk:288"
-      ]
-     },
-     {
-      "itemId": 3274,
-      "name": "",
-      "fps": [
-       "nil6bc:220"
-      ]
-     },
-     {
-      "itemId": 3270,
-      "name": "",
-      "fps": [
-       "zfhe3p:180"
-      ]
-     },
-     {
-      "itemId": 3562,
-      "name": "",
-      "fps": [
-       "5r43ux:550"
-      ]
-     },
-     {
-      "itemId": 3410,
-      "name": "",
-      "fps": [
-       "1php44x:468"
-      ]
-     },
      {
       "itemId": null,
       "name": "",
@@ -580,13 +438,6 @@
       ]
      },
      {
-      "itemId": 3430,
-      "name": "",
-      "fps": [
-       "1wh9flq:500"
-      ]
-     },
-     {
       "itemId": 3378,
       "name": "",
       "fps": [
@@ -594,173 +445,240 @@
       ]
      },
      {
+      "itemId": 3559,
+      "name": "",
+      "fps": [
+       "qgfzsp:402"
+      ]
+     },
+     {
+      "itemId": 3274,
+      "name": "",
+      "fps": [
+       "nil6bc:220"
+      ]
+     },
+     {
+      "itemId": 3268,
+      "name": "",
+      "fps": [
+       "1ok1nk3:192"
+      ]
+     },
+     {
+      "itemId": 3430,
+      "name": "",
+      "fps": [
+       "1wh9flq:500"
+      ]
+     },
+     {
+      "itemId": 3286,
+      "name": "",
+      "fps": [
+       "3bytly:274"
+      ]
+     },
+     {
+      "itemId": 3374,
+      "name": "",
+      "fps": [
+       "cs7vr:466"
+      ]
+     },
+     {
+      "itemId": 3300,
+      "name": "",
+      "fps": [
+       "16wnl0r:132"
+      ]
+     },
+     {
       "itemId": 3582,
       "name": "",
       "fps": [
-       "fn53t4:347"
+       "fppobo:220"
+      ]
+     },
+     {
+      "itemId": 3492,
+      "name": "",
+      "fps": [
+       "1ae7u10:95"
+      ]
+     },
+     {
+      "itemId": 3264,
+      "name": "",
+      "fps": [
+       "1c2wkmz:128"
       ]
      }
     ],
-    "tirados": 2,
+    "tirados": 6,
     "ultimosTirados": [
      {
-      "t": "7:43:19 a.m.",
+      "t": "2:49:04 p.m.",
       "itemId": 3582,
-      "fp": "fn53t4:347",
-      "n": 2,
+      "fp": "fppobo:220",
+      "n": 1,
       "w": 0,
       "s": 1,
       "salio": "3582"
      },
      {
-      "t": "7:43:47 a.m.",
-      "itemId": null,
-      "fp": "kzydd7:170",
+      "t": "2:49:15 p.m.",
+      "itemId": 3264,
+      "fp": "1c2wkmz:128",
       "n": 1,
       "w": 0,
       "s": 1,
-      "salio": "NaN"
+      "salio": "3264"
      },
      {
-      "t": "7:45:45 a.m.",
-      "itemId": 3582,
-      "fp": "fn53t4:347",
-      "n": 2,
+      "t": "2:50:33 p.m.",
+      "itemId": 3374,
+      "fp": "cs7vr:466",
+      "n": 1,
       "w": 0,
       "s": 0,
+      "salio": "3374"
+     },
+     {
+      "t": "2:51:45 p.m.",
+      "itemId": 3582,
+      "fp": "fppobo:220",
+      "n": 1,
+      "w": 0,
+      "s": 0,
+      "salio": "3582"
+     },
+     {
+      "t": "2:51:49 p.m.",
+      "itemId": 3492,
+      "fp": "1ae7u10:95",
+      "n": 3,
+      "w": 0,
+      "s": 2,
+      "salio": "3492"
+     },
+     {
+      "t": "2:53:44 p.m.",
+      "itemId": 3582,
+      "fp": "fppobo:220",
+      "n": 1,
+      "w": 0,
+      "s": 0,
+      "salio": "nada"
+     },
+     {
+      "t": "2:55:16 p.m.",
+      "itemId": 3582,
+      "fp": "fppobo:220",
+      "n": 1,
+      "w": 0,
+      "s": 1,
       "salio": "3582"
      }
     ],
     "alerta": "",
-    "nota": "nada que tirar",
-    "enMochila": [
-     {
-      "w": 0,
-      "s": 0,
-      "id": 3350,
-      "fp": "kc9681:248"
-     },
-     {
-      "w": 0,
-      "s": 1,
-      "id": 3447,
-      "fp": "10h62qq:468"
-     },
-     {
-      "w": 0,
-      "s": 2,
-      "id": 3447,
-      "fp": "10h62qq:468"
-     },
-     {
-      "w": 0,
-      "s": 3,
-      "id": 2870,
-      "fp": "1dq8hu:592"
-     },
-     {
-      "w": 0,
-      "s": 4,
-      "id": 3577,
-      "fp": "10pmv6l:534"
-     }
-    ]
+    "nota": "esperando a que se detenga",
+    "enMochila": []
    },
    "autoEatTecla": {
-    "activo": true,
-    "tecla": "F9",
-    "umbral": 500,
-    "segundos": 578,
-    "pulsaciones": 2,
+    "activo": false,
+    "tecla": "F10",
+    "umbral": 300,
+    "segundos": 495,
+    "pulsaciones": 9,
     "fallos": 0,
-    "nota": "Food ok",
+    "nota": "apagado",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "09:38",
+    "textoFood": "08:15",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
   },
   "explorador": {
    "activo": false,
-   "pasos": 0,
+   "pasos": 12,
    "espera": "",
    "atasco": 0,
    "evitarRaras": true,
    "plan": {
     "nodes": 0,
-    "wall": 543,
-    "rare": 1328,
-    "empty": 3,
-    "creature": 1,
-    "danger": 100
+    "wall": 42,
+    "rare": 0,
+    "empty": 0,
+    "creature": 3
    },
-   "peligros": 2,
-   "visitadas": 0,
+   "peligros": 0,
+   "visitadas": 11,
    "destino": null,
    "tiposInseguros": [],
-   "casillasPeligro": 2,
+   "casillasPeligro": 0,
    "log": [
-    "07:52:22  Explorando hacia 32561, 31993 · faltan 13 casillas · teclas",
-    "07:52:23  Meta nueva 32562,31993 (a 13 pasos, estoy en 32552,31990)",
-    "07:52:23  Explorando hacia 32562, 31993 · faltan 13 casillas · teclas",
-    "07:52:23  Meta nueva 32563,31993 (a 13 pasos, estoy en 32553,31990)",
-    "07:52:23  Explorando hacia 32563, 31993 · faltan 13 casillas · teclas",
-    "07:52:24  Meta nueva 32564,31993 (a 13 pasos, estoy en 32554,31990)",
-    "07:52:24  Explorando hacia 32564, 31993 · faltan 13 casillas · teclas",
-    "07:52:25  Explorando hacia 32564, 31993 · faltan 12 casillas · teclas",
-    "07:52:26  Explorando hacia 32564, 31993 · faltan 11 casillas · teclas",
-    "07:52:26  Meta nueva 32565,31993 (a 11 pasos, estoy en 32555,31992)",
-    "07:52:26  Explorando hacia 32565, 31993 · faltan 11 casillas · teclas",
-    "07:52:27  Meta nueva 32566,31993 (a 11 pasos, estoy en 32556,31992)",
-    "07:52:27  Explorando hacia 32566, 31993 · faltan 11 casillas · teclas",
-    "07:52:27  Meta nueva 32567,31993 (a 11 pasos, estoy en 32557,31992)",
-    "07:52:27  Explorando hacia 32567, 31993 · faltan 11 casillas · teclas",
-    "07:52:28  Meta nueva 32568,31993 (a 11 pasos, estoy en 32558,31992)",
-    "07:52:28  Explorando hacia 32568, 31993 · faltan 11 casillas · teclas",
-    "07:52:29  Meta nueva 32569,31993 (a 11 pasos, estoy en 32559,31992)",
-    "07:52:29  Explorando hacia 32569, 31993 · faltan 11 casillas · teclas",
-    "07:52:30  Explorando hacia 32569, 31993 · faltan 10 casillas · teclas",
-    "07:52:31  Meta nueva 32570,31993 (a 10 pasos, estoy en 32560,31993)",
-    "07:52:31  Explorando hacia 32570, 31993 · faltan 10 casillas · teclas",
-    "07:52:31  Meta nueva 32571,31993 (a 10 pasos, estoy en 32561,31993)",
-    "07:52:31  Explorando hacia 32571, 31993 · faltan 10 casillas · teclas",
-    "07:52:32  Meta nueva 32572,31993 (a 10 pasos, estoy en 32562,31993)",
-    "07:52:32  Explorando hacia 32572, 31993 · faltan 10 casillas · teclas",
-    "07:52:33  Meta nueva 32573,31993 (a 10 pasos, estoy en 32563,31993)",
-    "07:52:33  Explorando hacia 32573, 31993 · faltan 10 casillas · teclas",
-    "07:52:34  Meta nueva 32574,31994 (a 13 pasos, estoy en 32564,31993)",
-    "07:52:34  Explorando hacia 32574, 31994 · faltan 13 casillas · teclas",
-    "07:52:34  Meta nueva 32575,31998 (a 15 pasos, estoy en 32565,31993)",
-    "07:52:34  Explorando hacia 32575, 31998 · faltan 15 casillas · teclas",
-    "07:52:35  Meta nueva 32556,31979 (a 36 pasos, estoy en 32566,31993)",
-    "07:52:35  Explorando hacia 32556, 31979 · faltan 36 casillas · teclas",
-    "07:52:36  Explorando hacia 32556, 31979 · faltan 35 casillas · teclas",
-    "07:52:37  Explorando hacia 32556, 31979 · faltan 34 casillas · teclas",
-    "07:52:38  Explorando hacia 32556, 31979 · faltan 33 casillas · teclas",
-    "07:52:38  Explorando hacia 32556, 31979 · faltan 32 casillas · teclas",
-    "07:52:39  Explorando hacia 32556, 31979 · faltan 31 casillas · teclas",
-    "07:52:40  Explorando hacia 32556, 31979 · faltan 30 casillas · teclas",
-    "07:52:41  Explorando hacia 32556, 31979 · faltan 31 casillas · teclas",
-    "07:52:42  Explorando hacia 32556, 31979 · faltan 32 casillas · teclas",
-    "07:52:43  Explorando hacia 32556, 31979 · faltan 34 casillas · teclas",
-    "07:52:43  Explorando hacia 32556, 31979 · faltan 33 casillas · teclas",
-    "07:52:44  Explorando hacia 32556, 31979 · faltan 34 casillas · teclas",
-    "07:52:45  Explorando hacia 32556, 31979 · faltan 35 casillas · teclas",
-    "07:52:46  En espera: atacando (1 cerca)",
-    "07:52:46  En espera: atacando (1 cerca). Continúa sola al terminar.",
-    "07:52:49  En espera: abriendo cadáveres. Continúa sola al terminar.",
-    "07:52:49  Se detectó un cambio de piso (Z 9 → 0). Explorador detenido y casilla aprendida. Vuelve al piso original y pulsa Explorar.",
-    "07:53:23  Exploración detenida.",
-    "07:53:24  No hay datos del mapa en tu casilla. Diag: mapa=sí getTileWorld=function idJugador=6254 posición=15616,0,0 (fuente: stateDigest-native-player) casilla=no gameClient=sí | red: hook=true paquetes=5623 analizados=4893 mapasCargados=2 rechazados=0 erroresLectura=0 ext=52 casillas=4 últimoError=- cabeceraMapa={\"x\":15616,\"y\":0,\"z\":0,\"at\":1796899969544,\"remaining\":2} rechazada=null posiciónTraductor={\"x\":15616,\"y\":0,\"z\":0} | RECHAZOS por opcode={} | ERRORES:  | último rechazado op null: -",
-    "07:53:25  No hay datos del mapa en tu casilla. Diag: mapa=sí getTileWorld=function idJugador=6254 posición=15616,0,0 (fuente: stateDigest-native-player) casilla=no gameClient=sí | red: hook=true paquetes=5628 analizados=4897 mapasCargados=2 rechazados=0 erroresLectura=0 ext=52 casillas=4 últimoError=- cabeceraMapa={\"x\":15616,\"y\":0,\"z\":0,\"at\":1796899969544,\"remaining\":2} rechazada=null posiciónTraductor={\"x\":15616,\"y\":0,\"z\":0} | RECHAZOS por opcode={} | ERRORES:  | último rechazado op null: -",
-    "07:53:26  Exploración detenida.",
-    "07:53:27  Memoria de exploración borrada.",
-    "07:53:27  Exploración detenida.",
-    "07:53:28  No hay datos del mapa en tu casilla. Diag: mapa=sí getTileWorld=function idJugador=6254 posición=15616,0,0 (fuente: stateDigest-native-player) casilla=no gameClient=sí | red: hook=true paquetes=5638 analizados=4903 mapasCargados=2 rechazados=0 erroresLectura=0 ext=52 casillas=4 últimoError=- cabeceraMapa={\"x\":15616,\"y\":0,\"z\":0,\"at\":1796899969544,\"remaining\":2} rechazada=null posiciónTraductor={\"x\":15616,\"y\":0,\"z\":0} | RECHAZOS por opcode={} | ERRORES:  | último rechazado op null: -",
-    "07:53:36  Memoria de exploración borrada.",
-    "07:53:38  Exploración detenida.",
-    "07:53:39  No hay datos del mapa en tu casilla. Diag: mapa=sí getTileWorld=function idJugador=6254 posición=15616,0,0 (fuente: stateDigest-native-player) casilla=no gameClient=sí | red: hook=true paquetes=5688 analizados=4939 mapasCargados=2 rechazados=0 erroresLectura=0 ext=52 casillas=5 últimoError=- cabeceraMapa={\"x\":15616,\"y\":0,\"z\":0,\"at\":1796899969544,\"remaining\":2} rechazada=null posiciónTraductor={\"x\":15616,\"y\":0,\"z\":0} | RECHAZOS por opcode={} | ERRORES:  | último rechazado op null: -"
+    "14:58:09  Explorando hacia 32560, 31976 · faltan 4 casillas · teclas",
+    "14:58:10  Meta nueva 32561,31976 (a 4 pasos, estoy en 32557,31976)",
+    "14:58:10  Explorando hacia 32561, 31976 · faltan 4 casillas · teclas",
+    "14:58:11  Meta nueva 32551,31973 (a 12 pasos, estoy en 32558,31976)",
+    "14:58:11  Explorando hacia 32551, 31973 · faltan 12 casillas · teclas",
+    "14:58:11  Explorando hacia 32551, 31973 · faltan 11 casillas · teclas",
+    "14:58:12  Explorando hacia 32551, 31973 · faltan 10 casillas · teclas",
+    "14:58:13  Explorando hacia 32551, 31973 · faltan 9 casillas · teclas",
+    "14:58:14  En espera: atacando (1 cerca)",
+    "14:58:14  En espera: atacando (1 cerca). Continúa sola al terminar.",
+    "14:58:27  En espera: abriendo cadáveres. Continúa sola al terminar.",
+    "14:58:34  Reanudado tras: abriendo cadáveres",
+    "14:58:34  Explorando hacia 32551, 31973 · faltan 7 casillas · teclas",
+    "14:58:35  Explorando hacia 32551, 31973 · faltan 6 casillas · teclas",
+    "14:58:36  Meta nueva 32551,31972 (a 6 pasos, estoy en 32553,31976)",
+    "14:58:36  Explorando hacia 32551, 31972 · faltan 6 casillas · teclas",
+    "14:58:36  Meta nueva 32550,31971 (a 7 pasos, estoy en 32553,31975)",
+    "14:58:36  Explorando hacia 32550, 31971 · faltan 7 casillas · teclas",
+    "14:58:37  Explorando hacia 32550, 31971 · faltan 6 casillas · teclas",
+    "14:58:38  Meta nueva 32550,31970 (a 6 pasos, estoy en 32552,31974)",
+    "14:58:38  Explorando hacia 32550, 31970 · faltan 6 casillas · teclas",
+    "14:58:38  Explorando hacia 32550, 31970 · faltan 5 casillas · teclas",
+    "14:58:39  Meta nueva 32550,31969 (a 5 pasos, estoy en 32551,31973)",
+    "14:58:39  Explorando hacia 32550, 31969 · faltan 5 casillas · teclas",
+    "14:58:40  Meta nueva 32550,31968 (a 5 pasos, estoy en 32551,31972)",
+    "14:58:40  Explorando hacia 32550, 31968 · faltan 5 casillas · teclas",
+    "14:58:40  Explorando hacia 32550, 31968 · faltan 4 casillas · teclas",
+    "14:58:41  Meta nueva 32550,31967 (a 4 pasos, estoy en 32550,31971)",
+    "14:58:41  Explorando hacia 32550, 31967 · faltan 4 casillas · teclas",
+    "14:58:42  Meta nueva 32550,31966 (a 4 pasos, estoy en 32550,31970)",
+    "14:58:42  Explorando hacia 32550, 31966 · faltan 4 casillas · teclas",
+    "14:58:43  Meta nueva 32547,31990 (a 30 pasos, estoy en 32550,31969)",
+    "14:58:43  Explorando hacia 32547, 31990 · faltan 30 casillas · teclas",
+    "14:58:43  Explorando hacia 32547, 31990 · faltan 29 casillas · teclas",
+    "14:58:44  Explorando hacia 32547, 31990 · faltan 28 casillas · teclas",
+    "14:58:44  Detenido.",
+    "14:58:51  Exploración detenida.",
+    "14:58:51  Memoria de exploración borrada.",
+    "14:58:53  Explorando el piso 9. No subirá ni bajará escaleras.",
+    "14:58:53  Meta nueva 32550,31973 (a 5 pasos, estoy en 32549,31969)",
+    "14:58:53  Explorando hacia 32550, 31973 · faltan 5 casillas · teclas",
+    "14:58:53  Meta nueva 32550,31974 (a 5 pasos, estoy en 32549,31970)",
+    "14:58:53  Explorando hacia 32550, 31974 · faltan 5 casillas · teclas",
+    "14:58:54  Meta nueva 32550,31975 (a 5 pasos, estoy en 32549,31971)",
+    "14:58:54  Explorando hacia 32550, 31975 · faltan 5 casillas · teclas",
+    "14:58:55  Meta nueva 32551,31976 (a 6 pasos, estoy en 32549,31972)",
+    "14:58:55  Explorando hacia 32551, 31976 · faltan 6 casillas · teclas",
+    "14:58:55  Explorando hacia 32551, 31976 · faltan 5 casillas · teclas",
+    "14:58:56  Exploración en pausa.",
+    "15:07:10  Explorando el piso 9. No subirá ni bajará escaleras.",
+    "15:07:11  Explorando hacia 32551, 31976 · faltan 10 casillas · teclas",
+    "15:07:11  Explorando hacia 32551, 31976 · faltan 9 casillas · teclas",
+    "15:07:12  Explorando hacia 32551, 31976 · faltan 8 casillas · teclas",
+    "15:07:13  Explorando hacia 32551, 31976 · faltan 7 casillas · teclas",
+    "15:07:13  Explorando hacia 32551, 31976 · faltan 6 casillas · teclas",
+    "15:07:14  Explorando hacia 32551, 31976 · faltan 5 casillas · teclas",
+    "15:07:15  Explorando hacia 32551, 31976 · faltan 4 casillas · teclas",
+    "15:07:16  En espera: atacando (1 cerca)",
+    "15:07:16  En espera: atacando (1 cerca). Continúa sola al terminar.",
+    "15:07:16  Detenido."
    ]
   },
   "paneles": {
@@ -773,7 +691,7 @@
    ],
    "train": [
     "omlo-percent-heal-section | Curación automática por porcentaje",
-    "omlo-ae-card | Auto Eat por teclaACTIVADOTecla Comer co",
+    "omlo-ae-card | Auto Eat por teclaDESACTIVADOTecla Comer",
     "? | Loaded routines: Panic Runner, magic lev",
     "omlo-auto-mana-fluid-section | Auto Mana Fluid [oculto]"
    ],
@@ -783,7 +701,7 @@
     "omlo-train-card | Entrenar paladín · lanzas y piedrasENTRE",
     "omlo-lowhp-card | Alarma de vida y mana baja",
     "omlo-manarest-card | Descanso por mana baja",
-    "omlo-pal-card | Cazar con paladínPALADÍN ACTIVADOMantene",
+    "omlo-pal-card | Cazar con paladínPALADÍN DESACTIVADOMant",
     "omlo-wake-card | Pantalla siempre encendidaPANTALLA ENCEN [oculto]",
     "? | Reload Bot [oculto]",
     "? | Ataque automático [oculto]",
@@ -798,13 +716,13 @@
   },
   "flechas": {
    "activo": true,
-   "nota": "flechas: 100 · mochila 125",
-   "flechas": 100,
-   "mochila": 125,
-   "repuestas": 4,
+   "nota": "flechas: 57 · mochila 130",
+   "flechas": 57,
+   "mochila": 130,
+   "repuestas": 0,
    "fallos": 0,
    "fallosTecla": 0,
-   "via": "tecla F8"
+   "via": null
   },
   "ia": {
    "conClave": false,
@@ -818,20 +736,20 @@
   "botonesTactiles": {
    "diag": {
     "fijos": [
-     "canvas 32x32@25,659 \"\"",
-     "span.hotbar-ovl.hotbar-text 33x33@25,659 \"\"",
-     "span.hotbar-ovl.hotbar-cd 33x33@25,659 \"\"",
-     "canvas 32x32@61,659 \"\"",
-     "span.hotbar-ovl.hotbar-text 33x33@61,659 \"\"",
-     "span.hotbar-ovl.hotbar-cd 33x33@61,659 \"\"",
-     "canvas 32x32@97,659 \"\"",
-     "span.hotbar-ovl.hotbar-text 33x33@97,659 \"\"",
-     "span.hotbar-ovl.hotbar-cd 33x33@97,659 \"\"",
-     "canvas 32x32@133,659 \"\"",
-     "span.hotbar-ovl.hotbar-text 33x33@133,659 \"\"",
-     "span.hotbar-ovl.hotbar-cd 33x33@133,659 \"\"",
-     "canvas 32x32@169,659 \"\"",
-     "span.hotbar-ovl.hotbar-text 33x33@169,659 \"\""
+     "canvas#game-text-overlay 480x352@-44,203 \"\"",
+     "div.equipment-options-wrapper 174x195@8,4 \"− 57 Cap:191Soul:99 Stop\"",
+     "canvas 29x29@46,38 \"\"",
+     "canvas 29x29@46,71 \"\"",
+     "canvas 29x29@46,104 \"\"",
+     "canvas 29x29@80,5 \"\"",
+     "canvas 29x29@80,38 \"\"",
+     "canvas 29x29@80,71 \"\"",
+     "canvas 29x29@80,104 \"\"",
+     "canvas 29x29@114,38 \"\"",
+     "canvas 29x29@114,71 \"\"",
+     "canvas 29x29@114,104 \"\"",
+     "div#window-stack.window-stack.has-mobile-scrollbar 184x195@200,4 \"Skills Experience129,624\"",
+     "canvas 32x32@209,45 \"\""
     ],
     "canvas": [
      ":64x64",
@@ -843,12 +761,12 @@
     "iframes": 0,
     "shadow": 0
    },
-   "modo": "off",
+   "modo": "auto",
    "pantalla": [
-    1463,
-    915
+    393,
+    873
    ],
-   "tablet": true,
+   "tablet": false,
    "encontrado": false,
    "oculto": false,
    "ruta": null
@@ -864,59 +782,41 @@
   },
   "peligro": {
    "kiting": {
-    "perdidaPorPeliaPct": 0.8,
-    "peleas": 84,
+    "perdidaPorPeliaPct": 0.1,
+    "peleas": 187,
     "masDistancia": 0,
     "masPasos": 0
    },
    "nivel": 0,
-   "caidas": 4,
-   "casillasMarcadas": 2,
+   "caidas": 7,
+   "casillasMarcadas": 6,
    "activas": 0,
    "ultima": {
-    "at": "7:57:25 a.m.",
-    "pct": 6,
+    "at": "3:12:08 p.m.",
+    "pct": 5,
     "cerca": [],
     "pos": {
-     "x": 15631,
-     "y": 15
+     "x": 32533,
+     "y": 31981
     }
    },
    "monstruos": [
     {
-     "n": "dwarf soldier",
-     "dps": 0.59,
-     "s": 82,
-     "golpes": 7
-    },
-    {
      "n": "dwarf",
-     "dps": 0.06,
-     "s": 425,
-     "golpes": 10
+     "dps": 0.15,
+     "s": 168,
+     "golpes": 12
     },
     {
      "n": "rotworm",
-     "dps": 0.06,
-     "s": 404,
-     "golpes": 10
+     "dps": 0.11,
+     "s": 1009,
+     "golpes": 30
     },
     {
      "n": "poison spider",
      "dps": 0,
-     "s": 55,
-     "golpes": 0
-    },
-    {
-     "n": "wolf",
-     "dps": 0,
-     "s": 59,
-     "golpes": 0
-    },
-    {
-     "n": "minotaur",
-     "dps": 0,
-     "s": 42,
+     "s": 230,
      "golpes": 0
     }
    ]
@@ -941,67 +841,72 @@
     1505,
     1506,
     1507,
-    1508,
-    4788,
-    4542,
-    4538
+    1508
    ]
   },
   "lootUI": {
-   "loot": true,
+   "loot": false,
    "caminar": true,
-   "maestro": false,
+   "maestro": true,
    "presencia": false
   },
   "combate": {
    "ignorados": [],
    "historial": [
-    "07:52:07 Sin monstruos a 5 casillas.",
-    "07:52:46 tecla F12 → rotworm",
-    "07:52:46 1 monstruo cerca · tecla F12 → rotworm",
-    "07:52:46 1 monstruo cerca · atacando rotworm",
-    "07:52:49 Buscando el cadáver…",
-    "07:52:50 Sin monstruos a 5 casillas.",
-    "07:53:42 Desactivado.",
-    "07:56:46 Activado.",
-    "07:56:46 Sin monstruos a 5 casillas.",
-    "07:59:04 tecla F12 → dwarf soldier",
-    "07:59:04 1 monstruo cerca · tecla F12 → dwarf soldier",
-    "07:59:07 Sin monstruos a 5 casillas.",
-    "07:59:17 tecla F12 → dwarf guard",
-    "07:59:17 1 monstruo cerca · tecla F12 → dwarf guard",
-    "07:59:20 Attack no enviado al objetivo; se reintentará.",
-    "07:59:20 1 monstruo cerca · menú del juego → dwarf guard",
-    "07:59:22 Attack no enviado al objetivo; se reintentará.",
-    "07:59:22 1 monstruo cerca · menú del juego → dwarf guard",
-    "07:59:24 Ignoro a dwarf guard: no se pudo atacar (¿NPC o atrapado?).",
-    "07:59:24 Attack no enviado al objetivo; se reintentará.",
-    "07:59:24 1 monstruo cerca · menú del juego → dwarf guard",
-    "07:59:25 Sin monstruos a 5 casillas.",
-    "07:59:30 Attack no enviado al objetivo; se reintentará.",
-    "07:59:30 1 monstruo cerca · menú del juego → dwarf soldier",
-    "07:59:33 Attack no enviado al objetivo; se reintentará.",
-    "07:59:33 1 monstruo cerca · menú del juego → dwarf soldier",
-    "07:59:35 Ignoro a dwarf soldier: no se pudo atacar (¿NPC o atrapado?).",
-    "07:59:35 Attack no enviado al objetivo; se reintentará.",
-    "07:59:35 1 monstruo cerca · menú del juego → dwarf soldier",
-    "07:59:35 Sin monstruos a 5 casillas."
+    "14:57:01 Sin monstruos a 5 casillas.",
+    "14:57:04 Yendo al cadáver en 32589,31995…",
+    "14:57:04 Sin monstruos a 5 casillas.",
+    "14:57:05 tecla F11 → rotworm",
+    "14:57:05 1 monstruo cerca · tecla F11 → rotworm",
+    "14:57:06 1 monstruo cerca · atacando rotworm",
+    "14:57:06 Loot: tecla F12",
+    "14:57:09 Loot: Loot of a rotworm: nothing",
+    "14:57:09 Yendo al cadáver en 32591,31995…",
+    "14:57:10 Sin monstruos a 5 casillas.",
+    "14:57:12 Loot: tecla F12",
+    "14:57:15 Loot: No loot.",
+    "14:57:15 Sin monstruos a 5 casillas.",
+    "14:58:14 tecla F11 → rotworm",
+    "14:58:14 1 monstruo cerca · tecla F11 → rotworm",
+    "14:58:14 1 monstruo cerca · atacando rotworm",
+    "14:58:27 Buscando el cadáver…",
+    "14:58:28 Yendo al cadáver en 32554,31977…",
+    "14:58:28 Sin monstruos a 5 casillas.",
+    "14:58:30 Loot: tecla F12",
+    "14:58:33 Loot: You looted 5 gold coins.",
+    "14:58:34 Sin monstruos a 5 casillas.",
+    "14:58:44 Desactivado.",
+    "14:58:53 Activado.",
+    "14:58:53 Sin monstruos a 5 casillas.",
+    "15:07:10 Activado.",
+    "15:07:11 Sin monstruos a 5 casillas.",
+    "15:07:16 tecla F11 → poison spider",
+    "15:07:16 1 monstruo cerca · tecla F11 → poison spider",
+    "15:07:16 Desactivado."
    ],
-   "ataque": true,
-   "loot": true,
+   "ataque": false,
+   "loot": false,
    "lootMode": "key",
-   "lootKey": "F11",
+   "lootKey": "F12",
    "lootWalk": true,
    "cuerpos": 0,
-   "estado": "Sin monstruos a 5 casillas.",
+   "estado": "Desactivado.",
    "ultimoLoot": {
-    "message": "No loot.",
-    "count": 0,
+    "message": "You looted 5 gold coins.",
+    "count": 1,
     "statusCategory": 0,
-    "entries": [],
-    "at": 1796899924480
+    "entries": [
+     {
+      "typeId": 3031,
+      "amount": 5,
+      "category": 31
+     }
+    ],
+    "at": 1796925511209
    },
-   "monstruos": [],
+   "monstruos": [
+    "poison spider#1073832447"
+   ],
    "objetivo": null,
    "recuperaciones": 0,
    "spearOn": false
@@ -1011,7 +916,7 @@
    "enabled": true,
    "status": "healthy-100.0%",
    "lastError": null,
-   "casts": 6,
+   "casts": 5,
    "mobileAdapterEnabled": false,
    "lastHotkey": {
     "value": "F3",
@@ -1019,18 +924,18 @@
     "key": "F3",
     "mobileAdapterEnabled": false,
     "target": "game",
-    "at": 1796900245597
+    "at": 1796925201461
    },
    "claves": {
     "state": {
      "health": 315,
-     "maxHealth": 315,
-     "mana": 217,
-     "maxMana": 229,
+     "maxHealth": 0,
+     "mana": 208,
+     "maxMana": 0,
      "level": 21,
      "magicLevel": 8,
-     "experience": 116325,
-     "capacity": 171
+     "experience": 129624,
+     "capacity": 191
     },
     "player": {
      "id": 6254
@@ -1038,19 +943,19 @@
     "noTrap": {
      "id": 6254,
      "pos": [
-      15686,
-      16,
-      1
+      32641,
+      31917,
+      8
      ]
     }
    },
    "vitales": {
     "hp": 315,
     "maxHp": 315,
-    "mana": 217,
+    "mana": 208,
     "maxMana": 230,
     "hpPercent": 100,
-    "manaPercent": 94.34782608695652,
+    "manaPercent": 90.43478260869566,
     "fuenteMax": "barra de la pantalla"
    },
    "acciones": [
@@ -1063,7 +968,7 @@
     },
     {
      "index": 1,
-     "threshold": 65,
+     "threshold": 60,
      "mode": "hotkey",
      "action": "F4",
      "mana": 0
@@ -1091,9 +996,9 @@
    "idsBarra": [
     "sidebar-manager-left=",
     "sidebar-manager-right=",
-    "skill-mana=217",
     "btn-managecontainers=",
     "bb-manage=",
+    "skill-mana=208",
     "omlo-heal-mana-0=",
     "omlo-heal-mana-1=",
     "omlo-auto-mana-fluid-section=Auto Mana Fluid\n    ",
@@ -1110,11 +1015,11 @@
    }
   },
   "descansoMana": {
-   "activo": true,
+   "activo": false,
    "descansando": false,
-   "mana": 94.34782608695652,
-   "nota": "mana 94%: ok",
-   "descansos": 1,
+   "mana": null,
+   "nota": "apagado",
+   "descansos": 0,
    "bajo": 20,
    "retomar": 50
   },
@@ -1123,9 +1028,9 @@
    "alarmaSonando": false,
    "silenciada": false,
    "vida": 315,
-   "nota": "vida 315 (alarma ≤ 95)",
+   "nota": "vida 315 (alarma ≤ 126)",
    "alarmas": 0,
-   "umbral": 30,
+   "umbral": 40,
    "unidad": "%",
    "pausa": true,
    "audio": "running",
@@ -1138,58 +1043,63 @@
    "eventos": []
   },
   "runas": {
-   "enabled": true,
-   "spell": "adura gran",
-   "manaMin": 240,
+   "enabled": false,
+   "spell": "Exevo con mort",
+   "manaMin": 140,
    "busy": false,
    "nextAttemptAt": 0,
-   "lastAction": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
+   "lastAction": "idle",
    "lastError": null,
    "attempts": 0,
    "casts": 0,
-   "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
-   "mana": 217,
+   "listo": "Abre tu backpack de runas y deja al menos una Blank Rune visible.",
+   "mana": 208,
    "manaMax": 230,
-   "comida": 578,
-   "manoVacia": false,
+   "comida": 495,
+   "manoVacia": true,
    "blankRune": false,
    "mochilaIds": [
     3350,
     3447,
     3447,
-    2870,
-    3577
+    3492,
+    3447,
+    3577,
+    3003,
+    3457,
+    3447,
+    2870
    ],
-   "manoId": 3409,
+   "manoId": 0,
    "contenedores": 1,
    "chat": true,
    "tick": "function"
   },
   "mapa": {
    "pos": {
-    "x": 15686,
-    "y": 16,
-    "z": 1
+    "x": 32641,
+    "y": 31917,
+    "z": 8
    },
    "legend": "W/G=tabla vieja (pared/suelo), w/g=DAT real, ?=id desconocido, *C=criatura, .=sin dato",
    "rows": [
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . ."
+    "416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg+7645? 727Ww+4458Ww 727Ww+4462Ww 727Ww+4459Ww 727Ww+4468Ww 101Ww 101Ww+7645? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg",
+    "416Gg 416Gg 416Gg 416Gg 416Gg+7708? 416Gg 416Gg+2523Ww 416Gg+7645? 101Ww 727Ww+4466Ww 727Ww+4468Ww 101Ww 101Ww 101Ww+7650? 429Gg+7646? 429Gg+7654? 429Gg+7679? 429Gg+7687? 429Gg+7680? 429Gg+7704? 429Gg+7704?",
+    "416Gg 416Gg 416Gg 416Gg 416Gg 416Gg 416Gg+2523Ww+2523Ww 416Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7645? 429Gg+2321Ww+3498Ww 10145? 429Gg+3294 429Gg 429Gg",
+    "416Gg+7705? 416Gg+7705? 416Gg+7705? 416Gg+7647?+7705? 416Gg+7646? 416Gg+7646? 416Gg+7646? 416Gg+7649? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7645?+2931 429Gg+2320Ww 429Gg+7822? 429Gg+7824? 429Gg 429Gg",
+    "429Gg 429Gg 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7645? 429Gg+2320Ww+3498Ww 10145? 429Gg 429Gg 429Gg",
+    "429Gg+7705? 429Gg+7705? 429Gg+7705? 429Gg+7650?+7705? 101Ww+7646?+2597 101Ww+7646? 101Ww+7646? 101Ww+7679?+2929 101Ww+7687?+7699? 101Ww+7680? 101Ww+7646?+2929 101Ww+7646? 101Ww+7646? 101Ww+7654? 101Ww+7646? 101Ww+7653?+2929 429Gg+7679? 429Gg+7687?+7697? 429Gg+7680? 429Gg 429Gg",
+    "429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+3501Ww 429Gg 429Gg 429Gg 429Gg+5372? 429Gg+7645? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg",
+    "429Gg 429Gg 429Gg 429Gg+7709? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7709? 429Gg+3492*C 429Gg 429Gg+7706? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg",
+    "429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+2853 429Gg+3446 429Gg 429Gg+7706? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg",
+    "429Gg+7788? 429Gg+2112Ww 429Gg 429Gg 429Gg+2012Ww 429Gg 429Gg+2112Ww 429Gg+7798? 429Gg+2112Ww 429Gg 429Gg+3505 429Gg 429Gg 429Gg+7645? 429Gg 429Gg+7821? 429Gg 429Gg+7645? 429Gg 429Gg 429Gg",
+    "429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7645?+2931 10145? 429Gg+7823? 10145? 429Gg+7645?+2931 429Gg 429Gg 429Gg",
+    "429Gg 429Gg 429Gg 429Gg+7709? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7709? 429Gg 429Gg 429Gg+7645? 429Gg+2317Ww+3497Ww 429Gg+2318Ww 429Gg+2318Ww+3497Ww 429Gg+7645? 429Gg+2526Ww 429Gg 429Gg",
+    "429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7652? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7653? 429Gg+7646? 429Gg+7646? 429Gg+7646?",
+    "429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+2526Ww 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
+    "429Gg+7719? 429Gg+7646? 429Gg+7648? 429Gg+7705? 429Gg+7705? 429Gg+7647?+7705? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7651? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
+    "429Gg 429Gg 429Gg+7645? 429Gg 429Gg 429Gg+7652? 101Ww+7646? 101Ww+7646? 101Ww+7646?+2929 101Ww+7646?+2598 101Ww+7646?+2598 101Ww+7646?+2929 101Ww+7646? 101Ww+7651? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
+    "429Gg+2341 429Gg+2326Ww 429Gg+7645? 429Gg 429Gg 429Gg+7645? 429Gg 429Gg 429Gg+2325Ww 429Gg 429Gg 429Gg 429Gg 429Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww"
    ]
   },
   "fallosJS": []
