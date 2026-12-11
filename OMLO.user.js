@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.47.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.48.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.47.0
+// @version      5.48.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -11840,7 +11840,13 @@ window.__omloNativeFollowDiagnostics = () => ({
     }
     if(!attacking&&now>=st.nextAttack){
       // Si ya se pulsó la tecla y seguimos sin atacar, la tecla no sirve (no está asignada): se cuenta el fallo.
-      if(st.keyPressedAt&&(window.__omloAttackWire?.seq||0)<=st.keyWireSeq){st.keyFails=(st.keyFails||0)+1;}
+      // Solo cuenta como fallo si habia un monstruo a 5 casillas o menos (sin objetivo en el juego la tecla no hace nada).
+      if(st.keyPressedAt&&(window.__omloAttackWire?.seq||0)<=st.keyWireSeq){
+        let cerca=true;try{const pp=I()?.playerPos();cerca=!pp||!list[0]||dist(list[0],pp)<=5;}catch(_){}
+        if(cerca){st.keyFails=(st.keyFails||0)+1;if(st.keyFails>=2)st.keyFailAt=now;}
+      }
+      // La hotkey no se abandona para siempre: cada 20 s se vuelve a probar.
+      if((st.keyFails||0)>=2&&st.keyFailAt&&now-st.keyFailAt>20000){st.keyFails=1;st.keyFailAt=0;}
       st.keyPressedAt=0;
       if(cfg.attackKey&&(st.keyFails||0)<2){
         st.keyWireSeq=window.__omloAttackWire?.seq||0;
