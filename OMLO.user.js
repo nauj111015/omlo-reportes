@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.49.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.50.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.49.0
+// @version      5.50.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -128,6 +128,7 @@
         peligro:(()=>{try{return window.__omloDanger?.status?.();}catch(e){return String(e);}})(),
         camposDano:(()=>{try{return {ids:[...window.__omloFieldIds||[]]};}catch(e){return String(e);}})(),
         lootUI:{loot:document.getElementById('omc-loot')?.checked??null,caminar:document.getElementById('omc-walk')?.checked??null,maestro:window.__omloMaster?.status?.()?.apagado??null,presencia:window.__omloPresence?.status?.()?.active??null},
+        comerCuerpo:(()=>{try{return window.__omloAutoEat?.corpse?.()}catch(e){return String(e)}})(),
         vigilante:(()=>{try{return window.__omloWatch?.status?.()}catch(e){return String(e)}})(),
         apilablesAprendidos:(()=>{try{const m=window.__omloMapTranslator?.status?.();return {n:m?.stackLearned||0,ids:JSON.parse(localStorage.getItem('omlo.stackIds.v1')||'[]')}}catch(e){return String(e)}})(),
         combate:{intentos:(()=>{try{return window.__omloCombat?.intentos?.()}catch(_){return null}})(),ignorados:(()=>{try{return window.__omloCombat?.ignorados?.()}catch(_){return null}})(),historial:k.historial,ataque:k.attack,loot:k.loot,lootMode:k.lootMode,lootKey:k.lootKey,lootWalk:k.lootWalk,cuerpos:k.corpses,estado:k.status,ultimoLoot:k.lastNativeLoot,monstruos:k.monsters,objetivo:k.target,recuperaciones:k.recoveries,spearOn:k.spearOn},
@@ -12221,6 +12222,8 @@ window.__omloNativeFollowDiagnostics = () => ({
         // ¿El servidor ya respondió al intento anterior (paquete 249 = resultado del loot)? Entonces este cuerpo está listo.
         const lr=window.__omloMapTranslator?.status?.()?.lastLootResponse;
         if(c.lootAt&&lr&&lr.at>=c.lootAt){st.corpses.shift();st.lastNativeLoot=lr;say('Loot: '+(lr.message||'recogido'));return true;}
+        // Con hambre (Food bajo el umbral) se come del propio cuerpo antes de lootearlo.
+        if(!c.ecDone&&dist(c,p)<=1&&window.__omloEatFromCorpse){c.ecDone=true;try{if(await window.__omloEatFromCorpse(c)){say('Comí del cuerpo.');return true;}}catch(_){}}
         c.tries=(c.tries||0)+1;c.lootAt=Date.now();
         // La tecla solo sirve si en el juego está asignada a «loot». Si el primer intento con tecla no obtiene respuesta,
         // los siguientes usan el botón de loot nativo + toque en el cuerpo (lo que hace la mano).
@@ -12883,7 +12886,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
 (() => {
   'use strict';
   const KEY = 'omlo.autoEatKey.v2';
-  const cfg = { enabled: false, key: 'F11', threshold: 300, retryMs: 12000 };
+  const cfg = { enabled: false, key: 'F11', threshold: 300, retryMs: 12000, corpseEat: true, corpseTh: 600 };
   try {
     if (!localStorage.getItem(KEY)) {
       try { const v1 = JSON.parse(localStorage.getItem('omlo.autoEatKey.v1') || 'null'); if (v1) { cfg.enabled = !!v1.enabled; if (v1.threshold) cfg.threshold = v1.threshold; } } catch (_) {}
@@ -12926,6 +12929,92 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       return true;
     } catch (_) { return false; }
   }
+  // ---- Comer desde el cuerpo: si la comida baja del umbral, se abre el cuerpo y se come ahi (sin subir la comida a la mochila).
+  const FOOD_IDS = new Set([3577, 3578, 3579, 3580, 3581, 3582, 3583, 3584, 3585, 3586, 3587, 3588, 3589, 3590, 3591, 3592, 3593, 3594, 3595, 3596, 3597, 3598, 3599, 3600, 3601, 3602]);
+  const FOOD_RE = /\b(meat|ham|fish|salmon|trout|shrimp|bread|roll|cheese|egg|apple|banana|blueberr(?:y|ies)|cherr(?:y|ies)|grapes?|pear|orange|melon|pumpkin|carrot|tomato|cake|cookies?|pie|mushroom|strawberr(?:y|ies)|coconut|corncob|sandwich|sausage|honeycomb|potato|plum|lemon|chicken|steak|bacon)\b/i;
+  const NOT_FOOD_RE = /\b(rod|fin|bone|tail|scale|shell|plant|sprout|seed|bag|pan|knife|cutter|fork)\b/i;
+  const idsOf = it => [it?.id, it?.typeId, it?.itemId, it?.clientId, it?.sid, it?.cid].map(Number).filter(Number.isFinite);
+  const namesOf = it => {
+    const out = [it?.name, it?.properties?.name, it?.typeName, it?.description];
+    for (const id of idsOf(it)) for (const src of [window.gameClient?.itemDefinitions, window.gameClient?.itemDefinitionsByCid, window.gameClient?.itemDefinitionsBySid, window.__primibiaItemDefinitionsMap]) {
+      try { const d = src instanceof Map ? (src.get(id) ?? src.get(String(id))) : src?.[id]; if (d) out.push(d.name, d.properties?.name); } catch (_) {}
+    }
+    try { for (const id of idsOf(it)) { const d = window.__omloMapTranslator?.definitions?.get?.(id); if (d) out.push(d.name); } } catch (_) {}
+    return out.filter(v => v != null && String(v).trim()).map(v => String(v).trim());
+  };
+  const isFoodItem = it => !!it && (idsOf(it).some(id => FOOD_IDS.has(id)) || namesOf(it).some(n => FOOD_RE.test(n) && !NOT_FOOD_RE.test(n)));
+  const visibleEl = el => !!el && el.isConnected && el.getClientRects().length > 0;
+  function corpseFoodSlot() {
+    let list = [];
+    try { list = Array.from(window.gameClient?.player?.__openedContainers || []); } catch (_) {}
+    for (const c of list) {
+      if (!/\b(dead|corpse|body|remains|slain|cad[aá]ver)\b/i.test(String(c?.name || ''))) continue;
+      const id = Number(c?.windowId ?? c?.__containerId ?? c?.id);
+      if (!Number.isInteger(id)) continue;
+      const root = document.getElementById('container-window-' + id);
+      if (!visibleEl(root)) continue;
+      const size = Math.max(0, Math.min(64, Number(c.capacity) || c.items?.length || 0));
+      for (let slot = 0; slot < size; slot++) {
+        let it = null; try { it = c.getSlotItem?.(slot) || c.items?.[slot] || null; } catch (_) {}
+        if (!it || !isFoodItem(it)) continue;
+        const el = root.querySelector('.container-slot[data-slot="' + slot + '"]');
+        if (visibleEl(el)) return { el, slot, id, name: namesOf(it)[0] || '' };
+      }
+    }
+    return null;
+  }
+  async function useSlot(el) {
+    const input = window.__omloInput;
+    if (!input || !el?.isConnected) return false;
+    return input.run(async () => {
+      if ([...document.querySelectorAll('.context-menu')].some(m => m.getClientRects().length)) return false;
+      const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false;
+      const base = { bubbles: true, cancelable: true, view: window, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, button: 2 };
+      el.dispatchEvent(new MouseEvent('mousemove', { ...base, button: 0, buttons: 0 }));
+      el.dispatchEvent(new MouseEvent('mousedown', { ...base, buttons: 2 }));
+      await input.wait(60);
+      el.dispatchEvent(new MouseEvent('mouseup', { ...base, buttons: 0 }));
+      await input.wait(150);
+      const menu = [...document.querySelectorAll('.context-menu')].find(m => m.getClientRects().length);
+      let used = true;
+      if (menu) {
+        const a = [...menu.querySelectorAll('button')].find(b => !b.disabled && /^(use|eat|usar|comer)$/i.test(b.textContent.trim()));
+        used = !!a; if (a) a.click();
+        await input.closeMenu();
+      }
+      return used;
+    });
+  }
+  const ec = { busy: false, lastAt: 0, fails: 0, eaten: 0, note: '', failUntil: 0 };
+  // c = {x,y,z} del cuerpo (pegado a mi). Devuelve true si comio algo.
+  window.__omloEatFromCorpse = async function (c) {
+    if (!cfg.corpseEat || ec.busy || window.__omloPresenceActive) return false;
+    if (Date.now() < ec.failUntil) return false;
+    let s = secs(); if (s === null || s > cfg.corpseTh) return false;
+    const input = window.__omloInput; if (!input) return false;
+    ec.busy = true; let ate = 0;
+    try {
+      if (!corpseFoodSlot()) {
+        await input.run(() => input.controls() === 'classic' ? input.rightClick({ x: c.x, y: c.y, z: c.z }) : input.menuAction({ x: c.x, y: c.y, z: c.z }, /^(open|abrir)$/i));
+        await input.wait(500);
+      }
+      for (let i = 0; i < 3; i++) {
+        s = secs(); if (s === null || s > cfg.corpseTh) break;
+        const f = corpseFoodSlot(); if (!f) { ec.note = 'el cuerpo no tiene comida'; break; }
+        const before = s;
+        if (!(await useSlot(f.el))) { ec.fails++; ec.note = 'no pude usar ' + f.name; break; }
+        let after = secs();
+        for (let k = 0; k < 14 && !(after !== null && after > before); k++) { await input.wait(500); after = secs(); }
+        if (after !== null && after > before) { ate++; ec.eaten++; ec.fails = 0; ec.note = 'comi ' + f.name + ' del cuerpo'; }
+        else { ec.fails++; ec.note = 'no subio el Food tras ' + f.name; break; }
+      }
+    } catch (e) { ec.note = 'error: ' + String(e?.message || e); }
+    finally {
+      ec.busy = false; ec.lastAt = Date.now();
+      if (ec.fails >= 3) { ec.failUntil = Date.now() + 120000; ec.fails = 0; }
+    }
+    return ate > 0;
+  };
   function lastMsgs() {
     const out = [];
     try { for (const ch of window.gameClient?.interface?.channelManager?.channels || []) for (const e of ch?.__contents || []) out.push(String(e?.message || e?.text || '')); } catch (_) {}
@@ -12970,8 +13059,12 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
         '<button id="omlo-ae-sw" type="button" style="min-width:110px;padding:6px 10px;border:0;border-radius:6px;font-weight:bold;color:#fff"></button>' +
         '<label>Tecla <input id="omlo-ae-key" maxlength="3" style="width:46px;text-align:center"></label>' +
         '<label>Comer con ≤ <input id="omlo-ae-th" type="number" min="30" max="900" style="width:60px"> s</label></div>' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px"><button id="omlo-ec-sw" type="button" style="min-width:110px;padding:6px 10px;border:0;border-radius:6px;font-weight:bold;color:#fff"></button>' +
+        '<span>Comer del cuerpo con ≤ <input id="omlo-ec-th" type="number" min="60" max="1100" style="width:60px"> s</span></div>' +
         '<div id="omlo-ae-st" style="margin-top:6px;opacity:.85"></div>';
       grid.prepend(c);
+      c.querySelector('#omlo-ec-sw').onclick = () => { cfg.corpseEat = !cfg.corpseEat; save(); render(); };
+      c.querySelector('#omlo-ec-th').onchange = e => { cfg.corpseTh = Math.max(60, Math.min(1100, Number(e.target.value) || 600)); save(); };
       c.querySelector('#omlo-ae-sw').onclick = () => { cfg.enabled = !cfg.enabled; st.fails = 0; save(); render(); };
       c.querySelector('#omlo-ae-key').onchange = e => { cfg.key = e.target.value.trim().toUpperCase() || 'F11'; save(); };
       c.querySelector('#omlo-ae-th').onchange = e => { cfg.threshold = Math.max(30, Math.min(900, Number(e.target.value) || 300)); save(); };
@@ -12979,13 +13072,15 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     const sw = c.querySelector('#omlo-ae-sw');
     sw.textContent = cfg.enabled ? 'ACTIVADO' : 'DESACTIVADO';
     paint(sw, cfg.enabled);
+    const ecs = c.querySelector('#omlo-ec-sw'); if (ecs) { ecs.textContent = cfg.corpseEat ? 'CUERPO: ON' : 'CUERPO: OFF'; paint(ecs, cfg.corpseEat); }
+    const ect = c.querySelector('#omlo-ec-th'); if (ect && document.activeElement !== ect) ect.value = cfg.corpseTh;
     const k = c.querySelector('#omlo-ae-key'), t = c.querySelector('#omlo-ae-th');
     if (document.activeElement !== k) k.value = cfg.key;
     if (document.activeElement !== t) t.value = cfg.threshold;
     const s = secs();
-    c.querySelector('#omlo-ae-st').textContent = `Food ${s === null ? '--' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')} · ${st.note} · pulsaciones: ${st.presses}`;
+    c.querySelector('#omlo-ae-st').textContent = `Food ${s === null ? '--' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')} · ${st.note} · pulsaciones: ${st.presses}` + (ec.note ? ` · cuerpo: ${ec.note} (${ec.eaten})` : '');
   }
-  window.__omloAutoEat = { setEnabled: v => { cfg.enabled = !!v; st.fails = 0; save(); render(); }, cfg, status: () => ({ activo: cfg.enabled, tecla: cfg.key, umbral: cfg.threshold, segundos: secs(), pulsaciones: st.presses, fallos: st.fails, nota: st.note, metodo: st.method, casilleroEncontrado: st.hasBtn, textoFood: document.getElementById('skill-food')?.textContent ?? null, configAntigua: (() => { try { return localStorage.getItem('minibiaBot.eat.config'); } catch (_) { return null; } })(), ultimosMensajes: lastMsgs() }), press };
+  window.__omloAutoEat = { corpse: () => ({ activo: cfg.corpseEat, umbral: cfg.corpseTh, comidas: ec.eaten, nota: ec.note }), setEnabled: v => { cfg.enabled = !!v; st.fails = 0; save(); render(); }, cfg, status: () => ({ activo: cfg.enabled, tecla: cfg.key, umbral: cfg.threshold, segundos: secs(), pulsaciones: st.presses, fallos: st.fails, nota: st.note, metodo: st.method, casilleroEncontrado: st.hasBtn, textoFood: document.getElementById('skill-food')?.textContent ?? null, configAntigua: (() => { try { return localStorage.getItem('minibiaBot.eat.config'); } catch (_) { return null; } })(), ultimosMensajes: lastMsgs() }), press };
 })();
 
 // OMLO — Auto Drop: tira al piso (a tu casilla) los objetos elegidos que haya en las mochilas abiertas.
