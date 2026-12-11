@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.46.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.47.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.46.0
+// @version      5.47.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -11861,6 +11861,20 @@ window.__omloNativeFollowDiagnostics = () => ({
     const row=document.querySelector('#battle-window .battle-attacking, .battle-list-window .battle-attacking');
     return !!row;
   }
+  // Plan B: clic en la fila del monstruo en la Battle List (no depende de la posicion en pantalla, que falla con monstruos lejanos).
+  async function battleListAttack(m,sentBefore){
+    try{
+      const rows=[...document.querySelectorAll('#battle-window .bl-entries > div')].filter(r=>r.getClientRects().length);
+      const nm=String(m.name||'').trim().toLowerCase();
+      const row=rows.find(r=>String(r.querySelector('.battle-entry-info')?.textContent||'').trim().toLowerCase()===nm&&!r.classList.contains('battle-attacking'))||null;
+      if(!row)return false;
+      row.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0,pointerType:'mouse'}));
+      row.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,button:0,pointerType:'mouse'}));
+      row.click();
+      for(let i=0;i<8;i++){await I().wait(130);if((window.__omloAttackWire?.seq||0)>sentBefore||attackingInBattleList())return true;}
+    }catch(_){}
+    return false;
+  }
   async function attack(m){
     if(Date.now()<st.nextAttack)return;
     st.nextAttack=Date.now()+1400;
@@ -11876,12 +11890,14 @@ window.__omloNativeFollowDiagnostics = () => ({
     const sent=window.__omloAttackWire;
     try{const pp=input.playerPos?.();(st.atkLog||(st.atkLog=[])).push({h:new Date().toTimeString().slice(0,8),m:m.name,d:pp?Math.max(Math.abs(m.x-pp.x),Math.abs(m.y-pp.y)):null,ok:!!r.ok,op:(r.options||[]).slice(0,5),wire:!!(sent&&sent.seq>sentBefore),mismo:!!(sent&&sent.id===m.id),lista:attackingInBattleList()});if(st.atkLog.length>20)st.atkLog.shift();}catch(_){}
     if(r.ok&&!((sent&&sent.seq>sentBefore&&sent.id===m.id)||(attackingInBattleList()&&!(sent&&sent.seq>sentBefore)))){
+      if(await battleListAttack(m,sentBefore)){st.target={id:m.id,name:m.name,x:m.x,y:m.y,z:m.z};st.confirmedAt=Date.now();say('Ataque por la Battle List → '+m.name);return;}
       st.target=null;st.nextAttack=Date.now()+1200;noteBadAttack(m);
       say('Attack no enviado al objetivo; se reintentará.');return;
     }
     if(r.ok){st.target={id:m.id,name:m.name,x:m.x,y:m.y,z:m.z};st.confirmedAt=Date.now();return;}
     if(r.options?.some(o=>/stop attack|dejar de atacar/i.test(o))){st.target={id:m.id,name:m.name,x:m.x,y:m.y,z:m.z};st.confirmedAt=Date.now();return;}
     // Missing menu is a failed action, not proof of an attack. Do not issue a second toggling click.
+    if(await battleListAttack(m,sentBefore)){st.target={id:m.id,name:m.name,x:m.x,y:m.y,z:m.z};st.confirmedAt=Date.now();say('Ataque por la Battle List → '+m.name);return;}
     st.target=null;noteBadAttack(m);say('No se confirmó la acción Attack: '+(r.options?.join(', ')||'sin menú. Comprueba el tipo de controles.'));
     st.nextAttack=Date.now()+3000;
   }
