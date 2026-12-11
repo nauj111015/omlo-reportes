@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.48.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.49.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.48.0
+// @version      5.49.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -12188,7 +12188,9 @@ window.__omloNativeFollowDiagnostics = () => ({
   }
   async function handleCorpse(p){
     const tNow=Date.now();
-    st.corpses.sort((a,b)=>((a.walkAt>tNow)-(b.walkAt>tNow))||(dist(a,p)-dist(b,p)));
+    // Se sigue con el mismo cuerpo hasta abrirlo (antes alternaba entre dos cuerpos y nunca llegaba a ninguno).
+    const stick=st.walkTarget&&st.corpses.includes(st.walkTarget)&&((st.walkTarget.walkAt||0)-tNow)<=2600?st.walkTarget:null;
+    st.corpses.sort((a,b)=>((b===stick)-(a===stick))||((a.walkAt>tNow)-(b.walkAt>tNow))||(dist(a,p)-dist(b,p)));
     const c=st.corpses[0];
     if(!c||c.walkAt>tNow)return false;
     // La posición guardada es donde se vio al monstruo por última vez; el cadáver aparece en su casilla real
@@ -12271,7 +12273,7 @@ window.__omloNativeFollowDiagnostics = () => ({
       }
       { const t=Date.now(); if(!st.walkSince||t-(st.walkLast||0)>20000)st.walkSince=t; st.walkLast=t;
         if(t-st.walkSince>45000){st.corpses.length=0;st.walkSince=0;say('No llego a los cadáveres tras 45 s; los dejo y sigo.');return false;} }
-      c.walkAt=Date.now()+2500;
+      c.walkAt=Date.now()+2500;st.walkTarget=c;
       say('Yendo al cadáver en '+c.x+','+c.y+'…');
       await input.run(()=>input.click({x:c.x,y:c.y,z:c.z}));
       return true;
