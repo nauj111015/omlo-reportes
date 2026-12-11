@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.43.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.44.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.43.0
+// @version      5.44.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -11167,7 +11167,7 @@ window.__omloNativeFollowDiagnostics = () => ({
   // y por aprendizaje: si al pisar una casilla baja la vida de golpe, los objetos de esa casilla se vuelven «campo».
   const FIELD_SEED = [1487, 1488, 1489, 1490, 1491, 1492, 1493, 1494, 1495, 1496, 1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1508];
   const fieldIds = new Set(FIELD_SEED);
-  try { for (const id of JSON.parse(localStorage.getItem('omlo.fieldIds.v1') || '[]')) fieldIds.add(Number(id)); } catch (_) {}
+  try { for (const id of JSON.parse(localStorage.getItem('omlo.fieldIds.v2') || '[]')) fieldIds.add(Number(id)); } catch (_) {}   // v2: se descartó lo aprendido en v1 (aprendia manchas de sangre como campos de daño y bloqueaba el explorador)
   const fieldGuess = new Map();
   function isFieldItem(id, g) {
     if (fieldIds.has(id)) return true;
@@ -11187,11 +11187,16 @@ window.__omloNativeFollowDiagnostics = () => ({
       if (!fieldLearn.pos || fieldLearn.pos.x !== p.x || fieldLearn.pos.y !== p.y) { fieldLearn.pos = { x: p.x, y: p.y }; fieldLearn.moveAt = now; }
       if (fieldLearn.hp != null && fieldLearn.hp - v.hp >= v.maxHp * 0.06 && now - fieldLearn.moveAt < 2500) {
         const tile = tileAt(p.x, p.y, p.z), d = defs();
-        for (const it of tile?.items || []) {
+        // Con un monstruo cerca el daño es suyo, no de la casilla: no se aprende nada.
+        let near = false;
+        try { for (const c of window.__omloMapTranslator?.getCreatures?.() || []) { const cp = c.pos ? { x: c.pos[0], y: c.pos[1], z: c.pos[2] } : (c.position || c); if (cp && cp.z === p.z && !(cp.x === p.x && cp.y === p.y) && Math.max(Math.abs(cp.x - p.x), Math.abs(cp.y - p.y)) <= 4) { near = true; break; } } } catch (_) { near = true; }
+        for (const it of (near ? [] : (tile?.items || []))) {
           const id = it.typeId, f = d?.get(id), g = datDef(id);
           if (f?.isGround || g?.isGround || f?.isUnpassable || g?.isUnpassable || g?.isContainer || g?.isLiquidPool || g?.isPickupable || fieldIds.has(id)) continue;
+          const cn = (fieldLearn.cand || (fieldLearn.cand = new Map())); cn.set(id, (cn.get(id) || 0) + 1);
+          if (cn.get(id) < 3) continue;   // tiene que hacer daño 3 veces, sin monstruos cerca
           fieldIds.add(id); fieldLearn.learned.push(id);
-          try { localStorage.setItem('omlo.fieldIds.v1', JSON.stringify([...fieldIds].filter(x => !FIELD_SEED.includes(x)))); } catch (_) {}
+          try { localStorage.setItem('omlo.fieldIds.v2', JSON.stringify([...fieldIds].filter(x => !FIELD_SEED.includes(x)))); } catch (_) {}
           logLines.push(new Date().toLocaleTimeString() + '  Aprendí un campo de daño: objeto ' + id);
         }
       }
