@@ -1,5 +1,5 @@
 {
- "enviado": "2026-12-11T05:57:41.946Z",
+ "enviado": "2026-12-11T06:02:41.965Z",
  "motivo": "auto: 14 errores nuevos",
  "resumen": {
   "version": "3.2.4",
@@ -85,38 +85,6 @@
     }
    ],
    "ultimosAgregados": [
-    {
-     "h": "02:42:12",
-     "op": 107,
-     "x": 2,
-     "y": -6,
-     "z": 9,
-     "i": 1,
-     "id": 99,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "02:42:50",
-     "x": 9,
-     "y": -7,
-     "z": 8,
-     "id": 97,
-     "ex": 0,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "02:43:31",
-     "op": 107,
-     "x": 1,
-     "y": 2,
-     "z": 8,
-     "i": 2,
-     "id": 99,
-     "st": false,
-     "liq": false
-    },
     {
      "h": "02:43:34",
      "op": 107,
@@ -295,6 +263,37 @@
      "ex": 0,
      "st": false,
      "liq": false
+    },
+    {
+     "h": "02:58:21",
+     "x": 7,
+     "y": -7,
+     "z": 8,
+     "id": 99,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "02:59:04",
+     "op": 107,
+     "x": 2,
+     "y": -6,
+     "z": 9,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "03:00:40",
+     "x": 6,
+     "y": -7,
+     "z": 8,
+     "id": 99,
+     "ex": 0,
+     "st": false,
+     "liq": false
     }
    ],
    "tramasLanza": [
@@ -378,7 +377,7 @@
    ]
   },
   "comida": {
-   "segundos": 531,
+   "segundos": 231,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -642,14 +641,14 @@
      {
       "w": 0,
       "s": 1,
-      "id": 3349,
-      "fp": "y9qylu:378"
+      "id": 3446,
+      "fp": "1q58oop:328"
      },
      {
       "w": 0,
       "s": 2,
-      "id": 3446,
-      "fp": "risa1d:463"
+      "id": 3349,
+      "fp": "y9qylu:378"
      },
      {
       "w": 0,
@@ -660,42 +659,48 @@
      {
       "w": 0,
       "s": 4,
+      "id": 3446,
+      "fp": "risa1d:463"
+     },
+     {
+      "w": 0,
+      "s": 5,
       "id": 3447,
       "fp": "10h62qq:468"
      },
      {
       "w": 0,
-      "s": 5,
+      "s": 6,
       "id": 3350,
       "fp": "kc9681:248"
      },
      {
       "w": 0,
-      "s": 6,
+      "s": 7,
       "id": 3031,
       "fp": "q0jvf4:408"
      },
      {
       "w": 0,
-      "s": 7,
+      "s": 8,
       "id": 3457,
       "fp": "1vfnhuv:242"
      },
      {
       "w": 0,
-      "s": 8,
+      "s": 9,
       "id": null,
       "fp": "2sol5u:72"
      },
      {
       "w": 0,
-      "s": 9,
+      "s": 10,
       "id": 3003,
       "fp": "1u16wu9:505"
      },
      {
       "w": 0,
-      "s": 10,
+      "s": 11,
       "id": 2870,
       "fp": "1dq8hu:592"
      }
@@ -705,13 +710,13 @@
     "activo": true,
     "tecla": "F9",
     "umbral": 500,
-    "segundos": 531,
-    "pulsaciones": 15,
-    "fallos": 0,
-    "nota": "Food ok",
-    "metodo": "casillero",
+    "segundos": 231,
+    "pulsaciones": 21,
+    "fallos": 6,
+    "nota": "esperando reintento",
+    "metodo": "tecla",
     "casilleroEncontrado": true,
-    "textoFood": "08:51",
+    "textoFood": "03:51",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -991,12 +996,12 @@
     "state": {
      "health": 335,
      "maxHealth": 335,
-     "mana": 162,
-     "maxMana": 258,
+     "mana": 201,
+     "maxMana": 259,
      "level": 23,
      "magicLevel": 9,
      "experience": 166182,
-     "capacity": 116
+     "capacity": 112
     },
     "player": {
      "id": 6254
@@ -1013,10 +1018,10 @@
    "vitales": {
     "hp": 335,
     "maxHp": 335,
-    "mana": 162,
+    "mana": 201,
     "maxMana": 260,
     "hpPercent": 100,
-    "manaPercent": 62.30769230769231,
+    "manaPercent": 77.3076923076923,
     "fuenteMax": "barra de la pantalla"
    },
    "acciones": [
@@ -1057,7 +1062,7 @@
    "idsBarra": [
     "sidebar-manager-left=",
     "sidebar-manager-right=",
-    "skill-mana=162",
+    "skill-mana=201",
     "btn-managecontainers=",
     "bb-manage=",
     "omlo-heal-mana-0=",
@@ -1078,8 +1083,8 @@
   "descansoMana": {
    "activo": true,
    "descansando": false,
-   "mana": 62.30769230769231,
-   "nota": "mana 62%: ok",
+   "mana": 77.3076923076923,
+   "nota": "mana 77%: ok",
    "descansos": 3,
    "bajo": 20,
    "retomar": 50
@@ -1114,12 +1119,13 @@
    "attempts": 0,
    "casts": 0,
    "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
-   "mana": 162,
+   "mana": 201,
    "manaMax": 260,
-   "comida": 531,
+   "comida": 231,
    "manoVacia": false,
    "blankRune": false,
    "mochilaIds": [
+    3446,
     3446,
     3349,
     3446,
