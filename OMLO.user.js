@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.45.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.46.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.45.0
+// @version      5.46.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -130,7 +130,7 @@
         lootUI:{loot:document.getElementById('omc-loot')?.checked??null,caminar:document.getElementById('omc-walk')?.checked??null,maestro:window.__omloMaster?.status?.()?.apagado??null,presencia:window.__omloPresence?.status?.()?.active??null},
         vigilante:(()=>{try{return window.__omloWatch?.status?.()}catch(e){return String(e)}})(),
         apilablesAprendidos:(()=>{try{const m=window.__omloMapTranslator?.status?.();return {n:m?.stackLearned||0,ids:JSON.parse(localStorage.getItem('omlo.stackIds.v1')||'[]')}}catch(e){return String(e)}})(),
-        combate:{ignorados:(()=>{try{return window.__omloCombat?.ignorados?.()}catch(_){return null}})(),historial:k.historial,ataque:k.attack,loot:k.loot,lootMode:k.lootMode,lootKey:k.lootKey,lootWalk:k.lootWalk,cuerpos:k.corpses,estado:k.status,ultimoLoot:k.lastNativeLoot,monstruos:k.monsters,objetivo:k.target,recuperaciones:k.recoveries,spearOn:k.spearOn},
+        combate:{intentos:(()=>{try{return window.__omloCombat?.intentos?.()}catch(_){return null}})(),ignorados:(()=>{try{return window.__omloCombat?.ignorados?.()}catch(_){return null}})(),historial:k.historial,ataque:k.attack,loot:k.loot,lootMode:k.lootMode,lootKey:k.lootKey,lootWalk:k.lootWalk,cuerpos:k.corpses,estado:k.status,ultimoLoot:k.lastNativeLoot,monstruos:k.monsters,objetivo:k.target,recuperaciones:k.recoveries,spearOn:k.spearOn},
         curacion:(()=>{try{return window.__omloAutoHealDiag?.()}catch(e){return String(e)}})(),descansoMana:(()=>{try{return window.__omloManaRest?.status?.()}catch(e){return String(e)}})(),alarmaVida:(()=>{try{return window.__omloLowHp?.status?.()}catch(e){return String(e)}})(),runas:(()=>{try{return window.__omloRuneDiag?.()}catch(e){return String(e)}})(),
         mapa:buildMapDump(),fallosJS:faults.slice(-8)};}catch(e){return String(e);}}
   window.__omloBuildResumen = () => buildResumen();
@@ -11874,6 +11874,7 @@ window.__omloNativeFollowDiagnostics = () => ({
     // El servidor a veces tarda en confirmar el ataque: se espera hasta ~1 s antes de darlo por fallido.
     for(let i=0;i<7&&r.ok&&!((window.__omloAttackWire?.seq||0)>sentBefore)&&!attackingInBattleList();i++)await input.wait(130);
     const sent=window.__omloAttackWire;
+    try{const pp=input.playerPos?.();(st.atkLog||(st.atkLog=[])).push({h:new Date().toTimeString().slice(0,8),m:m.name,d:pp?Math.max(Math.abs(m.x-pp.x),Math.abs(m.y-pp.y)):null,ok:!!r.ok,op:(r.options||[]).slice(0,5),wire:!!(sent&&sent.seq>sentBefore),mismo:!!(sent&&sent.id===m.id),lista:attackingInBattleList()});if(st.atkLog.length>20)st.atkLog.shift();}catch(_){}
     if(r.ok&&!((sent&&sent.seq>sentBefore&&sent.id===m.id)||(attackingInBattleList()&&!(sent&&sent.seq>sentBefore)))){
       st.target=null;st.nextAttack=Date.now()+1200;noteBadAttack(m);
       say('Attack no enviado al objetivo; se reintentará.');return;
@@ -12470,6 +12471,7 @@ window.__omloNativeFollowDiagnostics = () => ({
   const loop=()=>{tick().catch(()=>{});};
   if(window.__omloBg)window.__omloBg.every(loop,450);else setInterval(loop,450);
   window.__omloCombat={config:cfg,
+    intentos:()=>st.atkLog||[],
     ignorados:()=>[...badAtk.entries()].filter(([,b])=>b.until>Date.now()).map(([id,b])=>({id,name:b.name,seg:Math.round((b.until-Date.now())/1000)})),
     spearDiag:()=>({pendientes:st.spPending||0,msg:st.spMsg||'',ids:[...spIds()],mano:cfg.spHand||5,fallos:st.spFail||0,registro:st.spLog||[],via:st.spVia||'',candidatos:st.spCand||[],aprendidos:cfg.spearIds||[],vistas:st.spSeen||0,tapadas:st.spCovered||0,ocupadas:st.spOcc||0,aparecidas:st.spAppeared||[],pilas:st.spStacks||[],aprendido:(()=>{try{return I().learned?I().learned():null;}catch(_){return null;}})(),ignoradas:Object.keys(st.spSkip||{}).length,pausaHasta:st.spPauseUntil||0,lootWalk:cfg.lootWalk,chase:cfg.chase,modo:cfg.fightMode,monstruos:st.monsters.length}),
     setAttackKey:k=>{k=String(k||'').trim().toUpperCase();cfg.attackKey=k;cfg.method=k?'hotkey':'menu';st.keyFails=0;st.keyPressedAt=0;st.target=null;st.nextAttack=0;save();if(root){const a=root.querySelector('#omc-key'),b=root.querySelector('#omc-method');if(a)a.value=k;if(b)b.value=cfg.method;}},
@@ -13957,7 +13959,8 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     }
     // Descansando se sigue atacando (solo con el arma, sin gastar mana en magias) pero sin moverse: así no se juntan criaturas.
     window.__omloNoSpell = true;
-    if (c && st.saved?.attack && !c.config.attack) c.setAttack(true);
+    let mOff = false; try { mOff = !!window.__omloMaster?.status?.().apagado; } catch (_) {}
+    if (c && st.saved?.attack && !c.config.attack && !mOff) c.setAttack(true);
     st.note = 'Descansando: mana ' + v.manaPercent.toFixed(0) + '% (vuelvo al ' + cfg.resume + '%)';
     if (v.manaPercent >= cfg.resume) endRest();
   }
