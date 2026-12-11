@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.44.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.45.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.44.0
+// @version      5.45.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -11659,7 +11659,10 @@ window.__omloNativeFollowDiagnostics = () => ({
   function creatureObj(id){try{const gc=window.gameClient,w=gc?.world;return w?.activeCreatures?.get?.(id)||w?.activeCreatures?.[id]||w?.getCreature?.(id)||gc?.creatures?.get?.(id)||null;}catch(_){return null;}}
   function isNpcId(id){const c=creatureObj(id);if(!c)return false;try{return c.type===2||c.isNpc===true||c.npc===true||/npc/i.test(String(c.constructor?.name||''));}catch(_){return false;}}
   const isBadTarget=id=>{const b=badAtk.get(id);return !!b&&b.until>Date.now();};
-  function noteBadAttack(m){const b=badAtk.get(m.id)||{n:0,until:0,name:m.name};b.n++;if(b.n>=3){b.until=Date.now()+120000;b.n=0;say('Ignoro a '+(m.name||'ese objetivo')+': no se pudo atacar (¿NPC o atrapado?).');}badAtk.set(m.id,b);}
+  function noteBadAttack(m){const b=badAtk.get(m.id)||{n:0,until:0,name:m.name};
+    // Un monstruo pegado a mi nunca se ignora (es el que me esta golpeando): se sigue intentando atacarlo.
+    try{const pp=I()?.playerPos();if(pp&&m&&Math.max(Math.abs(m.x-pp.x),Math.abs(m.y-pp.y))<=1&&m.z===pp.z){b.n=0;badAtk.set(m.id,b);return;}}catch(_){}
+    b.n++;if(b.n>=3){b.until=Date.now()+120000;b.n=0;say('Ignoro a '+(m.name||'ese objetivo')+': no se pudo atacar (¿NPC o atrapado?).');}badAtk.set(m.id,b);}
   // ¿Hay una pared entre yo y el monstruo? (atrapado/inalcanzable): se prefiere uno que sí se ve libre.
   function blockedLine(a,b){
     try{
@@ -11868,8 +11871,10 @@ window.__omloNativeFollowDiagnostics = () => ({
       return input.menuAction({x:m.x,y:m.y,z:m.z},/^(attack|atacar)$/i);
     });
     await input.wait(180);
+    // El servidor a veces tarda en confirmar el ataque: se espera hasta ~1 s antes de darlo por fallido.
+    for(let i=0;i<7&&r.ok&&!((window.__omloAttackWire?.seq||0)>sentBefore)&&!attackingInBattleList();i++)await input.wait(130);
     const sent=window.__omloAttackWire;
-    if(r.ok&&!(sent&&sent.seq>sentBefore&&sent.id===m.id)){
+    if(r.ok&&!((sent&&sent.seq>sentBefore&&sent.id===m.id)||(attackingInBattleList()&&!(sent&&sent.seq>sentBefore)))){
       st.target=null;st.nextAttack=Date.now()+1200;noteBadAttack(m);
       say('Attack no enviado al objetivo; se reintentará.');return;
     }
