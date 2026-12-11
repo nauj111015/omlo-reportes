@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.42.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.43.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.42.0
+// @version      5.43.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -128,6 +128,8 @@
         peligro:(()=>{try{return window.__omloDanger?.status?.();}catch(e){return String(e);}})(),
         camposDano:(()=>{try{return {ids:[...window.__omloFieldIds||[]]};}catch(e){return String(e);}})(),
         lootUI:{loot:document.getElementById('omc-loot')?.checked??null,caminar:document.getElementById('omc-walk')?.checked??null,maestro:window.__omloMaster?.status?.()?.apagado??null,presencia:window.__omloPresence?.status?.()?.active??null},
+        vigilante:(()=>{try{return window.__omloWatch?.status?.()}catch(e){return String(e)}})(),
+        apilablesAprendidos:(()=>{try{const m=window.__omloMapTranslator?.status?.();return {n:m?.stackLearned||0,ids:JSON.parse(localStorage.getItem('omlo.stackIds.v1')||'[]')}}catch(e){return String(e)}})(),
         combate:{ignorados:(()=>{try{return window.__omloCombat?.ignorados?.()}catch(_){return null}})(),historial:k.historial,ataque:k.attack,loot:k.loot,lootMode:k.lootMode,lootKey:k.lootKey,lootWalk:k.lootWalk,cuerpos:k.corpses,estado:k.status,ultimoLoot:k.lastNativeLoot,monstruos:k.monsters,objetivo:k.target,recuperaciones:k.recoveries,spearOn:k.spearOn},
         curacion:(()=>{try{return window.__omloAutoHealDiag?.()}catch(e){return String(e)}})(),descansoMana:(()=>{try{return window.__omloManaRest?.status?.()}catch(e){return String(e)}})(),alarmaVida:(()=>{try{return window.__omloLowHp?.status?.()}catch(e){return String(e)}})(),runas:(()=>{try{return window.__omloRuneDiag?.()}catch(e){return String(e)}})(),
         mapa:buildMapDump(),fallosJS:faults.slice(-8)};}catch(e){return String(e);}}
@@ -351,7 +353,7 @@
     playerId: state.playerId, position: state.position ? {...state.position} : null,
     lastGoodPosition: state.lastGoodPosition ? {...state.lastGoodPosition} : null,
     floor: state.floor, tileCount: tiles.size, creatureCount: creatures.size,
-    definitions: definitions.size, lastMapAt: state.lastMapAt, lastPacketAt: state.lastPacketAt,
+    stackLearned: state.stackLearned||0, definitions: definitions.size, lastMapAt: state.lastMapAt, lastPacketAt: state.lastPacketAt,
     rejectSamples: state.rejectSamples||{}, fullSamples: state.fullSamples||[], extLevel: state.extLevel, lastLootResponse: state.lastLootResponse ? { ...state.lastLootResponse } : null,
     mapReady: isValidWorldPosition(state.position) && tiles.size > 0,
   });
@@ -370,7 +372,7 @@
     const d=definitions.get(id) || {};
     let count=1;
     if (state.noCount) return count;   // reintento de casilla (ext 51+): sin byte de cantidad
-    if (d.isStackable) count=r.u8();
+    if (d.isStackable || state.forceCount || (state.extraStack && state.extraStack.has(id))) count=r.u8();
     if (d.isLiquidPool) count=r.u8();
     if (d.isFluidContainer) count=r.u8();
     return count;
@@ -424,15 +426,32 @@
   function readTile(r, x, y, z, skipState, tileMap, creatureMap, extLevel) {
     if (extLevel<51 || skipState.count>0) return readTileCore(r,x,y,z,skipState,tileMap,creatureMap,extLevel);
     const p0=r.p;
-    for (const noCount of [false,true]) {
-      const tm=new Map(), cm=new Map(creatureMap); r.p=p0; skipState.count=0; state.noCount=noCount;
-      try {
-        readTileCore(r,x,y,z,skipState,tm,cm,extLevel); state.noCount=false;
-        for (const [k,v] of tm) tileMap.set(k,v);
-        for (const [k,v] of cm) creatureMap.set(k,v);
-        if (noCount) state.tileNoCount=(state.tileNoCount||0)+1;
-        return;
-      } catch (e) { state.noCount=false; if (noCount) throw e; }
+    // Una casilla se lee primero con la regla normal (cantidad solo en apilables del DAT). Si falla, sin bytes de cantidad.
+    // Si la lectura contiene 2+ objetos que el DAT no conoce (señal de desfase), se prueban tambien lecturas donde uno o dos
+    // objetos DESCONOCIDOS traen byte de cantidad (ej. 5901 con 30 unidades) y se queda la que deje menos objetos desconocidos.
+    const attempt=(noCount,fj,fk)=>{
+      const tm=new Map(), cm=new Map(creatureMap); r.p=p0; skipState.count=0; state.noCount=noCount; state.forceIdx=[fj,fk]; state.forced=null; state.unk=0;
+      try { readTileCore(r,x,y,z,skipState,tm,cm,extLevel); return {tm,cm,end:r.p,skip:skipState.count,unk:state.unk,forced:state.forced,noCount}; }
+      catch(e) { return {err:e}; }
+      finally { state.noCount=false; state.forceIdx=null; }
+    };
+    let best=attempt(false,null,null); if (best.err) { const e0=best.err; best=attempt(true,null,null); if (best.err) { r.p=p0; throw e0; } }
+    if (!best.noCount && best.unk>=2) {
+      for (let j=0;j<8&&best.unk>=2;j++) for (let k=j;k<8;k++) {
+        const t=attempt(false,j,k===j?null:k);
+        if (!t.err && t.unk<best.unk) { best=t; break; }
+      }
+    }
+    // reaplica la lectura elegida
+    r.p=best.end; skipState.count=best.skip;
+    for (const [k,v] of best.tm) tileMap.set(k,v);
+    for (const [k,v] of best.cm) creatureMap.set(k,v);
+    if (best.noCount) state.tileNoCount=(state.tileNoCount||0)+1;
+    if (best.forced && best.forced.length) {
+      const es=state.extraStack||(state.extraStack=new Set((()=>{try{return JSON.parse(localStorage.getItem('omlo.stackIds.v1')||'[]');}catch(_){return [];}})()));
+      for (const id of best.forced) es.add(id);
+      try { localStorage.setItem('omlo.stackIds.v1',JSON.stringify([...es].slice(-200))); } catch(_) {}
+      state.stackLearned=(state.stackLearned||0)+best.forced.length;
     }
   }
   function readTileCore(r, x, y, z, skipState, tileMap, creatureMap, extLevel) {
@@ -451,7 +470,10 @@
       } else {
         // ext 51+: si el campo extra viene distinto de 0 reemplaza al byte de cantidad (datos reales del servidor)
         const prevNC=state.noCount; if (extLevel>=51 && exv!==0) state.noCount=true;
-        let cnt; try { cnt=readThingCount(r,id); } finally { state.noCount=prevNC; }
+        const unkId=!definitions.has(id) && !(state.extraStack&&state.extraStack.has(id)); if (unkId) state.unk=(state.unk||0)+1;
+        const fi=state.forceIdx, wantForce=!!(fi && (fi[0]===n || fi[1]===n) && exv===0 && unkId);
+        let cnt; try { state.forceCount=wantForce; cnt=readThingCount(r,id); } finally { state.noCount=prevNC; state.forceCount=false; }
+        if (wantForce) (state.forced||(state.forced=[])).push(id);
         const item={typeId:id,count:exv||cnt};
         tile.order.push({kind:"item",value:item});
       }
@@ -467,7 +489,7 @@
   }
   // Aprendizaje de largos: un opcode desconocido que aparece al FINAL de la trama con siempre los mismos bytes detras
   // es de largo fijo. Tras verlo varias veces se aprende (se guarda) y se salta en cualquier posicion de la trama.
-  const KNOWN_OPS = new Set([6,10,20,30,50,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,120,121,122,123,130,131,132,133,134,140,141,142,143,144,145,146,160,161,162,163,170,172,180,181,190,191,210,211,212,218,220,221,222,223,224,225,226,230,232,233,234,235,240,242,243,244,245,246,248,249,250,251,252,253,254]);
+  const KNOWN_OPS = new Set([6,10,20,21,30,50,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,120,121,122,123,130,131,132,133,134,140,141,142,143,144,145,146,160,161,162,163,170,172,180,181,190,191,210,211,212,218,220,221,222,223,224,225,226,230,232,233,234,235,240,242,243,244,245,246,248,249,250,251,252,253,254]);
   const opLenObs = (() => { try { return JSON.parse(localStorage.getItem('omlo.opObs.v1') || '{}') || {}; } catch (_) { return {}; } })();
   function learnOpLen(r, op) {
     const key = state.extLevel + ':' + op;
@@ -759,6 +781,7 @@
             if (r.remaining>=3 && (r.remaining===3 || KNOWN_OPS.has(r.b[r.p+3]))) { r.skip(3); break; }
             resyncToMap(r,bytes,op); break;
           }
+          case 21: r.str(); break; // ext 52: mensaje del servidor (u16 largo + texto), ej. aviso de cuenta Premium
           case 146: r.skip(5); break; // ext 52: id(u32)+valor(u8), tras un tile
           case 6: { resyncToMap(r,bytes,6); break; } // ext 52: lista de magias antes del mapa
           case 249: { // Primibia zCe: loot result (string, u8 count, entries: u16 typeId/u8 amount/u8 category)
@@ -12957,6 +12980,8 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     try { const cb = window.__omloCombat; if (cb?.config?.spearOn && cb.config.spearWeapon && Number(cb.config.spearWeapon.itemId) === Number(row.itemId)) return false; } catch (_) {}   // no tirar la munición que se está entrenando
     if (entry.itemId) {   // con itemId conocido: el id debe coincidir Y el dibujo de la casilla también (evita arrastrar otra cosa si la mochila se corre)
       if (Number(row.itemId) !== entry.itemId) return false;
+      // Objetos que se apilan (gusanos, carne, jamon, bolts...): el dibujo lleva el numero de unidades y cambia, asi que se decide solo por el id.
+      try { const df = window.__omloMapTranslator?.definitions?.get?.(entry.itemId); if (entry.stack || (df && df.isStackable) || Number(row.count) > 1) return true; } catch (_) {}
       const hs = (entry.fps || []).map(f => String(f).split(':')[0]);
       if (!hs.length || !el) return true;
       const fp = I().fingerprint(el);
@@ -12990,7 +13015,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     if (!fp && !itemId) { st.note = 'no pude reconocer ese objeto'; return false; }
     const ex = cfg.items.find(e => (itemId && e.itemId === itemId) || (fp && (e.fps || []).includes(fp)));
     if (ex) { st.note = 'ya estaba en la lista'; return true; }
-    cfg.items.push({ itemId, name: input.nameOf(row) || '', fps: fp ? [fp] : [], thumb: thumbOf(el) });
+    cfg.items.push({ itemId, name: input.nameOf(row) || '', fps: fp ? [fp] : [], thumb: thumbOf(el), stack: Number(row.count) > 1 || !!(window.__omloMapTranslator?.definitions?.get?.(itemId)?.isStackable) });
     save(); st.note = 'objeto agregado'; chipSig = ''; return true;
   }
 
@@ -13238,6 +13263,42 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   setInterval(mount, 1000);
   mount();
   window.__omloMaster = { off: offAll, restore, status: () => ({ apagado: !!saved, guardado: saved }) };
+})();
+// OMLO — Vigilante de apagados: anota cuando una funcion pasa de encendida a apagada (y si la pantalla estaba oculta) para el reporte.
+(() => {
+  'use strict';
+  const log = [], vis = [];
+  const hh = () => new Date().toTimeString().slice(0, 8);
+  let lastHide = 0, lastShow = 0;
+  const pushVis = ev => { vis.push({ h: hh(), ev, oculta: document.hidden }); if (vis.length > 30) vis.shift(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) lastHide = Date.now(); else lastShow = Date.now(); pushVis(document.hidden ? 'oculta' : 'visible'); });
+  window.addEventListener('pagehide', () => { lastHide = Date.now(); pushVis('pagehide'); });
+  window.addEventListener('pageshow', () => pushVis('pageshow'));
+  window.addEventListener('focus', () => pushVis('focus'));
+  window.addEventListener('blur', () => pushVis('blur'));
+  const probes = {
+    explorador: () => !!window.__omloExplorer?.status?.().running,
+    ataque: () => !!window.__omloCombat?.config?.attack,
+    loot: () => !!window.__omloCombat?.config?.loot,
+    autoDrop: () => !!window.__omloAutoDrop?.cfg?.enabled,
+    autoEat: () => !!window.__omloAutoEat?.cfg?.enabled,
+    paladin: () => !!window.__omloPaladin?.cfg?.enabled
+  };
+  const prev = {};
+  setInterval(() => {
+    for (const [k, f] of Object.entries(probes)) {
+      let v; try { v = f(); } catch (_) { continue; }
+      if (prev[k] !== undefined && prev[k] !== v) {
+        const now = Date.now();
+        let alerta = ''; try { alerta = window.__omloAutoDrop?.status?.().alerta || ''; } catch (_) {}
+        let maestro = null; try { maestro = !!window.__omloMaster?.status?.().apagado; } catch (_) {}
+        log.push({ h: hh(), que: k, ahora: v ? 'ENCENDIDO' : 'APAGADO', oculta: document.hidden, haceOcultar_s: lastHide ? Math.round((now - lastHide) / 1000) : null, haceMostrar_s: lastShow ? Math.round((now - lastShow) / 1000) : null, maestroOff: maestro, alertaDrop: alerta });
+        if (log.length > 40) log.shift();
+      }
+      prev[k] = v;
+    }
+  }, 400);
+  window.__omloWatch = { status: () => ({ apagados: log.slice(-25), pantalla: vis.slice(-20), ocultaAhora: document.hidden }) };
 })();
 
 
