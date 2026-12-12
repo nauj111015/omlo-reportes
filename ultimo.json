@@ -1,5 +1,5 @@
 {
- "enviado": "2026-12-12T03:49:24.164Z",
+ "enviado": "2026-12-12T03:54:29.160Z",
  "motivo": "auto: 3 errores nuevos",
  "resumen": {
   "version": "3.2.4",
@@ -420,15 +420,15 @@
    "pantalla": {
     "activo": true,
     "soportado": true,
-    "nota": "pantalla fija encendida",
-    "intentos": 13,
-    "logrados": 13,
-    "bloqueado": true
+    "nota": "pantalla no visible",
+    "intentos": 14,
+    "logrados": 14,
+    "bloqueado": false
    },
    "presencia": {
     "active": false,
     "muted": false,
-    "beeps": 0,
+    "beeps": 1,
     "savedPaused": null
    },
    "paladin": {
@@ -791,7 +791,7 @@
      }
     ],
     "alerta": "",
-    "nota": "abre la mochila",
+    "nota": "pantalla no visible: espero",
     "enMochila": []
    },
    "autoEatTecla": {
@@ -811,88 +811,88 @@
   },
   "explorador": {
    "activo": true,
-   "pasos": 1362,
+   "pasos": 1574,
    "espera": "",
-   "atasco": 1,
+   "atasco": 0,
    "evitarRaras": true,
    "plan": {
     "nodes": 0,
-    "wall": 17,
+    "wall": 10,
     "rare": 0,
     "empty": 0,
-    "blocked": 1,
+    "blocked": 2,
     "creature": 1
    },
    "peligros": 0,
    "visitadas": 1,
    "destino": {
-    "x": 32531,
-    "y": 31984,
+    "x": 32535,
+    "y": 31990,
     "z": 10
    },
    "tiposInseguros": [],
    "casillasPeligro": 0,
    "log": [
-    "00:48:24  Explorando hacia 32531, 31984 · faltan 6 casillas · teclas",
-    "00:48:26  Casilla bloqueada 32532,31988: se busca otro camino.",
-    "00:48:26  Meta nueva 32535,31990 (a 6 pasos, estoy en 32531,31988)",
-    "00:48:26  Explorando hacia 32535, 31990 · faltan 6 casillas · teclas",
-    "00:48:28  Casilla bloqueada 32531,31989: se busca otro camino.",
-    "00:48:28  Exploración completa. Reiniciando en 3 s…",
-    "00:48:31  Vaivén detectado cerca de 32531,31988: se bloquea 32531,31987 y la meta 32531,31984.",
-    "00:48:32  Explorando hacia 32535, 31990 · faltan 6 casillas · teclas",
-    "00:48:34  Casilla bloqueada 32532,31988: se busca otro camino.",
-    "00:48:36  Casilla bloqueada 32531,31989: se busca otro camino.",
-    "00:48:36  Exploración completa. Reiniciando en 3 s…",
-    "00:48:39  Meta nueva 32531,31984 (a 4 pasos, estoy en 32531,31988)",
-    "00:48:39  Explorando hacia 32531, 31984 · faltan 4 casillas · teclas",
-    "00:48:41  Casilla bloqueada 32531,31987: se busca otro camino.",
-    "00:48:41  Explorando hacia 32531, 31984 · faltan 6 casillas · teclas",
-    "00:48:43  Casilla bloqueada 32532,31988: se busca otro camino.",
-    "00:48:43  Meta nueva 32535,31990 (a 6 pasos, estoy en 32531,31988)",
-    "00:48:43  Explorando hacia 32535, 31990 · faltan 6 casillas · teclas",
-    "00:48:45  Casilla bloqueada 32531,31989: se busca otro camino.",
-    "00:48:45  Exploración completa. Reiniciando en 3 s…",
-    "00:48:48  Meta nueva 32531,31984 (a 4 pasos, estoy en 32531,31988)",
-    "00:48:48  Explorando hacia 32531, 31984 · faltan 4 casillas · teclas",
-    "00:48:50  Casilla bloqueada 32531,31987: se busca otro camino.",
-    "00:48:50  Explorando hacia 32531, 31984 · faltan 6 casillas · teclas",
-    "00:48:52  Casilla bloqueada 32532,31988: se busca otro camino.",
-    "00:48:52  Meta nueva 32535,31990 (a 6 pasos, estoy en 32531,31988)",
-    "00:48:52  Explorando hacia 32535, 31990 · faltan 6 casillas · teclas",
-    "00:48:53  Casilla bloqueada 32531,31989: se busca otro camino.",
-    "00:48:54  Exploración completa. Reiniciando en 3 s…",
-    "00:48:57  Meta nueva 32531,31984 (a 4 pasos, estoy en 32531,31988)",
-    "00:48:57  Explorando hacia 32531, 31984 · faltan 4 casillas · teclas",
-    "00:48:58  Casilla bloqueada 32531,31987: se busca otro camino.",
-    "00:48:58  Explorando hacia 32531, 31984 · faltan 6 casillas · teclas",
-    "00:49:00  Casilla bloqueada 32532,31988: se busca otro camino.",
-    "00:49:00  Meta nueva 32535,31990 (a 6 pasos, estoy en 32531,31988)",
-    "00:49:00  Explorando hacia 32535, 31990 · faltan 6 casillas · teclas",
-    "00:49:02  Casilla bloqueada 32531,31989: se busca otro camino.",
-    "00:49:02  Exploración completa. Reiniciando en 3 s…",
-    "00:49:05  Meta nueva 32531,31984 (a 4 pasos, estoy en 32531,31988)",
-    "00:49:05  Explorando hacia 32531, 31984 · faltan 4 casillas · teclas",
-    "00:49:07  Casilla bloqueada 32531,31987: se busca otro camino.",
-    "00:49:07  Explorando hacia 32531, 31984 · faltan 6 casillas · teclas",
-    "00:49:09  Casilla bloqueada 32532,31988: se busca otro camino.",
-    "00:49:09  Meta nueva 32535,31990 (a 6 pasos, estoy en 32531,31988)",
-    "00:49:09  Explorando hacia 32535, 31990 · faltan 6 casillas · teclas",
-    "00:49:11  Casilla bloqueada 32531,31989: se busca otro camino.",
-    "00:49:11  Exploración completa. Reiniciando en 3 s…",
-    "00:49:14  Meta nueva 32531,31984 (a 4 pasos, estoy en 32531,31988)",
-    "00:49:14  Explorando hacia 32531, 31984 · faltan 4 casillas · teclas",
-    "00:49:16  Casilla bloqueada 32531,31987: se busca otro camino.",
-    "00:49:16  Explorando hacia 32531, 31984 · faltan 6 casillas · teclas",
-    "00:49:17  Casilla bloqueada 32532,31988: se busca otro camino.",
-    "00:49:17  Meta nueva 32535,31990 (a 6 pasos, estoy en 32531,31988)",
-    "00:49:17  Explorando hacia 32535, 31990 · faltan 6 casillas · teclas",
-    "00:49:19  Casilla bloqueada 32531,31989: se busca otro camino.",
-    "00:49:19  Autorreparación: se olvidó lo aprendido ({\"nodes\":1,\"wall\":1,\"rare\":0,\"empty\":0,\"blocked\":3}) y se reintenta.",
-    "00:49:20  Meta nueva 32531,31984 (a 4 pasos, estoy en 32531,31988)",
-    "00:49:20  Explorando hacia 32531, 31984 · faltan 4 casillas · teclas",
-    "00:49:22  Casilla bloqueada 32531,31987: se busca otro camino.",
-    "00:49:22  Explorando hacia 32531, 31984 · faltan 6 casillas · teclas"
+    "00:53:28  Explorando hacia 32531, 31984 · faltan 4 casillas · teclas",
+    "00:53:30  Casilla bloqueada 32531,31987: se busca otro camino.",
+    "00:53:30  Explorando hacia 32531, 31984 · faltan 6 casillas · teclas",
+    "00:53:32  Casilla bloqueada 32532,31988: se busca otro camino.",
+    "00:53:32  Meta nueva 32535,31990 (a 6 pasos, estoy en 32531,31988)",
+    "00:53:32  Explorando hacia 32535, 31990 · faltan 6 casillas · teclas",
+    "00:53:34  Casilla bloqueada 32531,31989: se busca otro camino.",
+    "00:53:34  Exploración completa. Reiniciando en 3 s…",
+    "00:53:37  Meta nueva 32531,31984 (a 4 pasos, estoy en 32531,31988)",
+    "00:53:37  Explorando hacia 32531, 31984 · faltan 4 casillas · teclas",
+    "00:53:39  Casilla bloqueada 32531,31987: se busca otro camino.",
+    "00:53:39  Explorando hacia 32531, 31984 · faltan 6 casillas · teclas",
+    "00:53:41  En espera: control de presencia: resuélvelo tú",
+    "00:53:41  En espera: control de presencia: resuélvelo tú. Continúa sola al terminar.",
+    "00:53:47  Reanudado tras: control de presencia: resuélvelo tú",
+    "00:53:47  Explorando hacia 32531, 31984 · faltan 6 casillas · teclas",
+    "00:53:48  Casilla bloqueada 32532,31988: se busca otro camino.",
+    "00:53:48  Meta nueva 32535,31990 (a 6 pasos, estoy en 32531,31988)",
+    "00:53:48  Explorando hacia 32535, 31990 · faltan 6 casillas · teclas",
+    "00:53:50  Casilla bloqueada 32531,31989: se busca otro camino.",
+    "00:53:50  Autorreparación: se olvidó lo aprendido ({\"nodes\":1,\"wall\":1,\"rare\":0,\"empty\":0,\"blocked\":3}) y se reintenta.",
+    "00:53:51  Meta nueva 32531,31984 (a 4 pasos, estoy en 32531,31988)",
+    "00:53:51  Explorando hacia 32531, 31984 · faltan 4 casillas · teclas",
+    "00:53:53  Casilla bloqueada 32531,31987: se busca otro camino.",
+    "00:53:53  Explorando hacia 32531, 31984 · faltan 6 casillas · teclas",
+    "00:53:55  Casilla bloqueada 32532,31988: se busca otro camino.",
+    "00:53:55  Meta nueva 32535,31990 (a 6 pasos, estoy en 32531,31988)",
+    "00:53:55  Explorando hacia 32535, 31990 · faltan 6 casillas · teclas",
+    "00:53:56  Casilla bloqueada 32531,31989: se busca otro camino.",
+    "00:53:56  Exploración completa. Reiniciando en 3 s…",
+    "00:53:59  Meta nueva 32531,31984 (a 4 pasos, estoy en 32531,31988)",
+    "00:53:59  Explorando hacia 32531, 31984 · faltan 4 casillas · teclas",
+    "00:54:01  Casilla bloqueada 32531,31987: se busca otro camino.",
+    "00:54:01  Explorando hacia 32531, 31984 · faltan 6 casillas · teclas",
+    "00:54:03  Casilla bloqueada 32532,31988: se busca otro camino.",
+    "00:54:03  Meta nueva 32535,31990 (a 6 pasos, estoy en 32531,31988)",
+    "00:54:03  Explorando hacia 32535, 31990 · faltan 6 casillas · teclas",
+    "00:54:05  Casilla bloqueada 32531,31989: se busca otro camino.",
+    "00:54:05  Exploración completa. Reiniciando en 3 s…",
+    "00:54:08  Meta nueva 32531,31984 (a 4 pasos, estoy en 32531,31988)",
+    "00:54:08  Explorando hacia 32531, 31984 · faltan 4 casillas · teclas",
+    "00:54:10  Casilla bloqueada 32531,31987: se busca otro camino.",
+    "00:54:10  Explorando hacia 32531, 31984 · faltan 6 casillas · teclas",
+    "00:54:12  Casilla bloqueada 32532,31988: se busca otro camino.",
+    "00:54:12  Meta nueva 32535,31990 (a 6 pasos, estoy en 32531,31988)",
+    "00:54:12  Explorando hacia 32535, 31990 · faltan 6 casillas · teclas",
+    "00:54:13  Casilla bloqueada 32531,31989: se busca otro camino.",
+    "00:54:13  Exploración completa. Reiniciando en 3 s…",
+    "00:54:16  Vaivén detectado cerca de 32531,31988: se bloquea 32531,31987 y la meta 32531,31984.",
+    "00:54:18  Explorando hacia 32535, 31990 · faltan 6 casillas · teclas",
+    "00:54:19  Casilla bloqueada 32532,31988: se busca otro camino.",
+    "00:54:21  Casilla bloqueada 32531,31989: se busca otro camino.",
+    "00:54:21  Exploración completa. Reiniciando en 3 s…",
+    "00:54:24  Meta nueva 32531,31984 (a 4 pasos, estoy en 32531,31988)",
+    "00:54:24  Explorando hacia 32531, 31984 · faltan 4 casillas · teclas",
+    "00:54:26  Casilla bloqueada 32531,31987: se busca otro camino.",
+    "00:54:26  Explorando hacia 32531, 31984 · faltan 6 casillas · teclas",
+    "00:54:28  Casilla bloqueada 32532,31988: se busca otro camino.",
+    "00:54:28  Meta nueva 32535,31990 (a 6 pasos, estoy en 32531,31988)",
+    "00:54:28  Explorando hacia 32535, 31990 · faltan 6 casillas · teclas"
    ]
   },
   "paneles": {
@@ -1090,24 +1090,49 @@
      "haceMostrar_s": null,
      "maestroOff": false,
      "alertaDrop": ""
+    },
+    {
+     "h": "00:53:41",
+     "que": "ataque",
+     "ahora": "APAGADO",
+     "oculta": false,
+     "haceOcultar_s": 1340,
+     "haceMostrar_s": 1340,
+     "maestroOff": false,
+     "alertaDrop": ""
+    },
+    {
+     "h": "00:53:41",
+     "que": "loot",
+     "ahora": "APAGADO",
+     "oculta": false,
+     "haceOcultar_s": 1340,
+     "haceMostrar_s": 1340,
+     "maestroOff": false,
+     "alertaDrop": ""
+    },
+    {
+     "h": "00:53:46",
+     "que": "ataque",
+     "ahora": "ENCENDIDO",
+     "oculta": false,
+     "haceOcultar_s": 1345,
+     "haceMostrar_s": 1345,
+     "maestroOff": false,
+     "alertaDrop": ""
+    },
+    {
+     "h": "00:53:46",
+     "que": "loot",
+     "ahora": "ENCENDIDO",
+     "oculta": false,
+     "haceOcultar_s": 1345,
+     "haceMostrar_s": 1345,
+     "maestroOff": false,
+     "alertaDrop": ""
     }
    ],
    "pantalla": [
-    {
-     "h": "00:12:35",
-     "ev": "pageshow",
-     "oculta": false
-    },
-    {
-     "h": "00:12:37",
-     "ev": "focus",
-     "oculta": false
-    },
-    {
-     "h": "00:13:05",
-     "ev": "oculta",
-     "oculta": true
-    },
     {
      "h": "00:13:05",
      "ev": "visible",
@@ -1192,9 +1217,24 @@
      "h": "00:31:21",
      "ev": "visible",
      "oculta": false
+    },
+    {
+     "h": "00:54:14",
+     "ev": "oculta",
+     "oculta": true
+    },
+    {
+     "h": "00:54:14",
+     "ev": "visible",
+     "oculta": false
+    },
+    {
+     "h": "00:54:16",
+     "ev": "oculta",
+     "oculta": true
     }
    ],
-   "ocultaAhora": false
+   "ocultaAhora": true
   },
   "apilablesAprendidos": {
    "n": 0,
@@ -1204,9 +1244,6 @@
    "intentos": [],
    "ignorados": [],
    "historial": [
-    "00:44:37 Loot: No loot.",
-    "00:44:38 Sin monstruos a 5 casillas.",
-    "00:45:00 tecla F1 → dwarf soldier",
     "00:45:00 1 monstruo cerca · tecla F1 → dwarf soldier",
     "00:45:01 1 monstruo cerca · atacando dwarf soldier",
     "00:45:10 Loot: tecla F8",
@@ -1233,7 +1270,10 @@
     "00:46:46 1 monstruo cerca · atacando dwarf soldier",
     "00:46:58 Loot: tecla F8",
     "00:47:01 Loot: You looted a white mushroom, 6 gold coins, 3 bolts, a bolt.",
-    "00:47:01 Sin monstruos a 5 casillas."
+    "00:47:01 Sin monstruos a 5 casillas.",
+    "00:53:41 Desactivado.",
+    "00:53:46 Activado.",
+    "00:53:46 Sin monstruos a 5 casillas."
    ],
    "ataque": true,
    "loot": true,
@@ -1401,7 +1441,7 @@
    "audio": "running",
    "bgAudio": "running",
    "sirena": "activo",
-   "sirenaUltimo": "nunca",
+   "sirenaUltimo": "ok 03:53:41",
    "huecosDeTick": 0,
    "mayorHuecoMs": 0,
    "huecosConPantallaOculta": 0,
