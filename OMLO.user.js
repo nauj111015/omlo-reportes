@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.51.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.51.1 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.51.0
+// @version      5.51.1
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -9129,7 +9129,7 @@ window.__omloNativeFollowDiagnostics = () => ({
       fe.addEventListener('change',()=>{sv();fluidStatus(fe.checked?'Activo; vigilando mana…':'Mana Fluid desactivado.');});
       fp.addEventListener('change',sv);fk.addEventListener('input',sv);fg.addEventListener('change',sv); }
     const enabled = $('omlo-percent-heal-enabled'); enabled.checked = !!config.heal.enabled;
-    config.heal.actions.forEach((a,i)=>{
+    config.heal.actions.slice(0,2).forEach((a,i)=>{   // 7.9.1: la tarjeta tiene 2 filas; el valor por defecto traía 3 y en una instalación limpia el error cortaba el resto (sin guardar ni curar)
       $(`omlo-heal-threshold-${i}`).value = String(a.threshold);
       $(`omlo-heal-mode-${i}`).value = a.mode === 'hotkey' ? 'hotkey' : 'spell';
       $(`omlo-heal-action-${i}`).value = String(a.action || '');
