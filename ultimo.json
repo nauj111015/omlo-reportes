@@ -1,6 +1,6 @@
 {
- "enviado": "2026-12-12T07:07:16.960Z",
- "motivo": "manual",
+ "enviado": "2026-12-12T07:09:26.403Z",
+ "motivo": "auto: 3 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 58,
@@ -20,14 +20,14 @@
    "desconocidos": 0
   },
   "mapLoads": 3,
-  "tiles": 5169,
+  "tiles": 3192,
   "posicion": {
-   "x": 32632,
-   "y": 31845,
+   "x": 32734,
+   "y": 31801,
    "z": 9
   },
   "erroresMapa": {
-   "parseErrors": 0,
+   "parseErrors": 2,
    "rechazados": 6,
    "porOpcode": {
     "1": 3,
@@ -393,8 +393,21 @@
      "hex": "8c232003400083247ff27c08752784247ff27c086c0100348c232003400085247ff37c08247ff27c081327de1b37004120726f74776f726d206c6f736573203420686974706f"
     }
    ],
-   "ultimoError": null,
-   "ultimos": []
+   "ultimoError": "zero item at 32722,31792,12",
+   "ultimos": [
+    {
+     "op": 190,
+     "at": 178,
+     "len": 396,
+     "hex": "6d 23 7f 4d 7d 07 02 24 7f 4d 7d 07 66 67 00 00 00 b6 11 00 00 00 ff ff ff 67 00 00 00 bd 11 00 00 00 ff ff ff 67 00 00 00 b3 11 00 00 00 ff ff ff 67 00 00 00 00 ff ff ff 67 00 00 00 00 ff ff ff 67 00 00 00 00 ff ff"
+    },
+    {
+     "op": 191,
+     "at": 154,
+     "len": 602,
+     "hex": "6d 29 7f 4d 7d 06 01 2a 7f 4d 7d 06 66 a3 11 00 00 00 ff ff ff a3 11 00 00 00 ff ff ff a3 11 00 00 00 ff ff ff a7 11 00 00 00 ff ff ff a6 11 00 00 00 ff ff ff ad 11 00 00 00 ff ff ff a3 11 00 00 00 ff ff ff b1 11 00"
+    }
+   ]
   },
   "comida": {
    "segundos": 0,
@@ -447,8 +460,8 @@
     "activo": true,
     "soportado": true,
     "nota": "pantalla fija encendida",
-    "intentos": 27,
-    "logrados": 26,
+    "intentos": 31,
+    "logrados": 30,
     "bloqueado": true
    },
    "presencia": {
@@ -1200,46 +1213,6 @@
    ],
    "pantalla": [
     {
-     "h": "03:56:28",
-     "ev": "oculta",
-     "oculta": true
-    },
-    {
-     "h": "03:56:28",
-     "ev": "visible",
-     "oculta": false
-    },
-    {
-     "h": "03:56:28",
-     "ev": "oculta",
-     "oculta": true
-    },
-    {
-     "h": "03:57:09",
-     "ev": "visible",
-     "oculta": false
-    },
-    {
-     "h": "03:57:10",
-     "ev": "oculta",
-     "oculta": true
-    },
-    {
-     "h": "03:57:10",
-     "ev": "visible",
-     "oculta": false
-    },
-    {
-     "h": "03:57:11",
-     "ev": "oculta",
-     "oculta": true
-    },
-    {
-     "h": "03:57:44",
-     "ev": "visible",
-     "oculta": false
-    },
-    {
      "h": "03:58:16",
      "ev": "oculta",
      "oculta": true
@@ -1296,6 +1269,46 @@
     },
     {
      "h": "04:06:39",
+     "ev": "visible",
+     "oculta": false
+    },
+    {
+     "h": "04:07:22",
+     "ev": "oculta",
+     "oculta": true
+    },
+    {
+     "h": "04:07:22",
+     "ev": "visible",
+     "oculta": false
+    },
+    {
+     "h": "04:07:22",
+     "ev": "oculta",
+     "oculta": true
+    },
+    {
+     "h": "04:07:51",
+     "ev": "visible",
+     "oculta": false
+    },
+    {
+     "h": "04:07:57",
+     "ev": "oculta",
+     "oculta": true
+    },
+    {
+     "h": "04:07:57",
+     "ev": "visible",
+     "oculta": false
+    },
+    {
+     "h": "04:07:58",
+     "ev": "oculta",
+     "oculta": true
+    },
+    {
+     "h": "04:08:35",
      "ev": "visible",
      "oculta": false
     }
@@ -1416,8 +1429,8 @@
     "noTrap": {
      "id": 6254,
      "pos": [
-      32632,
-      31845,
+      32734,
+      31801,
       9
      ]
     }
@@ -1546,14 +1559,14 @@
   },
   "mapa": {
    "pos": {
-    "x": 32632,
-    "y": 31845,
+    "x": 32734,
+    "y": 31801,
     "z": 9
    },
    "legend": "W/G=tabla vieja (pared/suelo), w/g=DAT real, ?=id desconocido, *C=criatura, .=sin dato",
    "rows": [
     ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . 1299Ww 408Gg+1295Ww 1295Ww 1295Ww 1295Ww 1295Ww 1298Ww . . . . . .",
+    ". . . . . . . . . . . . . . . . . . . . .",
     ". . . . . . . . . . . . . . . . . . . . .",
     ". . . . . . . . . . . . . . . . . . . . .",
     ". . . . . . . . . . . . . . . . . . . . .",
