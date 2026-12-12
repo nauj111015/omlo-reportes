@@ -1,6 +1,6 @@
 {
- "enviado": "2026-12-12T07:09:26.403Z",
- "motivo": "auto: 3 errores nuevos",
+ "enviado": "2026-12-12T07:14:26.406Z",
+ "motivo": "auto: 240 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 58,
@@ -11,30 +11,59 @@
    "usadosAprendidos": 0,
    "ok": 1,
    "ops": {
+    "0": 34,
     "1": 3,
     "6": 2,
+    "28": 1,
+    "60": 1,
+    "61": 1,
+    "62": 6,
+    "116": 1,
+    "153": 9,
     "200": 1,
+    "215": 1,
     "217": 2,
     "219": 2
    },
    "desconocidos": 0
   },
   "mapLoads": 3,
-  "tiles": 3192,
+  "tiles": 9341,
   "posicion": {
-   "x": 32734,
-   "y": 31801,
+   "x": 32740,
+   "y": 31651,
    "z": 9
   },
   "erroresMapa": {
-   "parseErrors": 2,
-   "rechazados": 6,
+   "parseErrors": 185,
+   "rechazados": 60,
    "porOpcode": {
+    "0": 34,
     "1": 3,
+    "28": 1,
+    "60": 1,
+    "61": 1,
+    "62": 6,
+    "116": 1,
+    "153": 9,
     "200": 1,
+    "215": 1,
     "217": 2
    },
    "muestrasRechazo": {
+    "0": {
+     "at": 392,
+     "len": 393,
+     "hex": "00 12 ff ff ff 3e 04 00 00 00 ff ff ff 68 04 00 00 3a 04 00 00 13 ff ff ff 69 11 00 00 12 ff ff ff 3e 04 00 00 00 ff ff ff 68 04 00 00 d0 12 00 00 13 ff ff ff 67 04 00 00 00 ff ff ff",
+     "marca": 60,
+     "trail": [
+      "109@0",
+      "101@12",
+      "105@357",
+      "0@367"
+     ],
+     "ini": "6d 6d 7f ce 7c 07 01 6d 7f cd 7c 07"
+    },
     "1": {
      "at": 10,
      "len": 11,
@@ -46,6 +75,80 @@
      ],
      "ini": "6a 87 7f a7 7c 08 f8 16 00 00 01"
     },
+    "28": {
+     "at": 1520,
+     "len": 1521,
+     "hex": "00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff",
+     "marca": 60,
+     "trail": [
+      "109@0",
+      "101@12",
+      "28@1021"
+     ],
+     "ini": "6d 58 7f c1 7c 07 02 58 7f c0 7c 07"
+    },
+    "60": {
+     "at": 760,
+     "len": 761,
+     "hex": "00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff",
+     "marca": 60,
+     "trail": [
+      "109@0",
+      "109@12",
+      "104@24",
+      "60@493"
+     ],
+     "ini": "6d 34 7f d1 7c 06 02 34 7f d0 7c 06"
+    },
+    "61": {
+     "at": 389,
+     "len": 390,
+     "hex": "ff 68 04 00 00 d0 12 00 00 00 ff ff ff 3e 04 00 00 0a ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 0b ff ff ff",
+     "marca": 60,
+     "trail": [
+      "245@0",
+      "109@1",
+      "104@13",
+      "61@246"
+     ],
+     "ini": "f5 6d 33 7f c0 7c 06 02 32 7f c0 7c"
+    },
+    "62": {
+     "at": 288,
+     "len": 289,
+     "hex": "00 00 ff ff ff ab 11 00 00 73 11 00 00 12 ff ff ff 3e 04 00 00 00 ff ff ff 68 04 00 00 3a 04 00 00 27 ff ff ff 3e 04 00 00 27 ff ff ff 3e 04 00 00 13 ff ff ff 3e 04 00 00 14 ff ff ff",
+     "marca": 60,
+     "trail": [
+      "109@0",
+      "101@12",
+      "62@273"
+     ],
+     "ini": "6d 6d 7f cf 7c 07 01 6d 7f ce 7c 07"
+    },
+    "116": {
+     "at": 1236,
+     "len": 1237,
+     "hex": "00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff",
+     "marca": 60,
+     "trail": [
+      "109@0",
+      "101@12",
+      "116@757"
+     ],
+     "ini": "6d 34 7f d4 7c 07 01 34 7f d3 7c 07"
+    },
+    "153": {
+     "at": 1476,
+     "len": 1477,
+     "hex": "00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff",
+     "marca": 60,
+     "trail": [
+      "109@0",
+      "101@12",
+      "153@1021"
+     ],
+     "ini": "6d 58 7f c4 7c 07 02 58 7f c3 7c 07"
+    },
     "200": {
      "at": 560,
      "len": 561,
@@ -55,6 +158,18 @@
       "200@0"
      ],
      "ini": "c8 cc 03 72 7e 7e 00 80 00 86 00 00"
+    },
+    "215": {
+     "at": 1373,
+     "len": 1374,
+     "hex": "ff 67 04 00 00 2d 0e 00 00 00 ff ff ff 67 04 00 00 2e 0e 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff 67 04 00 00 4a 07 00 00 00 ff ff ff 67 04 00 00 00 ff ff ff",
+     "marca": 60,
+     "trail": [
+      "109@0",
+      "101@12",
+      "215@881"
+     ],
+     "ini": "6d 56 7f bf 7c 07 01 56 7f be 7c 07"
     },
     "217": {
      "at": 11,
@@ -337,80 +452,86 @@
    ],
    "tramasLanza": [
     {
-     "h": "04:02:22",
-     "n": 102,
+     "h": "04:13:10",
+     "n": 175,
      "rej": 0,
-     "ops": "140,131,132,140,133,222",
-     "hex": "8c781e03400083247ff37c08752784247ff37c086c020032358c781e03400085237ff37c08247ff37c081327de1b360041206477617266206c6f73657320323520686974706f"
+     "ops": "109,140,131,132,106,140,133,221,120,160,163,254,222",
+     "hex": "6d497fcd7c0703487fcd7c078ce62903400083447fd47c07010084447fd47c07b4020032356a447fd47c07490b0000028ce62903400085457fd47c07447fd47c070300dd770d"
     },
     {
-     "h": "04:02:25",
-     "n": 132,
+     "h": "04:13:14",
+     "n": 191,
      "rej": 0,
-     "ops": "140,131,132,140,133,134,131,107,222",
-     "hex": "8cc62003404883237ff27c08752784237ff27c086c020032358cc62003404885237ff37c08237ff27c081327861c2903400083267fee7c0904006b277fee7c0902630000001c"
+     "ops": "109,140,131,132,106,140,133,221,120,160,163,107,254,222",
+     "hex": "6d3a7fd47c07023a7fd57c078ce216034000833f7fd97c070100843f7fd97c07b4020032356a3f7fd97c07490b0000028ce21603400085437fd57c073f7fd97c070300dd770d"
     },
     {
-     "h": "04:02:27",
-     "n": 117,
+     "h": "04:13:18",
+     "n": 175,
      "rej": 0,
-     "ops": "106,140,131,132,140,133,222",
-     "hex": "6a2e7ff57c0a630000009f1d0340008cc62003402b83247ff27c08752784247ff27c086c020032368cc62003402b85237ff37c08247ff27c081327de1b360041206477617266"
+     "ops": "109,140,131,132,106,140,133,221,120,160,163,254,222",
+     "hex": "6d377fd57c0701377fd47c078cb01c034000833e7fd67c070100843e7fd67c07b4020032356a3e7fd67c07490b0000028cb01c03400085407fd87c073e7fd67c070300dd770d"
     },
     {
-     "h": "04:02:29",
-     "n": 126,
+     "h": "04:13:23",
+     "n": 170,
      "rej": 0,
-     "ops": "131,107,140,131,132,140,133,222",
-     "hex": "83247ff37c0803006b247ff27c080163000000c6200340028cc62003400b83247ff27c08752784247ff27c086c020032398cc62003400b85247ff37c08247ff27c081327de1b"
+     "ops": "140,131,132,108,106,140,133,221,120,160,163,254,222",
+     "hex": "8cee2b034000833f7fd97c070100843f7fd97c07b4020032356c3f7fd97c07036a3f7fd97c07490b0000028cee2b034000853f7fd87c073f7fd97c070300dd770d0000000100"
     },
     {
-     "h": "04:02:31",
-     "n": 126,
+     "h": "04:13:25",
+     "n": 165,
      "rej": 0,
-     "ops": "131,107,140,131,132,140,133,222",
-     "hex": "83247ff37c0803006b247ff27c080163000000c6200340028cc62003400083247ff27c08752784247ff27c086c020031308cc62003400085247ff37c08247ff27c081327de1b"
+     "ops": "140,131,132,106,140,133,221,120,160,163,254,222",
+     "hex": "8c891903400083427fd67c07110084427fd67c071e020032306a427fd67c07490b0000048c8919034000853f7fd87c07427fd67c070300dd770d0000000100780a770d00003a"
     },
     {
-     "h": "04:02:33",
-     "n": 116,
+     "h": "04:13:27",
+     "n": 80,
      "rej": 0,
-     "ops": "109,140,131,132,140,133,222",
-     "hex": "6d247ff27c0b02257ff27c0b8c232003403483247ff27c08752784247ff27c086c020033318c232003403485247ff37c08247ff27c081327de1b38004120726f74776f726d20"
+     "ops": "245,133,221,120,160,131,254",
+     "hex": "f5853f7fd77c073f7fd67c070300dd770d0000000100780a770d000039a04d0163013a029e4d030019002ac1002201094e63dc091b131d0a392b0a833f7fd67c070300fe0101"
     },
     {
-     "h": "04:02:35",
-     "n": 116,
+     "h": "04:13:29",
+     "n": 79,
      "rej": 0,
-     "ops": "109,140,131,132,140,133,222",
-     "hex": "6d257ff37c0b01257ff27c0b8c232003400683247ff27c08752784247ff27c086c020033308c232003400685247ff37c08247ff27c081327de1b38004120726f74776f726d20"
+     "ops": "133,221,120,160,131,254",
+     "hex": "853f7fd77c073f7fd67c070300dd770d0000000100780a770d000038a04d0163013a029e4d030019002ac1002201094e63dc091b131d0a392b0a833f7fd67c070300fe010100"
     },
     {
-     "h": "04:02:37",
-     "n": 102,
+     "h": "04:13:31",
+     "n": 152,
      "rej": 0,
-     "ops": "140,131,132,140,133,222",
-     "hex": "8c232003400083247ff27c08752784247ff27c086c0100348c232003400085247ff37c08247ff27c081327de1b37004120726f74776f726d206c6f736573203420686974706f"
+     "ops": "140,131,132,140,133,221,120,160,163,254,222",
+     "hex": "8cc521034000833f7fd67c070100843f7fd67c07b4020032358cc52103400085407fd77c073f7fd67c070300dd770d0000000100780a770d000037a04d0163013b029e4d0300"
     }
    ],
-   "ultimoError": "zero item at 32722,31792,12",
+   "ultimoError": "bad item id 4 at 32732,31646,7",
    "ultimos": [
     {
-     "op": 190,
-     "at": 178,
-     "len": 396,
-     "hex": "6d 23 7f 4d 7d 07 02 24 7f 4d 7d 07 66 67 00 00 00 b6 11 00 00 00 ff ff ff 67 00 00 00 bd 11 00 00 00 ff ff ff 67 00 00 00 b3 11 00 00 00 ff ff ff 67 00 00 00 00 ff ff ff 67 00 00 00 00 ff ff ff 67 00 00 00 00 ff ff"
+     "op": 104,
+     "at": 779,
+     "len": 1058,
+     "hex": "6d 33 7f c1 7c 06 02 33 7f c0 7c 06 65 a3 11 00 00 63 00 00 00 b4 01 00 40 00 00 ff ff ff ae 11 00 00 00 ff ff ff cf 11 00 00 69 11 00 00 00 ff ff ff 68 04 00 00 00 ff ff ff 68 04 00 00 00 ff ff ff 68 04 00 00 00 ff"
     },
     {
-     "op": 191,
-     "at": 154,
-     "len": 602,
-     "hex": "6d 29 7f 4d 7d 06 01 2a 7f 4d 7d 06 66 a3 11 00 00 00 ff ff ff a3 11 00 00 00 ff ff ff a3 11 00 00 00 ff ff ff a7 11 00 00 00 ff ff ff a6 11 00 00 00 ff ff ff ad 11 00 00 00 ff ff ff a3 11 00 00 00 ff ff ff b1 11 00"
+     "op": 104,
+     "at": 751,
+     "len": 1046,
+     "hex": "f5 6d 32 7f c0 7c 06 02 32 7f bf 7c 06 65 a3 11 00 00 00 ff ff ff a3 11 00 00 00 ff ff ff a3 11 00 00 21 0e 00 00 00 ff ff ff a5 11 00 00 69 11 00 00 00 ff ff ff 68 04 00 00 00 ff ff ff 68 04 00 00 00 ff ff ff 68 04"
+    },
+    {
+     "op": 104,
+     "at": 174,
+     "len": 309,
+     "hex": "6d 32 7f bf 7c 06 02 31 7f bf 7c 06 68 a3 11 00 00 25 0b 00 00 00 ff ff ff aa 11 00 00 00 ff ff ff b1 11 00 00 00 ff ff ff ac 11 00 00 00 ff ff ff a3 11 00 00 00 ff ff ff a9 11 00 00 00 ff ff ff a3 11 00 00 25 0b 00"
     }
    ]
   },
   "comida": {
-   "segundos": 0,
+   "segundos": 295,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -460,8 +581,8 @@
     "activo": true,
     "soportado": true,
     "nota": "pantalla fija encendida",
-    "intentos": 31,
-    "logrados": 30,
+    "intentos": 33,
+    "logrados": 32,
     "bloqueado": true
    },
    "presencia": {
@@ -660,13 +781,13 @@
     "activo": false,
     "tecla": "F9",
     "umbral": 500,
-    "segundos": 0,
+    "segundos": 295,
     "pulsaciones": 9,
     "fallos": 0,
     "nota": "apagado",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "00:00",
+    "textoFood": "04:55",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -786,8 +907,8 @@
   },
   "flechas": {
    "activo": true,
-   "nota": "flechas: 65 · mochila 0",
-   "flechas": 65,
+   "nota": "flechas: 55 · mochila 0",
+   "flechas": 55,
    "mochila": 0,
    "repuestas": 4,
    "fallos": 0,
@@ -1213,26 +1334,6 @@
    ],
    "pantalla": [
     {
-     "h": "03:58:16",
-     "ev": "oculta",
-     "oculta": true
-    },
-    {
-     "h": "03:58:16",
-     "ev": "visible",
-     "oculta": false
-    },
-    {
-     "h": "03:58:17",
-     "ev": "oculta",
-     "oculta": true
-    },
-    {
-     "h": "03:58:41",
-     "ev": "visible",
-     "oculta": false
-    },
-    {
      "h": "03:59:52",
      "ev": "oculta",
      "oculta": true
@@ -1309,6 +1410,26 @@
     },
     {
      "h": "04:08:35",
+     "ev": "visible",
+     "oculta": false
+    },
+    {
+     "h": "04:09:27",
+     "ev": "oculta",
+     "oculta": true
+    },
+    {
+     "h": "04:09:27",
+     "ev": "visible",
+     "oculta": false
+    },
+    {
+     "h": "04:09:28",
+     "ev": "oculta",
+     "oculta": true
+    },
+    {
+     "h": "04:10:14",
      "ev": "visible",
      "oculta": false
     }
@@ -1399,7 +1520,7 @@
   "curacion": {
    "version": "1.0.0",
    "enabled": true,
-   "status": "healthy-100.0%",
+   "status": "healthy-95.8%",
    "lastError": null,
    "casts": 45,
    "mobileAdapterEnabled": false,
@@ -1413,14 +1534,14 @@
    },
    "claves": {
     "state": {
-     "health": 355,
+     "health": 340,
      "maxHealth": 355,
-     "mana": 190,
-     "maxMana": 288,
+     "mana": 209,
+     "maxMana": 289,
      "level": 25,
      "magicLevel": 9,
-     "experience": 216298,
-     "capacity": 564
+     "experience": 216505,
+     "capacity": 571
     },
     "player": {
      "__openedContainers": [],
@@ -1429,19 +1550,19 @@
     "noTrap": {
      "id": 6254,
      "pos": [
-      32734,
-      31801,
+      32740,
+      31651,
       9
      ]
     }
    },
    "vitales": {
-    "hp": 355,
+    "hp": 340,
     "maxHp": 355,
-    "mana": 190,
+    "mana": 209,
     "maxMana": 290,
-    "hpPercent": 100,
-    "manaPercent": 65.51724137931035,
+    "hpPercent": 95.77464788732394,
+    "manaPercent": 72.06896551724138,
     "fuenteMax": "barra de la pantalla"
    },
    "acciones": [
@@ -1482,7 +1603,7 @@
    "idsBarra": [
     "sidebar-manager-left=",
     "sidebar-manager-right=",
-    "skill-mana=190",
+    "skill-mana=209",
     "btn-managecontainers=",
     "bb-manage=",
     "omlo-heal-mana-0=",
@@ -1503,8 +1624,8 @@
   "descansoMana": {
    "activo": true,
    "descansando": false,
-   "mana": 65.51724137931035,
-   "nota": "mana 66%: ok",
+   "mana": 71.03448275862068,
+   "nota": "mana 71%: ok",
    "descansos": 2,
    "bajo": 20,
    "retomar": 50
@@ -1513,8 +1634,8 @@
    "activa": true,
    "alarmaSonando": false,
    "silenciada": false,
-   "vida": 355,
-   "nota": "vida 355 (alarma ≤ 107)",
+   "vida": 340,
+   "nota": "vida 340 (alarma ≤ 107)",
    "alarmas": 1,
    "umbral": 30,
    "unidad": "%",
@@ -1545,10 +1666,10 @@
    "lastError": null,
    "attempts": 0,
    "casts": 0,
-   "listo": "Esperando mana: 190/240.",
-   "mana": 190,
+   "listo": "Esperando mana: 209/240.",
+   "mana": 209,
    "manaMax": 290,
-   "comida": 0,
+   "comida": 295,
    "manoVacia": true,
    "blankRune": false,
    "mochilaIds": [],
@@ -1559,29 +1680,29 @@
   },
   "mapa": {
    "pos": {
-    "x": 32734,
-    "y": 31801,
+    "x": 32740,
+    "y": 31651,
     "z": 9
    },
    "legend": "W/G=tabla vieja (pared/suelo), w/g=DAT real, ?=id desconocido, *C=criatura, .=sin dato",
    "rows": [
     ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . ."
+    ". . . 4457Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+1081Ww . . . 1086Ww 1128Ww+4816Ww 1128Ww 1128Ww",
+    ". . . 4457Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+1081Ww . . . . 4457Ww 1128Ww 1128Ww",
+    ". . . 4457Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+1081Ww . . . . 1086Ww 1128Ww+4816Ww 1128Ww",
+    ". . . 1086Ww 1128Ww+1082Ww 1128Ww+4816Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+1081Ww . . . . . 1086Ww 1128Ww+1082Ww",
+    ". . . . . 1085Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+1081Ww . . . . . . .",
+    ". . . . 4457Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+1081Ww . . . . . . .",
+    ". . . . 4457Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+4815Ww 4458Ww 1084Ww . . . . .",
+    ". . . . 4457Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+4815Ww 1084Ww . . . .",
+    ". . . . 1086Ww 1128Ww+4816Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+4815Ww 4458Ww 1084Ww . 4459Ww",
+    ". . . . . 1086Ww 1128Ww+4816Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+4815Ww 4458Ww 4468Ww",
+    ". . . . . . 1086Ww 1128Ww+4816Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww",
+    ". . . . . . . 4457Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww",
+    ". . . . . . . 1086Ww 1128Ww+4816Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww",
+    ". . . . . . . . 4457Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww",
+    ". . . . . . . . 4457Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww",
+    ". . . . . . . . 4457Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww"
    ]
   },
   "fallosJS": []
