@@ -1,5 +1,5 @@
 {
- "enviado": "2026-12-12T07:07:10.333Z",
+ "enviado": "2026-12-12T07:07:16.960Z",
  "motivo": "manual",
  "resumen": {
   "version": "3.2.4",
@@ -20,10 +20,10 @@
    "desconocidos": 0
   },
   "mapLoads": 3,
-  "tiles": 4962,
+  "tiles": 5169,
   "posicion": {
-   "x": 32629,
-   "y": 31852,
+   "x": 32632,
+   "y": 31845,
    "z": 9
   },
   "erroresMapa": {
@@ -740,27 +740,27 @@
   },
   "paneles": {
    "hunt": [
-    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR",
     "omlo-studio | Combate y entrenamiento",
     "omlo-food-cap-section | Límite de comida cargada [oculto]",
     "omlo-hkattack-card | Ataque con hotkey",
-    "omlo-loot-card | Loot (drop al cazar)"
+    "omlo-loot-card | Loot (drop al cazar)",
+    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR"
    ],
    "train": [
-    "omlo-ae-card | Auto Eat por teclaDESACTIVADOTecla Comer",
     "omlo-percent-heal-section | Curación automática por porcentaje",
+    "omlo-ae-card | Auto Eat por teclaDESACTIVADOTecla Comer",
     "? | Loaded routines: Panic Runner, magic lev",
     "omlo-auto-mana-fluid-section | Auto Mana Fluid [oculto]"
    ],
    "other": [
+    "omlo-magic-train-section | Entrenar magias",
+    "omlo-rune-maker-section | Auto Rune Maker",
     "omlo-train-card | Entrenar paladín · lanzas y piedrasENTRE",
+    "omlo-lowhp-card | Alarma de vida y mana baja",
+    "omlo-manarest-card | Descanso por mana baja",
     "omlo-pal-card | Cazar con paladínPALADÍN DESACTIVADOMant",
     "omlo-wake-card | Pantalla siempre encendidaPANTALLA ENCEN [oculto]",
     "? | Reload Bot [oculto]",
-    "omlo-magic-train-section | Entrenar magias",
-    "omlo-rune-maker-section | Auto Rune Maker",
-    "omlo-lowhp-card | Alarma de vida y mana baja",
-    "omlo-manarest-card | Descanso por mana baja",
     "? | Ataque automático [oculto]",
     "omlo-fishing-section | Pesca automática [oculto]",
     "? | Panic Runner Home: not set",
@@ -1416,8 +1416,8 @@
     "noTrap": {
      "id": 6254,
      "pos": [
-      32629,
-      31852,
+      32632,
+      31845,
       9
      ]
     }
@@ -1484,7 +1484,7 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": false
+    "firstInHealTab": true
    }
   },
   "descansoMana": {
@@ -1546,14 +1546,14 @@
   },
   "mapa": {
    "pos": {
-    "x": 32629,
-    "y": 31852,
+    "x": 32632,
+    "y": 31845,
     "z": 9
    },
    "legend": "W/G=tabla vieja (pared/suelo), w/g=DAT real, ?=id desconocido, *C=criatura, .=sin dato",
    "rows": [
     ". . . . . . . . . . . . . . . . . . . . .",
-    ". . . . . . . . . . . . . . . . . . . . .",
+    ". . . . . . . . 1299Ww 408Gg+1295Ww 1295Ww 1295Ww 1295Ww 1295Ww 1298Ww . . . . . .",
     ". . . . . . . . . . . . . . . . . . . . .",
     ". . . . . . . . . . . . . . . . . . . . .",
     ". . . . . . . . . . . . . . . . . . . . .",
