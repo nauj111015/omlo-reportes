@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.50.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.51.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.50.0
+// @version      5.51.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -490,8 +490,13 @@
   }
   // Aprendizaje de largos: un opcode desconocido que aparece al FINAL de la trama con siempre los mismos bytes detras
   // es de largo fijo. Tras verlo varias veces se aprende (se guarda) y se salta en cualquier posicion de la trama.
-  const KNOWN_OPS = new Set([6,10,20,21,30,50,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,120,121,122,123,130,131,132,133,134,140,141,142,143,144,145,146,160,161,162,163,170,172,180,181,190,191,210,211,212,218,220,221,222,223,224,225,226,230,232,233,234,235,240,242,243,244,245,246,248,249,250,251,252,253,254]);
+  const KNOWN_OPS = new Set([6,10,20,21,30,50,100,150,215,217,101,102,103,104,105,106,107,108,109,110,111,112,113,114,120,121,122,123,130,131,132,133,134,140,141,142,143,144,145,146,160,161,162,163,170,172,180,181,190,191,210,211,212,218,220,221,222,223,224,225,226,230,232,233,234,235,240,242,243,244,245,246,248,249,250,251,252,253,254]);
   const opLenObs = (() => { try { return JSON.parse(localStorage.getItem('omlo.opObs.v1') || '{}') || {}; } catch (_) { return {}; } })();
+  // 7.9: marcadores de longitud fija (ext 58): se saltan solo si el largo cuadra con el final del paquete o con un opcode conocido
+  function skipFixed(r, lens) {
+    for (const L of lens) { if (r.remaining >= L && (r.remaining === L || KNOWN_OPS.has(r.b[r.p + L]))) { r.skip(L); return true; } }
+    return false;
+  }
   function learnOpLen(r, op) {
     const key = state.extLevel + ':' + op;
     const learned = state.opLenLearned || (state.opLenLearned = (() => { try { return JSON.parse(localStorage.getItem('omlo.opLen.v1') || '{}') || {}; } catch (_) { return {}; } })());
@@ -825,7 +830,10 @@
             if(r.remaining===7||(r.remaining>7&&okNext.has(r.b[r.p+7]))) r.skip(7); else r.p=r.b.length; break; }
           case 232: case 234: r.p=r.b.length; break; // paquetes informativos: se descarta el resto
           case 122: case 123: case 142: case 233: r.p=r.b.length; break; // tienda/NPC: se descarta el resto del paquete
-          case 218: r.skip(9); break; // marcador de 9 bytes (visto en ext 33)
+          case 218: if (!skipFixed(r, state.extLevel >= 58 ? [11, 9] : [9, 11])) r.skip(9); break; // marcador (9 bytes en ext 33, 11 en ext 58)
+          case 215: if (!skipFixed(r, [2])) { if (!learnOpLen(r, op)) resyncToMap(r, bytes, op); } break; // ext 58: subida de nivel / tienda
+          case 217: if (!skipFixed(r, [11])) { if (!learnOpLen(r, op)) resyncToMap(r, bytes, op); } break;
+          case 150: if (!skipFixed(r, [14])) { if (!learnOpLen(r, op)) resyncToMap(r, bytes, op); } break;
           case 251: r.skip(3); break; // marcador de 3 bytes (visto en ext 33)
           case 223: r.p=r.b.length; break; // paquete informativo (p. ej. ciudad); el resto del paquete se descarta
           case 230: { // mensaje de texto con valores (curación/daño/exp): tipo, [pos, valor(es)], texto
@@ -1118,7 +1126,7 @@
     return { source:'omlo-map-stream', datLoaded:!!p && (map?.definitions?.size||0)>500,
       player:{ id, name:self?.name ?? null, pos:p ? [p.x,p.y,p.z] : null }, creatures };
   };
-  window.__omloBuildVersion='3.2.4';
+  window.__omloBuildVersion='3.2.5';
 })();
 
 // Omlo Data Translator 2.1.0 — integrated into the complete Omlo userscript.
@@ -8782,7 +8790,7 @@ window.__omloNativeFollowDiagnostics = () => ({
       if (ad) { ad.dataset.omloHide = ''; ad.style.removeProperty('display'); if (hunt.lastElementChild !== ad) hunt.appendChild(ad); } }
     // Utilidades: solo Entrenar magias, Rune Maker y Entrenar paladín (en ese orden)
     const byTitle = re => { for (const g of [train, other, hunt]) for (const el of Array.from(g.children)) { if (re.test(String(el.querySelector('.mb-label, summary, .mb-title')?.textContent || el.firstElementChild?.textContent || '').trim())) return el; } return null; };
-    const keep = ['omlo-magic-train-section', 'omlo-rune-maker-section', 'omlo-train-card'].map(id => $(id)).concat([byTitle(/^Alarma de vida baja/i) || $('omlo-lowhp-card'), $('omlo-manarest-card') || byTitle(/^Descanso por mana baja/i)]).filter(Boolean);
+    const keep = ['omlo-magic-train-section', 'omlo-rune-maker-section', 'omlo-train-card'].map(id => $(id)).concat([byTitle(/^Alarma de vida baja/i) || $('omlo-lowhp-card'), $('omlo-manarest-card') || byTitle(/^Descanso por mana baja/i), $('omlo-antipres-card')]).filter(Boolean);
     for (const k of keep) { k.style.removeProperty('display'); if (k.parentElement !== other) other.appendChild(k); }
     for (const el of Array.from(other.children)) {
       if (keep.includes(el)) continue;
@@ -10349,7 +10357,7 @@ window.__omloNativeFollowDiagnostics = () => ({
     try{if(window.__omloLowHpWants?.())return 'alarma de vida baja';}catch(_){}
     try{if(window.__omloAutoAmmoWants?.())return 'recogiendo munición';}catch(_){}
     try{if(window.__omloAutoDropWants?.())return 'tirando objetos';}catch(_){}
-    if(window.__omloPresenceActive)return 'control de presencia: resuélvelo tú';
+    if(window.__omloPresenceActive)return window.__omloAntiPresence?.config.enabled ? 'control de presencia: resolviendo solo' : 'control de presencia: resuélvelo tú';
     return '';
   }
   function holdCave(){
@@ -12813,6 +12821,8 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   const DONE = /correct|completad|verificad|exitos|éxito|success|passed|aprobad|gracias|thank|resuelt/i;
   let muted = false, beeps = 0;
   function dialogOpen() {
+    const presence = document.querySelector('.fbcard-wrap.presence-wrap');
+    if (visible(presence) && presence.querySelector('canvas.presence-pic, img.presence-pic, .presence-keys, .presence-handle')) return true;
     for (const el of document.querySelectorAll('div,span,td,h1,h2,h3,p,label')) {
       if (el.childElementCount === 0 && RE.test(el.textContent || '') && visible(el)) {
         // El propio panel del bot (su estado, el registro del explorador, el texto del panel minimizado) también nombra el control de presencia: eso NO es el aviso.
@@ -12881,6 +12891,609 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   }, 1000);
   window.__omloPresence = { status: () => ({ active, muted, beeps, savedPaused: saved }) };
 })();
+
+// OMLO AntiPresencia — resuelve el control de presencia solo, de forma autónoma.
+// No sustituye a la alarma: la alarma y la pausa del bot siguen igual (arriba), esto solo añade
+// las pulsaciones correctas para que el aviso se cierre solo.
+// Sólo contesta cuando está razonablemente seguro; si no lo está, se queda quieto y avisa.
+(() => {
+  'use strict';
+  if (window.__omloAntiPresence) return;
+
+  const KCFG = 'omlo.antipres.v1';
+  const KTPL = 'omlo.antipres.tpl';
+  const cfg = { enabled: true, ask: true, puzzle: true, risky: false, solveAsk: true };
+  try { Object.assign(cfg, JSON.parse(localStorage.getItem(KCFG) || '{}')); } catch (_) {}
+  if (!cfg.safeRevision) { cfg.risky = false; cfg.safeRevision = 2; }
+  const saveCfg = () => { try { localStorage.setItem(KCFG, JSON.stringify(cfg)); } catch (_) {} };
+
+  const st = {
+    note: 'esperando', mode: '', key: '', answered: false, at: 0, busyUntil: 0,
+    solved: 0, fails: 0, seen: 0, lastAsk: null, pending: null, bad: new Set(), ctx: 0,
+    lastNoteText: '', unknown: 0, sent: 0, token: 0, inFlight: false, counts: { ask: 0, tap: 0, count: 0, slide: 0 },
+  };
+  const log = (...a) => { try { console.log('%c[antipres]', 'color:#0af', ...a); } catch (_) {} };
+  const vis = el => !!(el && (el.offsetParent || el.getClientRects().length));
+  const now = () => Date.now();
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  // ---------------------------------------------------------------- plantillas
+  const loadTpl = () => { try { return JSON.parse(localStorage.getItem(KTPL) || '{}'); } catch (_) { return {}; } };
+  const saveTpl = t => { try { localStorage.setItem(KTPL, JSON.stringify(t)); } catch (_) {} };
+  function learn(sigs, digits) {
+    const t = loadTpl();
+    sigs.forEach((s, i) => {
+      const d = digits[i];
+      if (!s || d == null) return;
+      t[d] = t[d] || [];
+      if (!t[d].includes(s) && t[d].length < 12) t[d].push(s);
+    });
+    saveTpl(t);
+    log('aprendidas', sigs.length, 'formas; dígitos conocidos:', Object.keys(t).sort().join(''));
+  }
+
+  // ---------------------------------------------------------------- fuentes de dígitos
+  // Rejilla de píxeles; se estira al recuadro del glifo, así vale para cualquier tamaño.
+  const F1 = {
+    0: ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
+    1: ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
+    2: ['01110', '10001', '00001', '00010', '00100', '01000', '11111'],
+    3: ['11111', '00010', '00100', '00010', '00001', '10001', '01110'],
+    4: ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
+    5: ['11111', '10000', '11110', '00001', '00001', '10001', '01110'],
+    6: ['00110', '01000', '10000', '11110', '10001', '10001', '01110'],
+    7: ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
+    8: ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
+    9: ['01110', '10001', '10001', '01111', '00001', '00010', '01100'],
+  };
+  const F2 = {
+    0: ['0110', '1001', '1001', '1001', '1001', '0110'],
+    1: ['0010', '0110', '0010', '0010', '0010', '0111'],
+    2: ['1110', '0001', '0110', '1000', '1000', '1111'],
+    3: ['1110', '0001', '0110', '0001', '0001', '1110'],
+    4: ['0010', '0110', '1010', '1111', '0010', '0010'],
+    5: ['1111', '1000', '1110', '0001', '0001', '1110'],
+    6: ['0110', '1000', '1110', '1001', '1001', '0110'],
+    7: ['1111', '0001', '0010', '0100', '0100', '0100'],
+    8: ['0110', '1001', '0110', '1001', '1001', '0110'],
+    9: ['0110', '1001', '1001', '0111', '0001', '0110'],
+  };
+  // variante "gruesa": engorda cada fila un píxel a cada lado
+  const fat = f => {
+    const o = {};
+    for (const [d, rows] of Object.entries(f)) {
+      o[d] = rows.map(r => {
+        const pad = '0' + r + '0';
+        return pad;
+      });
+    }
+    return o;
+  };
+  const FONTS = [F1, F2, fat(F1), fat(F2)];
+
+  const NW = 10, NH = 14;
+  /** firma normalizada (0/1) de un recuadro de la rejilla de bits */
+  function glyphSig(buf, w, x0, y0, gw, gh) {
+    let s = '';
+    for (let gy = 0; gy < NH; gy++) for (let gx = 0; gx < NW; gx++) {
+      const sx = x0 + Math.min(gw - 1, Math.floor((gx * gw) / NW));
+      const sy = y0 + Math.min(gh - 1, Math.floor((gy * gh) / NH));
+      s += buf[sy * w + sx] ? '1' : '0';
+    }
+    return s;
+  }
+  function tplSig(rows) {
+    const h = rows.length, w = rows[0].length;
+    let s = '';
+    for (let gy = 0; gy < NH; gy++) for (let gx = 0; gx < NW; gx++) {
+      const sy = Math.min(h - 1, Math.floor((gy * h) / NH));
+      const sx = Math.min(w - 1, Math.floor((gx * w) / NW));
+      s += rows[sy][sx] === '1' ? '1' : '0';
+    }
+    return s;
+  }
+  const hamming = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; };
+
+  const TPL = [];
+  for (const f of FONTS) for (const [d, rows] of Object.entries(f)) TPL.push({ d, s: tplSig(rows), ar: rows[0].length / rows.length });
+
+  /** clasifica un glifo: devuelve {d, dist, ok} ordenado por parecido */
+  function classifyGlyph(sig, aspect) {
+    const res = [];
+    for (const t of TPL) {
+      res.push({ d: t.d, dist: hamming(sig, t.s) + Math.round(Math.abs(t.ar - aspect) * 12) });
+    }
+    for (const [d, list] of Object.entries(loadTpl())) {
+      for (const s of list) res.push({ d, dist: hamming(sig, s), learned: true });
+    }
+    res.sort((a, b) => a.dist - b.dist);
+    // el mismo dígito puede salir varias veces: se queda su mejor distancia
+    const uniq = new Map();
+    for (const r of res) if (!uniq.has(r.d) || uniq.get(r.d).dist > r.dist) uniq.set(r.d, r);
+    const list = [...uniq.values()].sort((a, b) => a.dist - b.dist);
+    const best = list[0], second = list[1];
+    const margin = second ? second.dist - best.dist : 99;
+    // "dudoso" = parecido flojo y sin ventaja clara sobre el segundo; se calibra con el banco de pruebas
+    const decided = best.dist <= 40 && !(margin < 5 && best.dist > 22);
+    return { d: decided ? best.d : null, guess: best.d, dist: best.dist, margin };
+  }
+
+  // ---------------------------------------------------------------- imagen
+  function sceneOf(el, w, h) {
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const c = cv.getContext('2d', { willReadFrequently: true });
+    if (!c) return null;
+    if (el.tagName === 'CANVAS') c.drawImage(el, 0, 0);
+    else c.drawImage(el, 0, 0, w, h);
+    try { return c.getImageData(0, 0, w, h); } catch (_) { return null; }
+  }
+  const px = (im, x, y) => { const i = (y * im.width + x) * 4; return [im.data[i], im.data[i + 1], im.data[i + 2], im.data[i + 3]]; };
+  const lum = im => { const o = new Uint8Array(im.width * im.height); for (let i = 0; i < o.length; i++) { const j = i * 4; o[i] = (im.data[j] * 0.299 + im.data[j + 1] * 0.587 + im.data[j + 2] * 0.114) > 128 ? 1 : 0; } return o; };
+
+  function bgColor(im) {
+    const cnt = new Map();
+    const add = (x, y) => {
+      const [r, g, b] = px(im, x, y);
+      const k = (r >> 3) << 10 | (g >> 3) << 5 | (b >> 3);
+      cnt.set(k, (cnt.get(k) || 0) + 1);
+    };
+    for (let x = 0; x < im.width; x += 2) { add(x, 0); add(x, im.height - 1); }
+    for (let y = 0; y < im.height; y += 2) { add(0, y); add(im.width - 1, y); }
+    let best = 0, bk = 0;
+    for (const [k, v] of cnt) if (v > best) { best = v; bk = k; }
+    return [((bk >> 10) & 31) << 3, ((bk >> 5) & 31) << 3, (bk & 31) << 3];
+  }
+  const near = (a, b, tol = 26) => Math.abs(a[0] - b[0]) <= tol && Math.abs(a[1] - b[1]) <= tol && Math.abs(a[2] - b[2]) <= tol;
+
+  function rowIsBg(im, y, bg) {
+    let n = 0;
+    for (let x = 0; x < im.width; x++) if (near(px(im, x, y), bg)) n++;
+    return n / im.width >= 0.9;
+  }
+
+  /** separa la referencia (arriba) del montón (abajo): primera banda vacía tras la referencia */
+  function split(im, bg) {
+    const h = im.height;
+    let top = 0;
+    while (top < h && rowIsBg(im, top, bg)) top++;
+    if (top >= h * 0.45) return null;
+    let y = top;
+    while (y < h && !rowIsBg(im, y, bg)) y++;
+    if (y - top < 6) return null;                    // la referencia debe tener cuerpo
+    while (y < h) {                                  // primera banda vacía suficientemente ancha
+      const s = y;
+      while (y < h && rowIsBg(im, y, bg)) y++;
+      if (y - s >= 4 && s <= h * 0.72 && y < h - 8) return { refTop: top, refBottom: s - 1, candTop: y, candBottom: h - 1 };
+      if (y >= h - 1) return null;
+      while (y < h && !rowIsBg(im, y, bg)) y++;
+    }
+    return null;
+  }
+
+  function bbox(im, bg, x0, y0, x1, y1, tol) {
+    let a = 1e9, b = 1e9, c = -1, d = -1;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      if (near(px(im, x, y), bg, tol)) continue;
+      if (x < a) a = x; if (x > c) c = x;
+      if (y < b) b = y; if (y > d) d = y;
+    }
+    return c < 0 ? null : { x0: a, y0: b, x1: c, y1: d, w: c - a + 1, h: d - b + 1 };
+  }
+
+  /** componentes no-fondo dentro de una zona, uniendo huecos de 2 px */
+  function comps(im, bg, top, bottom) {
+    const w = im.width, h = bottom - top + 1;
+    const seen = new Uint8Array(w * h);
+    const out = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (seen[i] || near(px(im, x, top + y), bg)) continue;
+      let st2 = [[x, y]]; seen[i] = 1;
+      let a = x, b = y, c = x, d = y, n = 0;
+      while (st2.length) {
+        const [cx, cy] = st2.pop(); n++;
+        if (cx < a) a = cx; if (cx > c) c = cx; if (cy < b) b = cy; if (cy > d) d = cy;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const nx = cx + dx, ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const j = ny * w + nx;
+          if (seen[j] || near(px(im, nx, top + ny), bg)) continue;
+          seen[j] = 1; st2.push([nx, ny]);
+        }
+      }
+      if (n >= 30) out.push({ x0: a, y0: b + top, x1: c, y1: d + top, w: c - a + 1, h: d - b + 1, n });
+    }
+    // unir cajas que se solapan o quedan a <=2 px
+    let merged = true;
+    while (merged) {
+      merged = false;
+      for (let i = 0; i < out.length && !merged; i++) for (let j = i + 1; j < out.length; j++) {
+        const A = out[i], B = out[j];
+        if (A.x0 - 3 <= B.x1 && B.x0 - 3 <= A.x1 && A.y0 - 3 <= B.y1 && B.y0 - 3 <= A.y1) {
+          A.x0 = Math.min(A.x0, B.x0); A.y0 = Math.min(A.y0, B.y0);
+          A.x1 = Math.max(A.x1, B.x1); A.y1 = Math.max(A.y1, B.y1);
+          A.w = A.x1 - A.x0 + 1; A.h = A.y1 - A.y0 + 1; A.n += B.n;
+          out.splice(j, 1); merged = true; break;
+        }
+      }
+    }
+    return out;
+  }
+
+  /** diferencia media (0..255) entre la referencia y una caja, escalando la caja al tamaño de la referencia */
+  function diff(im, A, B) {
+    let sum = 0, n = 0;
+    for (let gy = 0; gy < A.h; gy++) for (let gx = 0; gx < A.w; gx++) {
+      const ax = A.x0 + gx, ay = A.y0 + gy;
+      const bx = B.x0 + Math.min(B.w - 1, Math.floor((gx * B.w) / A.w));
+      const by = B.y0 + Math.min(B.h - 1, Math.floor((gy * B.h) / A.h));
+      const p = px(im, ax, ay), q = px(im, bx, by);
+      sum += Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]);
+      n += 3;
+    }
+    return n ? sum / n : 255;
+  }
+
+  // ---------------------------------------------------------------- modos
+  function askSolve(canvas) {
+    const w = canvas.width | 0, h = canvas.height | 0;
+    if (!w || !h || w * h < 200) return null;
+    const im = sceneOf(canvas, w, h);
+    if (!im) return null;
+    const buf = lum(im);
+    // columnas con tinta
+    const cols = [];
+    for (let x = 0; x < w; x++) { let a = 0; for (let y = 0; y < h; y++) if (buf[y * w + x]) { a = 1; break; } cols.push(a); }
+    const segs = []; let x = 0;
+    while (x < w) { if (!cols[x]) { x++; continue; } const s = x; while (x < w && cols[x]) x++; segs.push([s, x - 1]); }
+    if (segs.length !== 4) {
+      // los dígitos pueden tocarse: si sobran, se quedan los 4 huecos mayores
+      if (segs.length > 4) {
+        while (segs.length > 4) {
+          let k = 0, gap = 1e9;
+          for (let i = 1; i < segs.length; i++) { const g = segs[i][0] - segs[i - 1][1]; if (g < gap) { gap = g; k = i; } }
+          segs[k - 1] = [segs[k - 1][0], segs[k][1]]; segs.splice(k, 1);
+        }
+      } else return { why: 'glifos ' + segs.length };
+    }
+    const out = [];
+    for (const [x0, x1] of segs) {
+      const rows = [];
+      for (let y = 0; y < h; y++) { let a = 0; for (let xx = x0; xx <= x1; xx++) if (buf[y * w + xx]) { a = 1; break; } rows.push(a); }
+      let y0 = rows.indexOf(1), y1 = rows.length - 1; while (y1 > y0 && !rows[y1]) y1--;
+      const gw = x1 - x0 + 1, gh = y1 - y0 + 1;
+      if (gw < 3 || gh < 7) return { why: 'glifo pequeño' };
+      out.push({ sig: glyphSig(buf, w, x0, y0, gw, gh), ...classifyGlyph(glyphSig(buf, w, x0, y0, gw, gh), gw / gh) });
+    }
+    const sign = out.map(o => o.sig).join('|');
+    if (st.bad.has(sign)) return { why: 'ya falló', sigs: out.map(o => o.sig) };
+    const dudosos = out.filter(o => !o.d).length;
+    const digits = out.map(o => o.d || o.guess);
+    return { digits, sigs: out.map(o => o.sig), dudosos, art: art(buf, w, h) };
+  }
+
+  function art(buf, w, h) {
+    let s = '';
+    for (let y = 0; y < h; y++) { let l = ''; for (let x = 0; x < w; x++) l += buf[y * w + x] ? '#' : '.'; s += l + '\n'; }
+    return s;
+  }
+
+  function puzzleSolve(img, piece, mode) {
+    if (!img) return null;
+    const w = img.naturalWidth | 0, h = img.naturalHeight | 0;
+    if (!w || !h) return null;
+    const im = sceneOf(img, w, h);
+    if (!im) return null;
+    const bg = bgColor(im);
+    // ---- arrastrar: hay pieza suelta
+    if (piece && piece.naturalWidth) {
+      const pw = piece.naturalWidth, ph = piece.naturalHeight;
+      const pim = sceneOf(piece, pw, ph);
+      if (!pim) return null;
+      const py = Math.round((parseFloat(piece.style.top) || 0) / 100 * h);
+      if (py + ph > h) return null;
+      const pts = [];
+      for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) { const p = px(pim, x, y); if (p[3] > 128) pts.push([x, y]); }
+      if (pts.length < 40) return null;
+      const score = sx => {
+        let s = 0;
+        for (const [x, y] of pts) {
+          const p = px(pim, x, y), q = px(im, Math.min(w - 1, sx + x), py + y);
+          s += Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]);
+        }
+        return s / (pts.length * 3);
+      };
+      let bestX = 0, best = 1e9;
+      const all = [];
+      for (let sx = 0; sx <= w - pw; sx++) { const v = score(sx); all.push(v); if (v < best) { best = v; bestX = sx; } }
+      all.sort((a, b) => a - b);
+      const median = all[Math.floor(all.length / 2)];
+      if (best > 18 || best > median * 0.6) return { why: 'encaje dudoso ' + best.toFixed(1) + '/' + median.toFixed(1) };
+      return { slideX: bestX, conf: best };
+    }
+    // ---- tocar / contar: hay referencia arriba y montón abajo
+    const sp = split(im, bg);
+    if (!sp) return { why: 'sin separación' };
+    const ref = bbox(im, bg, 0, sp.refTop, w - 1, sp.refBottom, 30);
+    if (!ref || ref.w < 8 || ref.h < 8) return { why: 'sin referencia' };
+    // si arriba hay varias copias juntas, la referencia es una sola: la primera
+    if (ref.w > ref.h * 1.6) {
+      const uno = comps(im, bg, ref.y0, ref.y1)[0];
+      if (!uno || uno.w < 6 || uno.h < 6) return { why: 'referencia rara' };
+      ref.x0 = uno.x0; ref.x1 = uno.x1; ref.w = uno.w;
+    }
+    const boxes = comps(im, bg, sp.candTop, sp.candBottom)
+      .filter(b => b.w >= ref.w * 0.5 && b.w <= ref.w * 1.9 && b.h >= ref.h * 0.5 && b.h <= ref.h * 1.9);
+    if (!boxes.length) return { why: 'sin candidatos' };
+    for (const b of boxes) b.score = diff(im, ref, b);
+    boxes.sort((a, b) => a.score - b.score);
+    const best = boxes[0], second = boxes[1];
+    if (best.score > 46) return { why: 'nada se parece (' + best.score.toFixed(0) + ')' };
+    // pista de "contar": cuántos se parecen de verdad
+    const lim = Math.min(40, Math.max(best.score * 2 + 6, 14));
+    const iguales = boxes.filter(b => b.score <= lim);
+    if (iguales.length > 9) return { why: 'cuenta ' + iguales.length };
+    const claro = !second || second.score > best.score + 6;
+    if (mode === 'count') {
+      if (iguales.length < 1 || iguales.length > 9) return { why: 'conteo no concluyente' };
+      return { count: iguales.length, conf: best.score, boxes: iguales };
+    }
+    if (!claro) return { why: 'empate ' + best.score.toFixed(0) + '/' + (second ? second.score.toFixed(0) : '-') };
+    return { tap: { x: best.x0 + best.w / 2, y: best.y0 + best.h / 2 }, conf: best.score, boxes };
+  }
+
+  // ---------------------------------------------------------------- eventos sintéticos
+  function pev(el, type, x, y) {
+    const o = { bubbles: true, cancelable: true, composed: true, pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, width: 12, height: 12, pressure: type === 'pointerup' ? 0 : 0.5, button: 0, buttons: type === 'pointerup' ? 0 : 1 };
+    const E = window.PointerEvent || window.MouseEvent;
+    el.dispatchEvent(new E(type, o));
+  }
+  function clickAt(el, cx, cy) {
+    pev(el, 'pointerdown', cx, cy);
+    pev(el, 'pointerup', cx, cy);
+    const r = el.getBoundingClientRect();
+    const E = window.MouseEvent;
+    el.dispatchEvent(new E('click', { bubbles: true, cancelable: true, clientX: cx, clientY: cy, detail: 1 }));
+    return r;
+  }
+  const digitBtn = (d, wrap) => [...wrap.querySelectorAll('.presence-keys button')].find(b => vis(b) && !b.disabled && (b.textContent || '').trim() === String(d));
+  const enabledFor = mode => cfg.enabled && (mode === 'ask' ? cfg.ask : cfg.puzzle);
+  const live = (wrap, token) => enabledFor(st.mode) && st.token === token && wrapOf() === wrap && modeOf(wrap) === st.mode;
+
+  async function pressDigits(digits, wrap, token) {
+    if (!digits.every(d => digitBtn(d, wrap))) return false;
+    for (const d of digits) {
+      if (!live(wrap, token)) return false;
+      const b = digitBtn(d, wrap);
+      if (!b) { log('falta la tecla', d); return false; }
+      const r = b.getBoundingClientRect();
+      clickAt(b, r.left + r.width / 2, r.top + r.height / 2);
+      await sleep(90);
+    }
+    return true;
+  }
+
+  // ---------------------------------------------------------------- bucle
+  function wrapOf() {
+    const w = document.querySelector('.fbcard-wrap.presence-wrap');
+    return vis(w) ? w : null;
+  }
+
+  function modeOf(wrap) {
+    if (wrap.querySelector('.presence-track .presence-handle')) return 'slide';
+    if (wrap.querySelector('img.presence-pic.presence-tap')) return 'tap';
+    if (wrap.querySelector('canvas.presence-pic')) return 'ask';
+    if (wrap.querySelector('img.presence-pic') && wrap.querySelector('.presence-keys')) return 'count';
+    return '';
+  }
+
+  async function act(wrap) {
+    const mode = st.mode, token = st.token;
+    if (!live(wrap, token) || st.inFlight || st.answered || wrap.querySelector('.presence-card.presence-busy')) return;
+    st.inFlight = true;
+    st.answered = true;
+    st.at = now();
+    st.busyUntil = now() + 4000;
+    let ok = false;
+    try {
+      if (mode === 'ask' && !cfg.ask) { st.note = 'número: apagado'; return; }
+      if (mode !== 'ask' && !cfg.puzzle) { st.note = 'puzzles: apagado'; return; }
+      if (mode === 'ask') {
+        const canvas = wrap.querySelector('canvas.presence-pic');
+        const r = canvas ? askSolve(canvas) : null;
+        if (!r || !r.digits) { st.note = 'lectura: ' + ((r && r.why) || 'sin imagen'); log('sin lectura', r && r.why); if (r && r.art) log('\n' + r.art); return; }
+        // Sin plantillas aprendidas sólo se arriesga con un dígito dudoso; con aprendizaje ya se contesta siempre.
+        if (r.dudosos) {
+          const limite = cfg.risky ? 1 : 0;
+          if (r.dudosos > limite) {
+            st.note = 'dudoso (' + r.digits.join('') + '): no arriesgo';
+            log('lectura dudosa, no arriesgo', r.digits, '\n' + r.art);
+            return;
+          }
+        }
+        st.lastAsk = r;
+        st.pending = { sigs: r.sigs, digits: r.digits, at: now(), key: st.key, mode, sent: false };
+        st.counts.ask++;
+        st.note = 'número leído ' + r.digits.join('');
+        log('número', r.digits.join(''), r.dudosos ? '(con dudas)' : '', '\n' + r.art);
+        ok = await pressDigits(r.digits, wrap, token);
+      } else {
+        const img = wrap.querySelector('img.presence-pic');
+        const piece = wrap.querySelector('img.presence-piece');
+        if (img && !img.complete) await new Promise(resolve => {
+          const done = () => { img.removeEventListener('load', done); img.removeEventListener('error', done); resolve(); };
+          img.addEventListener('load', done, {once:true}); img.addEventListener('error', done, {once:true}); setTimeout(done, 1200);
+        });
+        if (!live(wrap, token)) return;
+        const r = puzzleSolve(img, piece, mode);
+        if (!r) { st.note = 'puzzle: sin datos'; return; }
+        if (mode === 'slide') {
+          if (r.why || !Number.isFinite(r.slideX)) { st.note = 'arrastre: ' + (r.why || 'sin posición'); return; }
+          const handle = wrap.querySelector('.presence-handle'), track = wrap.querySelector('.presence-track');
+          if (!handle || !track) return;
+          const hr = handle.getBoundingClientRect(), tr = track.getBoundingClientRect();
+          const scale = tr.width / (img ? img.naturalWidth : 1);
+          const x0 = hr.left + hr.width / 2, y = hr.top + hr.height / 2;
+          st.pending = {mode, key: st.key, at: now(), sent: false};
+          pev(handle, 'pointerdown', x0, y);
+          await sleep(40);
+          for (let i = 1; i <= 8; i++) { if (!live(wrap, token)) { pev(handle, 'pointercancel', x0, y); return; } pev(handle, 'pointermove', x0 + (r.slideX * scale * i) / 8, y); await sleep(25); }
+          if (!live(wrap, token)) { pev(handle, 'pointercancel', x0, y); return; }
+          pev(handle, 'pointerup', x0 + r.slideX * scale, y);
+          st.counts.slide++;
+          st.note = 'arrastre a ' + Math.round(r.slideX);
+          log('arrastre', r.slideX, 'conf', r.conf.toFixed(1));
+          ok = true;
+        } else if (mode === 'tap') {
+          if (r.why || !r.tap) { st.note = 'imagen: ' + (r.why || 'sin posición'); return; }
+          const ir = img.getBoundingClientRect();
+          const sx = ir.width / img.naturalWidth, sy = ir.height / img.naturalHeight;
+          st.pending = {mode, key: st.key, at: now(), sent: false};
+          clickAt(img, ir.left + r.tap.x * sx, ir.top + r.tap.y * sy);
+          st.counts.tap++;
+          st.note = 'tocado (' + Math.round(r.conf) + ')';
+          log('tap', r.tap, 'conf', r.conf.toFixed(1));
+          ok = true;
+        } else if (mode === 'count') {
+          if (r.why) { st.note = 'contar: ' + r.why; return; }
+          const n = r.count;
+          if (!Number.isInteger(n) || n < 0 || n > 9) { st.note = 'conteo ' + n; return; }
+          st.counts.count++;
+          st.note = 'contados ' + n;
+          log('conteo', n, 'conf', r.conf.toFixed(1));
+          st.pending = {mode, key: st.key, at: now(), sent: false};
+          ok = await pressDigits([n], wrap, token);
+        }
+        if (!ok) st.note = 'no pude contestar';
+      }
+    } catch (e) {
+      st.note = 'error: ' + (e && e.message ? e.message : e);
+      log('error', e);
+    } finally {
+      st.inFlight = false;
+      if (st.pending && st.pending.key === st.key) {
+        if (ok) { st.pending.sent = true; st.sent++; st.note += ' · enviado, esperando confirmación'; }
+        else { st.pending = null; st.note += ' · envío no completado'; }
+      }
+      st.busyUntil = now() + (ok ? 2500 : 1200);
+    }
+  }
+
+  function challengeKey(wrap, mode) {
+    const img = wrap.querySelector('canvas.presence-pic, img.presence-pic');
+    let base = '';
+    if (img && img.tagName === 'CANVAS') {
+      // marca barata del bitmap: muestreo de píxeles
+      try { const d = img.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, img.width, img.height).data; for (let i = 0; i < d.length; i += 997) base += d[i] > 128 ? '1' : '0'; } catch (_) {}
+      base += img.width + 'x' + img.height;
+    } else if (img) base = String(img.src).slice(-48) + '|' + (img.naturalWidth || 0);
+    const piece = wrap.querySelector('img.presence-piece');
+    if (piece) base += '~' + piece.style.top + '|' + String(piece.src).slice(-24);
+    return mode + ':' + base;
+  }
+
+  const outcome = wrap => {
+    if (!wrap) return '';
+    const note = String(wrap.querySelector('.presence-note')?.textContent || '').trim();
+    const txt = note || (!modeOf(wrap) ? String(wrap.textContent || '').trim() : '');
+    if (/incorrect|err[oó]ne|equivoc|failed|wrong|rechazad|no es correct|no verific|tiempo agotado|se acab[oó] el tiempo|time is up/i.test(txt)) return 'fail';
+    if (/respuesta correcta|control (?:de presencia )?(?:superado|completado|verificado)|verificaci[oó]n exitosa|gracias|thank you|correct answer|presence (?:check )?(?:passed|verified)|successfully verified/i.test(txt)) return 'success';
+    return '';
+  };
+  function finish(result) {
+    const p = st.pending;
+    if (!p || !p.sent) return;
+    st.pending = null;
+    if (result === 'success') {
+      st.solved++; st.note = 'aceptado explícitamente';
+      if (p.mode === 'ask' && p.sigs && p.digits) learn(p.sigs, p.digits);
+    } else if (result === 'fail') {
+      st.fails++; st.note = 'rechazado explícitamente';
+      if (p.sigs) st.bad.add(p.sigs.join('|'));
+    } else { st.unknown++; st.note = 'sin confirmación'; }
+  }
+  function tick() {
+    const wrap = wrapOf();
+    const result = outcome(wrap);
+    if (result && st.pending?.sent) finish(result);
+    if (st.inFlight) return;
+    if (!wrap) {
+      if (st.pending?.sent) finish('unknown');
+      if (st.mode) { st.token++; st.mode = ''; st.key = ''; st.answered = false; }
+      return;
+    }
+    const mode = modeOf(wrap);
+    if (!mode) return;
+    if (wrap.querySelector('.presence-card.presence-busy')) return;
+    if (result === 'fail' && challengeKey(wrap, mode) === st.key) return;
+    const pic = wrap.querySelector('canvas.presence-pic, img.presence-pic');
+    if (!pic || (pic.tagName === 'IMG' && (!pic.complete || !pic.naturalWidth))) return;
+    const key = challengeKey(wrap, mode);
+    if (key !== st.key) {
+      if (st.pending?.sent) finish('unknown');
+      st.token++; st.key = key; st.mode = mode; st.answered = false; st.seen++;
+    }
+    if (st.pending?.sent && now() - st.pending.at > 15000) finish('unknown');
+    if (!enabledFor(mode)) { if (!st.answered) st.note = 'resolución desactivada'; return; }
+    if (!st.answered && !result) act(wrap);
+  }
+  const MO = new MutationObserver(() => { try { const result = outcome(wrapOf()); if (result) finish(result); } catch (_) {} });
+
+  setInterval(() => { try { tick(); } catch (e) { log('tick', e); } }, 500);
+
+  // ---------------------------------------------------------------- tarjeta
+  function card() {
+    if (document.getElementById('omlo-antipres-card')) return true;
+    const anchor = document.getElementById('omlo-lowhp-card') || document.getElementById('omlo-manarest-card');
+    if (!anchor || !anchor.parentElement) return false;
+    const el = document.createElement('div');
+    el.id = 'omlo-antipres-card'; el.className = 'mb-section mb-column-section';
+    el.innerHTML = '<div class="mb-label">Antipresencia (lo resuelve solo)</div>' +
+      '<label class="mb-toggle"><input type="checkbox" id="omlo-ap-on"><span>Resolver el control de presencia automáticamente</span></label>' +
+      '<label class="mb-toggle"><input type="checkbox" id="omlo-ap-ask"><span>Resolver el número</span></label>' +
+      '<label class="mb-toggle"><input type="checkbox" id="omlo-ap-puz"><span>Resolver tocar, contar y arrastrar</span></label>' +
+      '<label class="mb-toggle"><input type="checkbox" id="omlo-ap-risk"><span>Arriesgar cuando la lectura es dudosa</span></label>' +
+      '<div style="display:flex;gap:8px;margin:6px 0"><button type="button" class="mb-btn" id="omlo-ap-now" style="flex:1;padding:8px">Probar ahora</button>' +
+      '<button type="button" class="mb-btn" id="omlo-ap-reset" style="flex:1;padding:8px">Olvidar aprendizaje</button></div>' +
+      '<div class="mb-small-note" id="omlo-ap-st"></div>';
+    anchor.parentElement.insertBefore(el, anchor.nextSibling);
+    const q = s => el.querySelector(s);
+    q('#omlo-ap-on').checked = cfg.enabled; q('#omlo-ap-ask').checked = cfg.ask;
+    q('#omlo-ap-puz').checked = cfg.puzzle; q('#omlo-ap-risk').checked = cfg.risky;
+    q('#omlo-ap-on').onchange = e => { cfg.enabled = e.target.checked; if (!cfg.enabled) st.token++; saveCfg(); };
+    q('#omlo-ap-ask').onchange = e => { cfg.ask = e.target.checked; saveCfg(); };
+    q('#omlo-ap-puz').onchange = e => { cfg.puzzle = e.target.checked; saveCfg(); };
+    q('#omlo-ap-risk').onchange = e => { cfg.risky = e.target.checked; saveCfg(); };
+    q('#omlo-ap-now').onclick = () => { const w = wrapOf(); if (!w) { st.note = 'no hay ningún control abierto'; return; } if (!enabledFor(modeOf(w))) { st.note = 'resolución desactivada'; return; } if (st.inFlight || st.pending || st.answered) { st.note = 'desafío ya procesado; espera uno nuevo o responde manualmente'; return; } tick(); };
+    q('#omlo-ap-reset').onclick = () => { saveTpl({}); st.bad.clear(); st.note = 'aprendizaje borrado'; };
+    return true;
+  }
+  setInterval(() => {
+    try {
+      if (!card()) return;
+      st.note = st.note || 'listo';
+      const e = document.getElementById('omlo-ap-st');
+      if (e && document.activeElement?.tagName !== 'INPUT') {
+        const t = (cfg.enabled ? '' : 'APAGADO · ') + st.note + ' · vistos ' + st.seen + ' · resueltos ' + st.solved + ' · fallos ' + st.fails + ' · enviados ' + st.sent + ' · sin confirmar ' + st.unknown;
+        if (t !== st.lastNoteText) { e.textContent = t; st.lastNoteText = t; }
+      }
+      if (cfg.enabled) { st.note = st.note === 'esperando' ? 'listo' : st.note; }
+    } catch (_) {}
+  }, 1000);
+
+  try { MO.observe(document.documentElement, { childList: true, subtree: true, characterData: true }); } catch (_) {}
+
+  window.__omloAntiPresence = {
+    config: cfg,
+    state: () => ({ ...st, bad: st.bad.size, plantillas: Object.keys(loadTpl()).length }),
+    on: () => { cfg.enabled = true; saveCfg(); return true; },
+    off: () => { cfg.enabled = false; st.token++; saveCfg(); return false; },
+    learn: d => { if (st.lastAsk) learn(st.lastAsk.sigs, String(d).split('')); },
+  };
+  log('módulo listo (on por defecto); la alarma sigue activa');
+})();
+
 
 // OMLO — Auto Eat por tecla (nuevo, sin clics ni menús). Interruptor + tecla configurable.
 (() => {
@@ -14351,7 +14964,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   function compute() {
     try {
       if (window.__omloMaster?.status?.().off || window.__omloMaster?.status?.().apagado) return ['Todo apagado', ''];
-      if (window.__omloPresenceActive) return ['⚠ Control de presencia: resuélvelo', 'warn'];
+      if (window.__omloPresenceActive) return [window.__omloAntiPresence?.config.enabled ? '⚠ Control de presencia: resolviendo solo' : '⚠ Control de presencia: resuélvelo', 'warn'];
       const c = window.__omloCombat, e = window.__omloExplorer;
       const cs = c?.status?.() || {}, es = e?.status?.() || {};
       const hist = (cs.historial || []).slice(-1)[0];
