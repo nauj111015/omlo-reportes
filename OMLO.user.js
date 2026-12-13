@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.57.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.58.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.57.0
+// @version      5.58.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -15063,15 +15063,15 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     st.lastStep = now;
     if (n[2] !== p.z) {                                   // cambio de piso caminando (escalera, rampa, hoyo)
       if (++st.tries > 6) return stopRun('Viaje detenido: no logré cambiar de piso en ' + [p.x, p.y, p.z].join(',') + '.', true);
-      // Subida con rope: se aparece una casilla al sur del hoyo, un piso arriba → el hoyo está en (x, y-1) del piso actual
-      if (n[2] === p.z - 1 && cfg.teclaRope) {
+      // Subida: primero se intenta caminar (escalera o rampa). Si tras 2 intentos no subió y el patrón es de rope
+      // (se aparece una casilla al sur del hoyo, un piso arriba), se usa la rope sobre esa casilla vecina.
+      if (n[2] === p.z - 1 && cfg.teclaRope && st.tries >= 3) {
         const spot = [n[0], n[1] - 1, p.z];
         if (cheb(p, spot) <= 1 && !(p.x === spot[0] && p.y === spot[1])) {
           st.busy = true; const ok = await doAct({ item: 3003, t: spot }); st.busy = false;
-          if (!ok) return stopRun('Viaje detenido: la rope no funcionó en ' + spot.join(',') + '.', true);
+          if (!ok) return stopRun('Viaje detenido: no pude subir en ' + [p.x, p.y, p.z].join(',') + ' (ni caminando ni con rope).', true);
           return;
         }
-        if (cheb(p, spot) > 1 && cheb(p, spot) <= 3) { const sx = Math.sign(spot[0] - p.x), sy = Math.sign(spot[1] + 1 - p.y); if (sx || sy) window.__omloExplorer?.pressDirection?.(sx ? (sx > 0 ? 'ArrowRight' : 'ArrowLeft') : (sy > 0 ? 'ArrowDown' : 'ArrowUp')); st.tries--; return; }
       }
       // Bajada por un hoyo tapado: tras 2 intentos de caminar, se usa la pala sobre la casilla y se vuelve a caminar
       if (n[2] === p.z + 1 && cfg.teclaPala && st.tries === 3) {
