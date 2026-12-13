@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.55.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.56.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.55.0
+// @version      5.56.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -11531,7 +11531,7 @@ window.__omloNativeFollowDiagnostics = () => ({
   if (window.__omloBg) window.__omloBg.every(tick, 150); else setInterval(tick, 150);
   window.addEventListener('keydown', e => { if (e.isTrusted && e.key === 'Escape' && running) halt('Detenido con Escape.'); });
 
-  window.__omloExplorer = { walkableAt: (x, y, z) => walkable(x, y, z), blockers: () => ({ aprendidos: [...learnedBlock], golpes: [...blockHits] }), pressDirection, start, stop: () => halt('Detenido.'), reset: resetAll, status: () => ({
+  window.__omloExplorer = { walkableAt: (x, y, z) => walkable(x, y, z), clickTile, blockers: () => ({ aprendidos: [...learnedBlock], golpes: [...blockHits] }), pressDirection, start, stop: () => halt('Detenido.'), reset: resetAll, status: () => ({
     running, homeZ, visited: visited.size, steps, target, pending, stuck, holdReason, avoidRare, endMode, stepDelay,
     unsafeTypes: [...unsafeTypes], hazards: hazards.size, planStats, moveMode, moved, position: readPos(), log: logLines.slice(-60).join('\n') }) };
   // Compatibilidad con el diagnóstico y la barra superior del panel.
@@ -14970,7 +14970,11 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     for (let n = 0; n < 3; n++) {
       log(`Usando ${name} (${key}) en ${a.t.join(',')}…`);
       pressKey(key); await wait(350);
-      try { await window.__omloInput.click({ x: a.t[0], y: a.t[1], z: a.t[2] }, { force: true }); } catch (_) {}
+      try {
+        const p0 = pos();
+        if (n === 1 && p0 && window.__omloExplorer?.clickTile?.(p0, { x: a.t[0], y: a.t[1] })) {}   // segundo intento: el toque del explorador
+        else await window.__omloInput.click({ x: a.t[0], y: a.t[1], z: a.t[2] }, { force: true });
+      } catch (_) {}
       await wait(1500);
       if (a.item !== 3003 || pos()?.z !== z0) return true;   // la pala no cambia de piso por sí sola
     }
@@ -14986,6 +14990,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     let best = -1, bd = 1e9;
     for (let k = 0; k < r.pts.length; k++) if (r.pts[k][2] === p.z) { const d = cheb(p, r.pts[k]); if (d < bd) { bd = d; best = k; } }
     if (best < 0 || bd > 6) { log('Estás lejos del inicio de la ruta de ' + which + '.'); return; }
+    st.mode = window.__omloExplorer?.status?.().moveMode === 'click' ? 'click' : 'key'; st.fails = 0; st.pend = null;
     st.run = which; st.idx = best; st.done = new Set(); st.tries = 0; st.stuckSince = 0; st.holdSince = 0; st.lastMove = Date.now();
     if (which === 'ida') {
       try { const ex = window.__omloExplorer; st.explorerWas = !!ex?.status?.().running; if (st.explorerWas) ex.stop(); } catch (_) {}
@@ -15000,6 +15005,25 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     if (msg) log(msg);
     if (fail) { alarm(); return; }
     if (which === 'vuelta' && !msg?.startsWith('Detenido') && st.explorerWas) { try { window.__omloExplorer?.start?.(); st.explorerWas = false; } catch (_) {} }
+  }
+  // Un paso hacia una casilla vecina, como el explorador: flechas o toque; si no se movió, se cambia de método.
+  function moveTo(p, t) {
+    const ex = window.__omloExplorer; if (!ex) return;
+    const sameSpot = st.pend && st.pend.x === p.x && st.pend.y === p.y && st.pend.z === p.z;
+    if (!sameSpot) { st.pend = { x: p.x, y: p.y, z: p.z, at: Date.now() }; st.fails = 0; }
+    else if (Date.now() - st.pend.at > 1200) {   // 1,2 s en la misma casilla con este método: se prueba el otro
+      st.mode = st.mode === 'key' ? 'click' : 'key'; st.pend.at = Date.now();
+      if (++st.fails <= 4) log('Sin avance: cambio a ' + (st.mode === 'key' ? 'teclas' : 'toques') + '.');
+    }
+    const dx = Math.sign(t.x - p.x), dy = Math.sign(t.y - p.y);
+    if (st.mode === 'click' && ex.clickTile?.(p, { x: p.x + dx, y: p.y + dy })) return;
+    const arrow = (ax, ay) => ax > 0 ? 'ArrowRight' : ax < 0 ? 'ArrowLeft' : ay > 0 ? 'ArrowDown' : 'ArrowUp';
+    if (dx && dy) {
+      const free = (x, y) => { try { return ex.walkableAt?.(x, y, p.z) !== false; } catch (_) { return true; } };
+      const first = Math.abs(t.x - p.x) >= Math.abs(t.y - p.y) ? [dx, 0] : [0, dy], second = first[0] ? [0, dy] : [dx, 0];
+      const o = free(p.x + first[0], p.y + first[1]) ? first : second;
+      ex.pressDirection(arrow(o[0], o[1]));
+    } else if (dx || dy) ex.pressDirection(arrow(dx, dy));
   }
   async function step() {
     const r = cfg[st.run], p = pos(); if (!p) return;
@@ -15052,31 +15076,17 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
         if (cheb(p, [hole.x, hole.y]) === 1) { st.busy = true; await doAct({ item: 3457, t: [hole.x, hole.y, p.z] }); st.busy = false; return; }
       }
       const dx = Math.sign(n[0] - p.x), dy = Math.sign(n[1] - p.y);
-      if (dx && !dy) window.__omloExplorer?.pressDirection?.(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
-      else if (dy && !dx) window.__omloExplorer?.pressDirection?.(dy > 0 ? 'ArrowDown' : 'ArrowUp');
-      else if (dx && dy) {
-        if (st.tries % 3 === 1) { try { await window.__omloInput.click({ x: p.x + dx, y: p.y + dy, z: p.z }, { force: true }); } catch (_) {} }
-        else window.__omloExplorer?.pressDirection?.(st.tries % 3 === 2 ? (dx > 0 ? 'ArrowRight' : 'ArrowLeft') : (dy > 0 ? 'ArrowDown' : 'ArrowUp'));
-      }
+      if (dx && dy && st.tries % 2 === 0) { const ok = window.__omloExplorer?.clickTile?.(p, { x: p.x + dx, y: p.y + dy }); if (!ok) moveTo(p, { x: p.x + dx, y: p.y + dy }); }
+      else moveTo(p, { x: p.x + dx, y: p.y + dy });
       st.note = 'Cambiando de piso ' + p.z + ' → ' + n[2] + '…'; st.lastStep = now + 900; return;
     }
-    const d = cheb(p, n), dx = n[0] - p.x, dy = n[1] - p.y;
-    const arrow = (ax, ay) => ax > 0 ? 'ArrowRight' : ax < 0 ? 'ArrowLeft' : ay > 0 ? 'ArrowDown' : 'ArrowUp';
-    const free = (x, y) => { try { const w = window.__omloExplorer?.walkableAt?.(x, y, p.z); return w !== false; } catch (_) { return true; } };
-    const stuck = now - st.lastMove > 3000;
-    if (d === 1 && (!dx || !dy)) window.__omloExplorer?.pressDirection?.(arrow(dx, dy));
-    else if (!stuck && d <= 8) {
-      // diagonal o varios pasos: un paso recto que acerque, por una casilla libre (primero el eje más largo)
-      const sx = Math.sign(dx), sy = Math.sign(dy);
-      const opts = Math.abs(dx) >= Math.abs(dy) ? [[sx, 0], [0, sy]] : [[0, sy], [sx, 0]];
-      const o = opts.find(([ax, ay]) => (ax || ay) && free(p.x + ax, p.y + ay)) || opts.find(([ax, ay]) => ax || ay);
-      window.__omloExplorer?.pressDirection?.(arrow(o[0], o[1]));
-    }
+    const d = cheb(p, n);
+    if (d <= 1) moveTo(p, { x: n[0], y: n[1] });
     else {
-      // diagonal o fuera de la ruta: toque sobre una casilla de la ruta que se vea
-      let t = n; if (d > 5) { for (let k = nextI; k < Math.min(r.pts.length, nextI + 12); k++) if (r.pts[k][2] === p.z && cheb(p, r.pts[k]) <= 5) t = r.pts[k]; }
-      try { await window.__omloInput.click({ x: t[0], y: t[1], z: t[2] }, { force: true }); } catch (_) {}
-      st.lastStep = now + 400;
+      // lejos de la casilla siguiente (atajo o empujado): toque sobre una casilla de la ruta que se vea, o un paso hacia ella
+      let t = n; for (let k = nextI; k < Math.min(r.pts.length, nextI + 12); k++) if (r.pts[k][2] === p.z && Math.abs(r.pts[k][0] - p.x) <= 6 && Math.abs(r.pts[k][1] - p.y) <= 4) t = r.pts[k];
+      if (st.mode === 'click' && d <= 6 && window.__omloExplorer?.clickTile?.(p, { x: t[0], y: t[1] })) { st.pend = { x: p.x, y: p.y, z: p.z, at: Date.now() }; st.lastStep = now + 600; }
+      else moveTo(p, { x: t[0], y: t[1] });
     }
     st.note = `Caminando ${st.run}: casilla ${nextI}/${r.pts.length - 1}`;
   }
@@ -15088,7 +15098,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   }
   setInterval(tick, 150);
 
-  const status = () => ({ grabando: st.rec, viajando: st.run, casilla: st.idx, nota: st.note, oroMochila: gold(), venta: cfg.venta, teclaRope: cfg.teclaRope, teclaPala: cfg.teclaPala,
+  const status = () => ({ grabando: st.rec, viajando: st.run, casilla: st.idx, nota: st.note, modo: st.mode, oroMochila: gold(), venta: cfg.venta, teclaRope: cfg.teclaRope, teclaPala: cfg.teclaPala,
     ida: { casillas: cfg.ida.pts.length, acciones: cfg.ida.acts, paradas: cfg.ida.paradas, inicio: cfg.ida.pts[0] || null, fin: cfg.ida.pts[cfg.ida.pts.length - 1] || null },
     vuelta: { casillas: cfg.vuelta.pts.length, acciones: cfg.vuelta.acts, paradas: cfg.vuelta.paradas, inicio: cfg.vuelta.pts[0] || null, fin: cfg.vuelta.pts[cfg.vuelta.pts.length - 1] || null },
     pisosIda: cfg.ida.pts.filter((q, k, a) => k && a[k - 1][2] !== q[2]).map((q, k) => q.join(',')).slice(0, 20), log: st.log.slice(-40) });
