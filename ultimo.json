@@ -1,5 +1,5 @@
 {
- "enviado": "2026-12-13T06:01:19.789Z",
+ "enviado": "2026-12-13T06:06:24.792Z",
  "motivo": "auto: 3 errores nuevos",
  "resumen": {
   "version": "3.2.5",
@@ -21,11 +21,11 @@
    "desconocidos": 0
   },
   "mapLoads": 9,
-  "tiles": 5223,
+  "tiles": 4531,
   "posicion": {
-   "x": 32381,
+   "x": 32380,
    "y": 31947,
-   "z": 9
+   "z": 7
   },
   "erroresMapa": {
    "parseErrors": 1,
@@ -391,8 +391,8 @@
     "activo": true,
     "soportado": true,
     "nota": "pantalla fija encendida",
-    "intentos": 2,
-    "logrados": 2,
+    "intentos": 3,
+    "logrados": 3,
     "bloqueado": true
    },
    "presencia": {
@@ -833,28 +833,28 @@
   },
   "paneles": {
    "hunt": [
+    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR",
     "omlo-studio | Combate y entrenamiento",
     "omlo-food-cap-section | Límite de comida cargada [oculto]",
     "omlo-hkattack-card | Ataque con hotkey",
-    "omlo-loot-card | Loot (drop al cazar)",
-    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR"
+    "omlo-loot-card | Loot (drop al cazar)"
    ],
    "train": [
-    "omlo-percent-heal-section | Curación automática por porcentaje",
     "omlo-ae-card | Auto Eat por teclaDESACTIVADOTecla Comer",
+    "omlo-percent-heal-section | Curación automática por porcentaje",
     "? | Loaded routines: Panic Runner, magic lev",
     "omlo-auto-mana-fluid-section | Auto Mana Fluid [oculto]"
    ],
    "other": [
-    "omlo-magic-train-section | Entrenar magias",
-    "omlo-rune-maker-section | Auto Rune Maker",
     "omlo-train-card | Entrenar paladín · lanzas y piedrasENTRE",
-    "omlo-lowhp-card | Alarma de vida y mana baja",
-    "omlo-manarest-card | Descanso por mana baja",
-    "omlo-antipres-card | Antipresencia (lo resuelve solo)",
     "omlo-pal-card | Cazar con paladínPALADÍN DESACTIVADOMant",
     "omlo-wake-card | Pantalla siempre encendidaPANTALLA ENCEN [oculto]",
     "? | Reload Bot [oculto]",
+    "omlo-magic-train-section | Entrenar magias",
+    "omlo-rune-maker-section | Auto Rune Maker",
+    "omlo-lowhp-card | Alarma de vida y mana baja",
+    "omlo-manarest-card | Descanso por mana baja",
+    "omlo-antipres-card | Antipresencia (lo resuelve solo)",
     "omlo-rec-card | Grabador de acciones (prueba)",
     "omlo-trip-card | Viaje a la ciudad (prueba)",
     "? | Ataque automático [oculto]",
@@ -889,20 +889,20 @@
   "botonesTactiles": {
    "diag": {
     "fijos": [
-     "canvas#game-text-overlay 499x366@159,0 \"\"",
-     "div.minimap-container.mobile-tab-panel 118x132@654,12 \"\"",
-     "div.mm-party-layer 108x111@659,14 \"\"",
-     "div.equipment-options-wrapper 162x160@654,12 \"− Cap:542Soul:100 Stop S\"",
-     "canvas 32x32@662,49 \"\"",
-     "canvas 32x32@662,85 \"\"",
-     "canvas 32x32@662,121 \"\"",
-     "canvas 32x32@697,13 \"\"",
-     "canvas 32x32@697,49 \"\"",
-     "canvas 32x32@697,85 \"\"",
-     "canvas 32x32@697,121 \"\"",
-     "canvas 32x32@732,49 \"\"",
-     "canvas 32x32@732,85 \"\"",
-     "canvas 32x32@732,121 \"\""
+     "canvas#game-text-overlay 480x352@-37,223 \"\"",
+     "div.minimap-container.mobile-tab-panel 147x164@207,4 \"\"",
+     "div.mm-party-layer 136x140@213,6 \"\"",
+     "div.equipment-options-wrapper 191x167@207,4 \"− Cap:542Soul:100 Stop S\"",
+     "canvas 32x32@228,41 \"\"",
+     "canvas 32x32@228,77 \"\"",
+     "canvas 32x32@228,113 \"\"",
+     "canvas 32x32@265,5 \"\"",
+     "canvas 32x32@265,41 \"\"",
+     "canvas 32x32@265,77 \"\"",
+     "canvas 32x32@265,113 \"\"",
+     "canvas 32x32@302,41 \"\"",
+     "canvas 32x32@302,77 \"\"",
+     "canvas 32x32@302,113 \"\""
     ],
     "canvas": [
      ":64x64",
@@ -916,8 +916,8 @@
    },
    "modo": "auto",
    "pantalla": [
-    904,
-    407
+    407,
+    904
    ],
    "tablet": false,
    "encontrado": false,
@@ -1138,6 +1138,16 @@
      "h": "02:57:08",
      "ev": "visible",
      "oculta": false
+    },
+    {
+     "h": "03:03:20",
+     "ev": "oculta",
+     "oculta": true
+    },
+    {
+     "h": "03:03:20",
+     "ev": "visible",
+     "oculta": false
     }
    ],
    "ocultaAhora": false
@@ -1323,9 +1333,9 @@
     "noTrap": {
      "id": 4426,
      "pos": [
-      32381,
+      32380,
       31947,
-      9
+      7
      ]
     }
    },
@@ -1391,7 +1401,7 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": true
+    "firstInHealTab": false
    }
   },
   "descansoMana": {
@@ -1594,29 +1604,29 @@
   },
   "mapa": {
    "pos": {
-    "x": 32381,
+    "x": 32380,
     "y": 31947,
-    "z": 9
+    "z": 7
    },
    "legend": "W/G=tabla vieja (pared/suelo), w/g=DAT real, ?=id desconocido, *C=criatura, .=sin dato",
    "rows": [
     ". . . . . . . . . . . . . . . . . . . . .",
-    ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7647? 101Ww+7649? 410Gg+7822?+7844? 410Gg+7839? 410Gg+7839? 410Gg+7824? 410Gg+7650? 101Ww+7648? 101Ww 101Ww 101Ww 4406Gg+4494Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww 101Ww 101Ww 101Ww+7647? 101Ww+7649? 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg+7650? 101Ww+7648? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww 101Ww 101Ww+7647? 101Ww+7649? 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg+7650? 101Ww+7648? 101Ww 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww 101Ww+7647? 101Ww+7649?+7846? 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg+7650? 101Ww+7648?+7846? 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww 101Ww+7645? 410Gg+7821?+7844? 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg+7645? 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww 101Ww+7645? 410Gg+7840? 410Gg+2032Ww 410Gg 410Gg 410Gg 520Gg 521Gg+7646? 522Gg 410Gg 410Gg 410Gg 410Gg+2032Ww 410Gg+7645? 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww 101Ww+7645? 410Gg+7840? 410Gg 410Gg 410Gg 410Gg 523Gg 410Gg+1947 525Gg 410Gg 410Gg 410Gg 410Gg 410Gg+7645? 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww 101Ww+7645? 410Gg+7823? 410Gg 410Gg 410Gg 410Gg 526Gg 527Gg 528Gg 410Gg 410Gg 410Gg 410Gg 410Gg+7645? 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww 101Ww+7650? 410Gg+7648? 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg+7647? 410Gg+7649? 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww 101Ww 101Ww+7650? 410Gg+7648? 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg+7647? 410Gg+7649? 101Ww 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww 101Ww 101Ww 101Ww+7650? 410Gg+7648? 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg 410Gg+7647? 410Gg+7649? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww+7645? 410Gg+7821? 410Gg+7821? 410Gg 410Gg 410Gg 410Gg+7821? 410Gg+7645? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww+7647? 101Ww+7680? 101Ww+7646?+2929 101Ww+7646? 101Ww+7653? 410Gg+7646?+7846? 410Gg+7646?+7846? 410Gg+7705? 410Gg+7705? 410Gg+7705? 410Gg+7646?+7846? 410Gg+7653?+7846? 101Ww+7646? 101Ww+7646? 101Ww+7646?+2929 101Ww+7648? 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww+7658? 409Gg 409Gg+2772 409Gg+7707? 727Ww 728Ww+7844? 727Ww+7844? 1771Gg+5774? 1771Gg 1771Gg+5773? 727Ww+7844? 727Ww+7844? 727Ww+7707? 409Gg+2772 409Gg 409Gg+7645? 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww+7658? 409Gg 409Gg 409Gg+7674?+7700? 727Ww 727Ww 727Ww 1771Gg+5774? 1771Gg 1771Gg+5773? 727Ww+5066 727Ww 727Ww+7658? 409Gg 409Gg 409Gg+7645? 101Ww 101Ww 101Ww",
-    ". 101Ww 101Ww+7658? 409Gg 409Gg 409Gg+7707? 727Ww 727Ww 410Gg+7709?+7846? 5768?+5774? 5768? 5768?+5773? 410Gg+7709?+7846? 727Ww 727Ww+7707? 409Gg 409Gg 409Gg+7645? 101Ww 101Ww 101Ww"
+    ". 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww",
+    ". 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww",
+    ". 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww",
+    ". 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+1114Ww 1128Ww+1082Ww 1128Ww+4453+1082Ww 103Gg+4445+7526?+7476? 1128Ww+1082Ww 1128Ww+4816Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww",
+    ". 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+1081Ww 4515Gg+4448+4445 103Gg+4534+4445+6216? 103Gg+4445 103Gg+4532+4445 4515Gg+4445+1086Ww 1128Ww+1082Ww 1128Ww+4816Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww",
+    ". 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+1081Ww 4515Gg+4448+6216? 103Gg+4534 103Gg 103Gg+4536 103Gg+4540+4450 4515Gg+4445 4515Gg+1086Ww 1128Ww+4816Ww 1128Ww 1128Ww 1128Ww 1128Ww",
+    ". 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+1081Ww 4515Gg+4448 103Gg+4534 103Gg 103Gg+6217? 103Gg+4532+6217? 4517Gg+1867 4515Gg+4450+1855+6218? 4519Gg+1086Ww+6217? 1128Ww+4816Ww 1128Ww 1128Ww 1128Ww",
+    ". 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+1081Ww 4515Gg+4448+6218? 103Gg+4541+6216? 103Gg+4537 103Gg 103Gg+4536 103Gg+4540 4515Gg+6217? 4517Gg+4450 4528Gg+4457Ww 1128Ww 1128Ww 1128Ww",
+    ". 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+1081Ww 4516Gg+4448+1852Ww 4522Gg+1854 103Gg+4534 103Gg 103Gg 103Gg+4536 103Gg+4540 4515Gg+6217? 4517Gg+4457Ww 1128Ww 1128Ww 1128Ww+1081Ww",
+    ". 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+4815Ww 4515Gg+4456+1084Ww 4515Gg+4452+1855 103Gg+4541 103Gg+4537 103Gg 103Gg 103Gg+4532 4515Gg+6218? 4515Gg+1086Ww 1128Ww+4816Ww 1128Ww 1128Ww+1081Ww",
+    ". 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+1081Ww 4515Gg+4448+1867+6216? 4526Gg 103Gg+4534 103Gg 103Gg 103Gg+4536 103Gg+4540 4523Gg+4450 4515Gg+4457Ww 1128Ww 1128Ww+1081Ww",
+    ". 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+1081Ww 4519Gg+4448 4515Gg 103Gg+4541 103Gg+4537 103Gg 103Gg 103Gg+4532+6217? 4518Gg 4515Gg+1086Ww 1128Ww+4816Ww 1128Ww+4815Ww",
+    ". 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+1081Ww 4515Gg+4448 4515Gg+6218? 4518Gg 103Gg+4534 103Gg 103Gg 103Gg+4536 103Gg+4540 4515Gg+4450 4521Gg+4457Ww 1128Ww",
+    ". 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+4815Ww 4530Gg+4456+4458Ww 4515Gg+4458Ww 4525Gg+1084Ww 103Gg+4541+4452 103Gg+4537 103Gg 103Gg 103Gg+4532 4515Gg 4515Gg+4457Ww 1128Ww",
+    ". 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+1081Ww 4518Gg+4448+6217? 103Gg+4534+6216? 103Gg 103Gg 103Gg+4536 103Gg+4540+1854 4515Gg+1086Ww 1128Ww+4816Ww",
+    ". 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww 1128Ww+1081Ww 4515Gg+4448 103Gg+4541 103Gg+4537 103Gg 103Gg 103Gg+4532 4519Gg+4450+6217? 4515Gg+1086Ww"
    ]
   },
   "fallosJS": []
