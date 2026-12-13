@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.51.1 - Primibia (PC)
+// @name         OMLO Ordenado 5.52.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.51.1
+// @version      5.52.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -132,7 +132,7 @@
         vigilante:(()=>{try{return window.__omloWatch?.status?.()}catch(e){return String(e)}})(),
         apilablesAprendidos:(()=>{try{const m=window.__omloMapTranslator?.status?.();return {n:m?.stackLearned||0,ids:JSON.parse(localStorage.getItem('omlo.stackIds.v1')||'[]')}}catch(e){return String(e)}})(),
         combate:{intentos:(()=>{try{return window.__omloCombat?.intentos?.()}catch(_){return null}})(),ignorados:(()=>{try{return window.__omloCombat?.ignorados?.()}catch(_){return null}})(),historial:k.historial,ataque:k.attack,loot:k.loot,lootMode:k.lootMode,lootKey:k.lootKey,lootWalk:k.lootWalk,cuerpos:k.corpses,estado:k.status,ultimoLoot:k.lastNativeLoot,monstruos:k.monsters,objetivo:k.target,recuperaciones:k.recoveries,spearOn:k.spearOn},
-        curacion:(()=>{try{return window.__omloAutoHealDiag?.()}catch(e){return String(e)}})(),descansoMana:(()=>{try{return window.__omloManaRest?.status?.()}catch(e){return String(e)}})(),alarmaVida:(()=>{try{return window.__omloLowHp?.status?.()}catch(e){return String(e)}})(),runas:(()=>{try{return window.__omloRuneDiag?.()}catch(e){return String(e)}})(),
+        curacion:(()=>{try{return window.__omloAutoHealDiag?.()}catch(e){return String(e)}})(),descansoMana:(()=>{try{return window.__omloManaRest?.status?.()}catch(e){return String(e)}})(),grabador:(()=>{try{return window.__omloRecorder?.status?.()}catch(e){return String(e)}})(),alarmaVida:(()=>{try{return window.__omloLowHp?.status?.()}catch(e){return String(e)}})(),runas:(()=>{try{return window.__omloRuneDiag?.()}catch(e){return String(e)}})(),
         mapa:buildMapDump(),fallosJS:faults.slice(-8)};}catch(e){return String(e);}}
   window.__omloBuildResumen = () => buildResumen();
   function exportReport(){
@@ -14722,6 +14722,96 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     return true;
   }
   setInterval(() => { try { if (card()) { const e = document.getElementById('omlo-mr-st'); if (e && document.activeElement?.tagName !== 'INPUT') e.textContent = st.note; } } catch (_) {} }, 1000);
+})();
+
+// OMLO 8.0 — Grabador de acciones (PRUEBA): mientras está en «Grabar» anota las teclas que aprietas, los paquetes cortos que el juego
+// envía al servidor (usar rope/pala/escalera, mover, caminar), tu posición y los cambios de piso. Solo graba; no repite nada.
+// No guarda chat ni contraseñas: se descartan los paquetes con texto.
+(() => {
+  'use strict';
+  if (window.__omloRecorder) return;
+  const KEY = 'omlo.recorder.v1', MAX = 250;
+  const st = { on: false, log: [], startedAt: 0, lastPos: null };
+  try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (Array.isArray(s.log)) st.log = s.log.slice(-MAX); } catch (_) {}
+  let saveT = 0; const save = () => { const n = Date.now(); if (n - saveT < 1500) return; saveT = n; try { localStorage.setItem(KEY, JSON.stringify({ log: st.log })); } catch (_) {} };
+  const hhmmss = () => new Date().toTimeString().slice(0, 8);
+  const pos = () => { try { const p = window.__omloInput?.playerPos?.(); return p && Number.isFinite(p.x) ? [p.x, p.y, p.z] : null; } catch (_) { return null; } };
+  function push(e) {
+    const prev = st.log[st.log.length - 1];
+    if (prev && e.tipo === 'envio' && prev.tipo === 'envio' && prev.hex === e.hex) { prev.n = (prev.n || 1) + 1; prev.hFin = e.h; save(); return; }
+    st.log.push(e); while (st.log.length > MAX) st.log.shift(); save();
+  }
+  function hasText(b) { let run = 0; for (const v of b) { if (v >= 32 && v < 127 && !(v >= 48 && v <= 57)) { if (++run >= 4) return true; } else run = 0; } return false; }
+  function decode(b, p) {
+    const out = { casillas: [], items: [] };
+    if (!p) return out;
+    const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    for (let i = 1; i + 4 < b.length; i++) {
+      const x = dv.getUint16(i, true), y = dv.getUint16(i + 2, true), z = b[i + 4];
+      if (Math.abs(x - p[0]) <= 9 && Math.abs(y - p[1]) <= 7 && Math.abs(z - p[2]) <= 1) out.casillas.push({ en: i, x, y, z, dx: x - p[0], dy: y - p[1] });
+    }
+    const defs = window.__omloMapTranslator?.definitions;
+    for (let i = 1; i + 1 < b.length; i++) {
+      const id = dv.getUint16(i, true);
+      if (id >= 100 && id < 40000 && (id === 3003 || id === 3457 || id === 3031 || defs?.get?.(id)?.isPickupable)) out.items.push({ en: i, id });
+    }
+    return out;
+  }
+  const native = WebSocket.prototype.send;
+  WebSocket.prototype.send = function (data) {
+    try {
+      if (st.on && (data instanceof ArrayBuffer || ArrayBuffer.isView(data))) {
+        const b = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+        if (b.length >= 1 && b.length <= 48 && !hasText(b)) {
+          const p = pos(), d = decode(b, p);
+          push({ h: hhmmss(), tipo: 'envio', op: b[0], len: b.length, hex: Array.from(b, v => v.toString(16).padStart(2, '0')).join(' '), pos: p, casillas: d.casillas.slice(0, 3), items: d.items.slice(0, 3) });
+        }
+      }
+    } catch (_) {}
+    return native.apply(this, arguments);
+  };
+  window.addEventListener('keydown', e => {
+    try {
+      if (!st.on || e.repeat) return;
+      const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if (!/^(F\d{1,2}|Digit\d|Numpad\d|Key[A-Z]|Arrow\w+|Space|Enter|Escape)$/.test(e.code || '')) return;
+      push({ h: hhmmss(), tipo: 'tecla', tecla: e.code, sintetica: !e.isTrusted, pos: pos() });
+    } catch (_) {}
+  }, true);
+  setInterval(() => {
+    if (!st.on) return;
+    const p = pos(); if (!p) return;
+    const q = st.lastPos; st.lastPos = p;
+    if (q && (q[2] !== p[2] || Math.max(Math.abs(q[0] - p[0]), Math.abs(q[1] - p[1])) > 2)) push({ h: hhmmss(), tipo: q[2] !== p[2] ? 'piso' : 'salto', desde: q, hasta: p });
+  }, 150);
+  function start() { st.on = true; st.startedAt = Date.now(); st.lastPos = pos(); push({ h: hhmmss(), tipo: 'inicio', pos: st.lastPos }); }
+  function stop() { if (st.on) push({ h: hhmmss(), tipo: 'fin', pos: pos() }); st.on = false; saveT = 0; save(); }
+  function clear() { st.log = []; saveT = 0; save(); }
+  const status = () => ({ grabando: st.on, eventos: st.log.length, teclas: st.log.filter(e => e.tipo === 'tecla').length, envios: st.log.filter(e => e.tipo === 'envio').length, pisos: st.log.filter(e => e.tipo === 'piso').length, log: st.log.slice(-150) });
+  window.__omloRecorder = { start, stop, clear, status };
+  const line = e => e.tipo === 'tecla' ? `${e.h} tecla ${e.tecla}` : e.tipo === 'envio' ? `${e.h} envío op ${e.op} (${e.len} B)${e.n > 1 ? ' ×' + e.n : ''}${e.casillas?.[0] ? ' → casilla ' + e.casillas[0].dx + ',' + e.casillas[0].dy : ''}${e.items?.[0] ? ' ítem ' + e.items[0].id : ''}`
+    : e.tipo === 'piso' ? `${e.h} cambio de piso ${e.desde[2]} → ${e.hasta[2]}` : e.tipo === 'salto' ? `${e.h} salto de posición` : `${e.h} ${e.tipo}`;
+  function card() {
+    let el = document.getElementById('omlo-rec-card'); if (el) return el;
+    const anchor = document.getElementById('omlo-lowhp-card'); if (!anchor || !anchor.parentElement) return null;
+    el = document.createElement('div'); el.id = 'omlo-rec-card'; el.className = 'mb-section mb-column-section';
+    el.innerHTML = '<div class="mb-label">Grabador de acciones (prueba)</div>' +
+      '<div class="mb-small-note">Pulsa Grabar y haz tú la acción (hotkey de rope/pala, escalera, mover algo). Después pulsa Parar y manda el Reporte. Solo graba, no repite nada.</div>' +
+      '<div style="display:flex;gap:8px;margin:6px 0"><button type="button" id="omlo-rec-btn" class="mb-button" style="flex:1;padding:8px">GRABAR</button>' +
+      '<button type="button" id="omlo-rec-clr" class="mb-button" style="flex:1;padding:8px">Borrar</button></div>' +
+      '<div class="mb-small-note" id="omlo-rec-st" style="white-space:pre-line"></div>';
+    anchor.parentElement.insertBefore(el, anchor.nextSibling);
+    el.querySelector('#omlo-rec-btn').onclick = () => { st.on ? stop() : start(); paint(); };
+    el.querySelector('#omlo-rec-clr').onclick = () => { if (st.on) stop(); clear(); paint(); };
+    return el;
+  }
+  function paint() {
+    const el = card(); if (!el) return;
+    const b = el.querySelector('#omlo-rec-btn'); b.textContent = st.on ? 'PARAR' : 'GRABAR'; b.style.background = st.on ? '#a33' : '';
+    const s = status();
+    el.querySelector('#omlo-rec-st').textContent = (st.on ? '● Grabando… ' : 'Detenido. ') + `${s.eventos} eventos (${s.teclas} teclas, ${s.envios} envíos, ${s.pisos} cambios de piso)\n` + st.log.slice(-6).map(line).join('\n');
+  }
+  setInterval(() => { try { paint(); } catch (_) {} }, 1000);
 })();
 
 // OMLO — Alarma de vida baja: si la vida cae al valor elegido suena una alarma fuerte + vibración (como la de presencia),
