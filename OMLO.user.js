@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.59.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.60.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.59.0
+// @version      5.60.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -14996,13 +14996,14 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     if (which === 'ida') {
       try { const ex = window.__omloExplorer; st.explorerWas = !!ex?.status?.().running; if (st.explorerWas) ex.stop(); } catch (_) {}
     }
-    try { const k = window.__omloCombat?.config; if (k) { st.lootWalkWas = k.lootWalk; k.lootWalk = false; } } catch (_) {}
+    try { const k = window.__omloCombat?.config; if (k) { st.lootWalkWas = k.lootWalk; k.lootWalk = false; st.attackWas = !!k.attack; if (!k.attack) { window.__omloCombat.setAttack(true); log('Ataque encendido para limpiar el camino.'); } } } catch (_) {}
     log('Viaje ' + (which === 'ida' ? 'a la ciudad' : 'de vuelta a la cueva') + ' iniciado.');
   }
   function stopRun(msg, fail) {
     if (!st.run) return;
     const which = st.run; st.run = null; st.busy = false;
     try { const k = window.__omloCombat?.config; if (k && st.lootWalkWas !== undefined) k.lootWalk = st.lootWalkWas; } catch (_) {}
+    try { if (st.attackWas === false && !(which === 'vuelta' && st.explorerWas && !fail)) window.__omloCombat?.setAttack?.(false); st.attackWas = undefined; } catch (_) {}
     if (msg) log(msg);
     if (fail) { alarm(); return; }
     if (which === 'vuelta' && !msg?.startsWith('Detenido') && st.explorerWas) { try { window.__omloExplorer?.start?.(); st.explorerWas = false; } catch (_) {} }
@@ -15048,9 +15049,10 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     }
     // monstruo pegado: se espera a que el ataque lo resuelva
     // Monstruo al lado: solo se espera si el ataque está encendido (si está apagado nadie lo va a matar: se sigue caminando)
-    let near = 0; try { near = window.__omloSchedule?.monstersNear?.(1) || 0; } catch (_) {}
+    // Limpiar el camino: con monstruos a 3 casillas o menos se para a matarlos (el ataque se encendió al iniciar el viaje)
+    let near = 0; try { near = window.__omloSchedule?.monstersNear?.(3) || 0; } catch (_) {}
     const attackOn = !!window.__omloCombat?.config?.attack;
-    if (near > 0 && attackOn) { if (!st.holdSince) { st.holdSince = now; log('Monstruo al lado: espero a que el ataque lo mate…'); } if (now - st.holdSince < 45000) { st.lastMove = now; return; } }
+    if (near > 0 && attackOn) { if (!st.holdSince) { st.holdSince = now; log(near + ' monstruo(s) cerca: los mato antes de seguir…'); } if (now - st.holdSince < 90000) { st.lastMove = now; return; } }
     if (st.holdSince) { st.holdSince = 0; st.lastMove = now; }
     if (now - st.lastMove > 25000) return stopRun('Viaje detenido: llevo 25 s sin avanzar en ' + [p.x, p.y, p.z].join(',') + '.', true);
     if (now - st.lastStep < 380) return;
@@ -15067,7 +15069,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       // intentos contados por cada cambio de piso de la ruta (no se reinician si el personaje se mueve a una casilla vecina)
       if (st.fcIdx !== nextI) { st.fcIdx = nextI; st.fcTries = 0; }
       st.tries = ++st.fcTries;
-      if (st.fcTries > 9) return stopRun('Viaje detenido: no logré cambiar de piso en ' + [p.x, p.y, p.z].join(',') + '.', true);
+      if (st.fcTries > 18) return stopRun('Viaje detenido: no logré cambiar de piso en ' + [p.x, p.y, p.z].join(',') + '.', true);
       // Subida: primero se intenta caminar (escalera o rampa). Si tras 2 intentos no subió y el patrón es de rope
       // (se aparece una casilla al sur del hoyo, un piso arriba), se usa la rope sobre esa casilla vecina.
       if (n[2] === p.z - 1 && cfg.teclaRope && st.ropeTriedAt !== nextI) {
@@ -15080,14 +15082,24 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
         }
       }
       // Bajada por un hoyo tapado: tras 2 intentos de caminar, se usa la pala sobre la casilla y se vuelve a caminar
-      if (n[2] === p.z + 1 && cfg.teclaPala && st.fcTries === 4) {
+      if (n[2] === p.z + 1 && cfg.teclaPala && st.fcTries === 9) {
         const hole = { x: n[0], y: n[1], z: p.z };
         if (cheb(p, [hole.x, hole.y]) === 1) { st.busy = true; await doAct({ item: 3457, t: [hole.x, hole.y, p.z] }); st.busy = false; return; }
       }
-      const dx = Math.sign(n[0] - p.x), dy = Math.sign(n[1] - p.y);
-      if (dx && dy && st.tries % 2 === 0) { const ok = window.__omloExplorer?.clickTile?.(p, { x: p.x + dx, y: p.y + dy }); if (!ok) moveTo(p, { x: p.x + dx, y: p.y + dy }); }
-      else moveTo(p, { x: p.x + dx, y: p.y + dy });
-      st.note = 'Cambiando de piso ' + p.z + ' → ' + n[2] + '…'; st.lastStep = now + 900; return;
+      // La casilla que se pisa (escalera, rampa, hoyo) es vecina de donde estoy y queda a ≤1 del punto de llegada.
+      // Se prueban esas casillas, la más cercana a la llegada primero, 2 intentos cada una (toque y teclas).
+      const cands = [];
+      for (let ax = -1; ax <= 1; ax++) for (let ay = -1; ay <= 1; ay++) {
+        if (!ax && !ay) continue;
+        const c = { x: p.x + ax, y: p.y + ay }, dq = Math.max(Math.abs(c.x - n[0]), Math.abs(c.y - n[1]));
+        if (dq <= 1) cands.push({ ...c, dq, diag: ax && ay ? 1 : 0 });
+      }
+      cands.sort((a, b) => a.dq - b.dq || a.diag - b.diag);
+      if (!cands.length) cands.push({ x: p.x + Math.sign(n[0] - p.x), y: p.y + Math.sign(n[1] - p.y) });
+      const c = cands[Math.floor((st.fcTries - 1) / 2) % cands.length];
+      st.note = `Cambio de piso: pruebo la casilla ${c.x},${c.y} (${Math.floor((st.fcTries - 1) / 2) % cands.length + 1}/${cands.length})`;
+      if (st.fcTries % 2 === 1 && window.__omloExplorer?.clickTile?.(p, c)) {} else moveTo(p, c);
+      st.lastStep = now + 900; return;
     }
     const d = cheb(p, n);
     if (d <= 1) moveTo(p, { x: n[0], y: n[1] });
