@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.52.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.53.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.52.0
+// @version      5.53.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -132,7 +132,7 @@
         vigilante:(()=>{try{return window.__omloWatch?.status?.()}catch(e){return String(e)}})(),
         apilablesAprendidos:(()=>{try{const m=window.__omloMapTranslator?.status?.();return {n:m?.stackLearned||0,ids:JSON.parse(localStorage.getItem('omlo.stackIds.v1')||'[]')}}catch(e){return String(e)}})(),
         combate:{intentos:(()=>{try{return window.__omloCombat?.intentos?.()}catch(_){return null}})(),ignorados:(()=>{try{return window.__omloCombat?.ignorados?.()}catch(_){return null}})(),historial:k.historial,ataque:k.attack,loot:k.loot,lootMode:k.lootMode,lootKey:k.lootKey,lootWalk:k.lootWalk,cuerpos:k.corpses,estado:k.status,ultimoLoot:k.lastNativeLoot,monstruos:k.monsters,objetivo:k.target,recuperaciones:k.recoveries,spearOn:k.spearOn},
-        curacion:(()=>{try{return window.__omloAutoHealDiag?.()}catch(e){return String(e)}})(),descansoMana:(()=>{try{return window.__omloManaRest?.status?.()}catch(e){return String(e)}})(),grabador:(()=>{try{return window.__omloRecorder?.status?.()}catch(e){return String(e)}})(),alarmaVida:(()=>{try{return window.__omloLowHp?.status?.()}catch(e){return String(e)}})(),runas:(()=>{try{return window.__omloRuneDiag?.()}catch(e){return String(e)}})(),
+        curacion:(()=>{try{return window.__omloAutoHealDiag?.()}catch(e){return String(e)}})(),descansoMana:(()=>{try{return window.__omloManaRest?.status?.()}catch(e){return String(e)}})(),grabador:(()=>{try{return window.__omloRecorder?.status?.()}catch(e){return String(e)}})(),viaje:(()=>{try{return window.__omloTrip?.status?.()}catch(e){return String(e)}})(),alarmaVida:(()=>{try{return window.__omloLowHp?.status?.()}catch(e){return String(e)}})(),runas:(()=>{try{return window.__omloRuneDiag?.()}catch(e){return String(e)}})(),
         mapa:buildMapDump(),fallosJS:faults.slice(-8)};}catch(e){return String(e);}}
   window.__omloBuildResumen = () => buildResumen();
   function exportReport(){
@@ -14812,6 +14812,261 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     el.querySelector('#omlo-rec-st').textContent = (st.on ? '● Grabando… ' : 'Detenido. ') + `${s.eventos} eventos (${s.teclas} teclas, ${s.envios} envíos, ${s.pisos} cambios de piso)\n` + st.log.slice(-6).map(line).join('\n');
   }
   setInterval(() => { try { paint(); } catch (_) {} }, 1000);
+})();
+
+// OMLO 8.1 — Viaje a la ciudad (PRUEBA): grabar ruta de ida (cueva → ciudad, con paradas NPC/banco) y de vuelta (ciudad → cueva),
+// y recorrerlas. En los NPC vende por chat («hi», «sell all X», «yes»); en el banco «hi», «deposit all», «yes».
+// Rope y pala: se graban al usarlas por hotkey y se repiten con la tecla configurada + toque en la casilla.
+// Cada cambio de piso se confirma; si falla se detiene y suena la alarma. Por ahora solo con los botones (sin disparo automático).
+(() => {
+  'use strict';
+  if (window.__omloTrip) return;
+  const KEY = 'omlo.trip.v1';
+  const cfg = { ida: { pts: [], acts: [], paradas: [] }, vuelta: { pts: [], acts: [], paradas: [] }, venta: 'dwarven shield\nbattle axe', teclaRope: '', teclaPala: '' };
+  try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (_) {} };
+  const st = { rec: null, run: null, idx: 0, note: 'Listo.', log: [], busy: false, lastMove: 0, lastStep: 0, lastPos: null, tries: 0, stuckSince: 0, holdSince: 0, explorerWas: false, lootWalkWas: undefined };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const hh = () => new Date().toTimeString().slice(0, 8);
+  const log = m => { st.note = m; st.log.push(hh() + ' ' + m); if (st.log.length > 60) st.log.shift(); };
+  const pos = () => { try { const p = window.__omloInput?.playerPos?.(); return p && Number.isFinite(p.x) ? { x: p.x, y: p.y, z: p.z } : null; } catch (_) { return null; } };
+  const same = (a, b) => a && b && a.x === b[0] && a.y === b[1] && a.z === b[2];
+  const cheb = (a, b) => Math.max(Math.abs(a.x - b[0]), Math.abs(a.y - b[1]));
+  const alarm = () => { try { window.__omloLowHp?.test?.(); } catch (_) {} };
+
+  // ---------- grabación ----------
+  const native = WebSocket.prototype.send;
+  WebSocket.prototype.send = function (data) {
+    try {
+      if (st.rec && (data instanceof ArrayBuffer || ArrayBuffer.isView(data))) {
+        const b = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+        if (b[0] === 177 && b.length >= 16) {            // «usar con» (rope / pala desde hotkey)
+          const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+          const item = dv.getUint16(6, true), t = [dv.getUint16(11, true), dv.getUint16(13, true), b[15]];
+          recTick(); const r = cfg[st.rec];
+          r.acts.push({ i: r.pts.length - 1, item, t });
+          log('Grabado: ' + (item === 3003 ? 'rope' : item === 3457 ? 'pala' : 'ítem ' + item) + ' en ' + t.join(',')); save();
+        }
+      }
+    } catch (_) {}
+    return native.apply(this, arguments);
+  };
+  function recTick() {
+    if (!st.rec) return;
+    const p = pos(); if (!p) return;
+    const r = cfg[st.rec], last = r.pts[r.pts.length - 1];
+    if (!last || !same(p, last)) { r.pts.push([p.x, p.y, p.z]); if (r.pts.length % 20 === 0) save(); }
+  }
+  function startRec(which) {
+    stopRun(); cfg[which] = { pts: [], acts: [], paradas: [] }; st.rec = which; recTick(); save();
+    log('Grabando ' + which + '… camina el recorrido' + (which === 'ida' ? ' y marca las paradas.' : '.'));
+  }
+  function stopRec() { if (!st.rec) return; recTick(); const r = cfg[st.rec]; log(`Ruta ${st.rec} guardada: ${r.pts.length} casillas, ${r.acts.length} acciones, ${r.paradas.length} paradas.`); st.rec = null; save(); }
+  function mark(tipo) {
+    if (!st.rec) { log('Primero pulsa Grabar ida o Grabar vuelta.'); return; }
+    recTick(); const r = cfg[st.rec]; r.paradas.push({ i: r.pts.length - 1, tipo });
+    log('Parada marcada: ' + (tipo === 'npc' ? 'NPC (venta)' : 'banco') + ' en ' + r.pts[r.pts.length - 1].join(',')); save();
+  }
+
+  // ---------- acciones ----------
+  function pressKey(value) {
+    const raw = String(value || '').trim().toUpperCase(); let code = null, key = null, kc = 0;
+    if (/^F([1-9]|1[0-2])$/.test(raw)) { code = key = raw; kc = 111 + Number(raw.slice(1)); }
+    else if (/^[0-9]$/.test(raw)) { code = 'Digit' + raw; key = raw; kc = 48 + Number(raw); }
+    else return false;
+    const el = document.getElementById('game') || document.querySelector('canvas') || document.body;
+    const o = { key, code, keyCode: kc, which: kc, bubbles: true, cancelable: true, composed: true, view: window };
+    try { el.dispatchEvent(new KeyboardEvent('keydown', o)); el.dispatchEvent(new KeyboardEvent('keyup', o)); return true; } catch (_) { return false; }
+  }
+  function setVal(el, v) {
+    try { const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v); } catch (_) { el.value = v; }
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  const vis = el => !!el && el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  function chatInput() {
+    const npc = document.getElementById('npc-dialog-input'); if (vis(npc)) return npc;
+    const sel = ['#chat-input', 'input[placeholder*="chat" i]', 'textarea[placeholder*="chat" i]', '#mobile-chat-input', 'input[id*="chat" i]'];
+    for (const s of sel) { const e = Array.from(document.querySelectorAll(s)).find(x => !x.closest('#minibia-bot-panel') && !x.disabled); if (e) return e; }
+    return null;
+  }
+  function say(text) {
+    const input = chatInput(); if (!input) return false;
+    try {
+      input.focus({ preventScroll: true }); setVal(input, text);
+      const o = { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true, composed: true };
+      for (const t of ['keydown', 'keypress', 'keyup']) input.dispatchEvent(new KeyboardEvent(t, o));
+      setTimeout(() => { try { if (document.activeElement === input && input.id !== 'npc-dialog-input') input.blur(); } catch (_) {} }, 120);
+      return true;
+    } catch (_) { return false; }
+  }
+  function gold() {
+    let v = 0;
+    try {
+      for (const c of Array.from(window.gameClient?.player?.__openedContainers || [])) {
+        if (/depot|locker|dead|corpse|body|remains|slain|chest/i.test(String(c.name || ''))) continue;
+        const n = Math.min(64, Number(c.capacity) || 0);
+        for (let s = 0; s < n; s++) {
+          let it = null; try { it = c.getSlotItem?.(s) || c.items?.[s] || null; } catch (_) {}
+          if (!it) continue;
+          const id = Number(it.typeId ?? it.itemId ?? it.id ?? it.clientId ?? 0), k = Math.max(1, Number(it.count ?? it.quantity ?? 1) || 1);
+          if (id === 3031) v += k; else if (id === 3035) v += k * 100; else if (id === 3043) v += k * 10000;
+        }
+      }
+    } catch (_) {}
+    return v;
+  }
+  async function talk(lines) { for (const l of lines) { if (!st.run) return false; if (!say(l)) { log('No encontré el chat para escribir «' + l + '».'); return false; } await wait(1600); } return true; }
+  async function doStop(p) {
+    if (p.tipo === 'npc') {
+      const items = String(cfg.venta || '').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+      const g0 = gold(); log('NPC: vendiendo ' + items.length + ' ítems…');
+      if (!await talk(['hi'])) return false;
+      for (const it of items) { if (!await talk(['sell all ' + it, 'yes'])) return false; }
+      await wait(800); log(`NPC listo: oro ${g0} → ${gold()}.`); return true;
+    }
+    if (p.tipo === 'banco') {
+      for (let n = 0; n < 2; n++) {
+        const g0 = gold(); log('Banco: depositando ' + g0 + ' de oro…');
+        if (!await talk(['hi', 'deposit all', 'yes'])) return false;
+        await wait(1000); const g1 = gold();
+        if (g1 === 0 || g1 < g0) { log(`Banco listo: oro en mochila ${g0} → ${g1}.`); return true; }
+      }
+      log('El oro sigue en la mochila después de 2 intentos.'); return false;
+    }
+    return true;
+  }
+  async function doAct(a) {
+    const key = a.item === 3003 ? cfg.teclaRope : a.item === 3457 ? cfg.teclaPala : '';
+    const name = a.item === 3003 ? 'rope' : a.item === 3457 ? 'pala' : 'ítem ' + a.item;
+    if (!key) { log('Falta la tecla de la ' + name + ' en la tarjeta.'); return false; }
+    const z0 = pos()?.z;
+    for (let n = 0; n < 3; n++) {
+      log(`Usando ${name} (${key}) en ${a.t.join(',')}…`);
+      pressKey(key); await wait(350);
+      try { await window.__omloInput.click({ x: a.t[0], y: a.t[1], z: a.t[2] }, { force: true }); } catch (_) {}
+      await wait(1500);
+      if (a.item !== 3003 || pos()?.z !== z0) return true;   // la pala no cambia de piso por sí sola
+    }
+    log('La ' + name + ' no funcionó tras 3 intentos.'); return false;
+  }
+
+  // ---------- recorrido ----------
+  function startRun(which) {
+    stopRec();
+    const r = cfg[which]; if (!r.pts.length) { log('No hay ruta de ' + which + ' grabada.'); return; }
+    const p = pos(); if (!p) { log('No sé tu posición.'); return; }
+    let best = -1, bd = 1e9;
+    for (let k = 0; k < r.pts.length; k++) if (r.pts[k][2] === p.z) { const d = cheb(p, r.pts[k]); if (d < bd) { bd = d; best = k; } }
+    if (best < 0 || bd > 6) { log('Estás lejos del inicio de la ruta de ' + which + '.'); return; }
+    st.run = which; st.idx = best; st.done = new Set(); st.tries = 0; st.stuckSince = 0; st.holdSince = 0; st.lastMove = Date.now();
+    if (which === 'ida') {
+      try { const ex = window.__omloExplorer; st.explorerWas = !!ex?.status?.().running; if (st.explorerWas) ex.stop(); } catch (_) {}
+    }
+    try { const k = window.__omloCombat?.config; if (k) { st.lootWalkWas = k.lootWalk; k.lootWalk = false; } } catch (_) {}
+    log('Viaje ' + (which === 'ida' ? 'a la ciudad' : 'de vuelta a la cueva') + ' iniciado.');
+  }
+  function stopRun(msg, fail) {
+    if (!st.run) return;
+    const which = st.run; st.run = null; st.busy = false;
+    try { const k = window.__omloCombat?.config; if (k && st.lootWalkWas !== undefined) k.lootWalk = st.lootWalkWas; } catch (_) {}
+    if (msg) log(msg);
+    if (fail) { alarm(); return; }
+    if (which === 'vuelta' && !msg?.startsWith('Detenido') && st.explorerWas) { try { window.__omloExplorer?.start?.(); st.explorerWas = false; } catch (_) {} }
+  }
+  async function step() {
+    const r = cfg[st.run], p = pos(); if (!p) return;
+    const now = Date.now();
+    if (!st.lastPos || st.lastPos.x !== p.x || st.lastPos.y !== p.y || st.lastPos.z !== p.z) { st.lastPos = p; st.lastMove = now; st.tries = 0; }
+    // avanzar el índice si ya estoy en una casilla de la ruta más adelante
+    for (let k = st.idx; k < Math.min(r.pts.length, st.idx + 40); k++) if (same(p, r.pts[k])) { st.idx = k; break; }
+    const here = same(p, r.pts[st.idx]);
+    if (here) {
+      for (const a of r.acts) if (a.i === st.idx && !st.done.has('a' + r.acts.indexOf(a))) {
+        st.done.add('a' + r.acts.indexOf(a)); st.busy = true; const ok = await doAct(a); st.busy = false;
+        if (!ok) return stopRun('Viaje detenido: falló la acción en ' + r.pts[st.idx].join(',') + '.', true);
+        return;
+      }
+      for (const q of r.paradas) if (q.i === st.idx && !st.done.has('p' + r.paradas.indexOf(q))) {
+        st.done.add('p' + r.paradas.indexOf(q)); st.busy = true; const ok = await doStop(q); st.busy = false;
+        if (!ok) return stopRun('Viaje detenido en la parada ' + (q.tipo === 'npc' ? 'NPC' : 'banco') + '.', true);
+        return;
+      }
+      if (st.idx >= r.pts.length - 1) return stopRun(st.run === 'ida' ? 'Llegué a la ciudad: ventas y banco hechos.' : 'De vuelta en la cueva.');
+    }
+    // monstruo pegado: se espera a que el ataque lo resuelva
+    let near = 0; try { near = window.__omloSchedule?.monstersNear?.(1) || 0; } catch (_) {}
+    if (near > 0) { if (!st.holdSince) { st.holdSince = now; log('Monstruo al lado: espero a que muera…'); } if (now - st.holdSince < 45000) return; }
+    st.holdSince = 0;
+    if (now - st.lastMove > 25000) return stopRun('Viaje detenido: llevo 25 s sin avanzar en ' + [p.x, p.y, p.z].join(',') + '.', true);
+    if (now - st.lastStep < 380) return;
+    const nextI = here ? st.idx + 1 : st.idx, n = r.pts[nextI]; if (!n) return;
+    st.lastStep = now;
+    if (n[2] !== p.z) {                                   // cambio de piso caminando (escalera, rampa, hoyo)
+      if (++st.tries > 6) return stopRun('Viaje detenido: no logré cambiar de piso en ' + [p.x, p.y, p.z].join(',') + '.', true);
+      const dx = Math.sign(n[0] - p.x), dy = Math.sign(n[1] - p.y);
+      if (dx && !dy) window.__omloExplorer?.pressDirection?.(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
+      else if (dy && !dx) window.__omloExplorer?.pressDirection?.(dy > 0 ? 'ArrowDown' : 'ArrowUp');
+      else if (dx && dy) { try { await window.__omloInput.click({ x: p.x + dx, y: p.y + dy, z: p.z }, { force: true }); } catch (_) {} }
+      st.note = 'Cambiando de piso ' + p.z + ' → ' + n[2] + '…'; st.lastStep = now + 900; return;
+    }
+    const d = cheb(p, n), dx = n[0] - p.x, dy = n[1] - p.y;
+    if (d === 1 && (!dx || !dy)) window.__omloExplorer?.pressDirection?.(dx > 0 ? 'ArrowRight' : dx < 0 ? 'ArrowLeft' : dy > 0 ? 'ArrowDown' : 'ArrowUp');
+    else {
+      // diagonal o fuera de la ruta: toque sobre una casilla de la ruta que se vea
+      let t = n; if (d > 5) { for (let k = nextI; k < Math.min(r.pts.length, nextI + 12); k++) if (r.pts[k][2] === p.z && cheb(p, r.pts[k]) <= 5) t = r.pts[k]; }
+      try { await window.__omloInput.click({ x: t[0], y: t[1], z: t[2] }, { force: true }); } catch (_) {}
+      st.lastStep = now + 400;
+    }
+    st.note = `Caminando ${st.run}: casilla ${nextI}/${r.pts.length - 1}`;
+  }
+  let ticking = false;
+  async function tick() {
+    try { recTick(); } catch (_) {}
+    if (!st.run || st.busy || ticking) return;
+    ticking = true; try { await step(); } catch (e) { log('Error: ' + (e?.message || e)); } finally { ticking = false; }
+  }
+  setInterval(tick, 150);
+
+  const status = () => ({ grabando: st.rec, viajando: st.run, casilla: st.idx, nota: st.note, oroMochila: gold(), venta: cfg.venta, teclaRope: cfg.teclaRope, teclaPala: cfg.teclaPala,
+    ida: { casillas: cfg.ida.pts.length, acciones: cfg.ida.acts, paradas: cfg.ida.paradas, inicio: cfg.ida.pts[0] || null, fin: cfg.ida.pts[cfg.ida.pts.length - 1] || null },
+    vuelta: { casillas: cfg.vuelta.pts.length, acciones: cfg.vuelta.acts, paradas: cfg.vuelta.paradas, inicio: cfg.vuelta.pts[0] || null, fin: cfg.vuelta.pts[cfg.vuelta.pts.length - 1] || null },
+    pisosIda: cfg.ida.pts.filter((q, k, a) => k && a[k - 1][2] !== q[2]).map((q, k) => q.join(',')).slice(0, 20), log: st.log.slice(-40) });
+  window.__omloTrip = { config: cfg, status, startRec, stopRec, mark, startRun, stopRun: () => stopRun('Detenido por ti.') };
+
+  // ---------- tarjeta ----------
+  function card() {
+    let el = document.getElementById('omlo-trip-card'); if (el) return el;
+    const anchor = document.getElementById('omlo-rec-card') || document.getElementById('omlo-lowhp-card'); if (!anchor || !anchor.parentElement) return null;
+    el = document.createElement('div'); el.id = 'omlo-trip-card'; el.className = 'mb-section mb-column-section';
+    const B = (id, t) => `<button type="button" id="${id}" class="mb-button" style="padding:8px">${t}</button>`;
+    el.innerHTML = '<div class="mb-label">Viaje a la ciudad (prueba)</div>' +
+      '<div class="mb-small-note">1) En la cueva pulsa «Grabar ida», camina a la ciudad y pulsa «Marcar NPC» junto a cada NPC y «Marcar banco» junto al banquero; termina con «Parar». 2) En la ciudad pulsa «Grabar vuelta», camina a la cueva y «Parar». Usa la rope y la pala con su hotkey.</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0">' + B('omlo-trip-ri', 'Grabar ida') + B('omlo-trip-rv', 'Grabar vuelta') + B('omlo-trip-mn', 'Marcar NPC') + B('omlo-trip-mb', 'Marcar banco') + B('omlo-trip-st', 'Parar') + '<span></span>' + B('omlo-trip-gi', 'Ir a la ciudad') + B('omlo-trip-gv', 'Volver a la cueva') + '</div>' +
+      '<div style="display:flex;gap:8px;margin:6px 0"><label style="flex:1">Tecla rope <input id="omlo-trip-kr" type="text" maxlength="3" placeholder="F7" style="width:100%;padding:6px"></label>' +
+      '<label style="flex:1">Tecla pala <input id="omlo-trip-ks" type="text" maxlength="3" placeholder="F8" style="width:100%;padding:6px"></label></div>' +
+      '<label style="display:block">Vender (uno por línea) <textarea id="omlo-trip-sell" rows="3" style="width:100%;padding:6px"></textarea></label>' +
+      '<div class="mb-small-note" id="omlo-trip-note" style="white-space:pre-line"></div>';
+    anchor.parentElement.insertBefore(el, anchor.nextSibling);
+    const $ = id => el.querySelector('#' + id);
+    $('omlo-trip-ri').onclick = () => startRec('ida'); $('omlo-trip-rv').onclick = () => startRec('vuelta');
+    $('omlo-trip-mn').onclick = () => mark('npc'); $('omlo-trip-mb').onclick = () => mark('banco');
+    $('omlo-trip-st').onclick = () => { if (st.rec) stopRec(); else stopRun('Detenido por ti.'); };
+    $('omlo-trip-gi').onclick = () => startRun('ida'); $('omlo-trip-gv').onclick = () => startRun('vuelta');
+    const kr = $('omlo-trip-kr'), ks = $('omlo-trip-ks'), sl = $('omlo-trip-sell');
+    kr.value = cfg.teclaRope || ''; ks.value = cfg.teclaPala || ''; sl.value = cfg.venta || '';
+    kr.onchange = () => { cfg.teclaRope = kr.value.trim().toUpperCase(); save(); }; ks.onchange = () => { cfg.teclaPala = ks.value.trim().toUpperCase(); save(); };
+    sl.onchange = () => { cfg.venta = sl.value; save(); };
+    return el;
+  }
+  setInterval(() => {
+    try {
+      const el = card(); if (!el) return;
+      const s = el.querySelector('#omlo-trip-note');
+      s.textContent = (st.rec ? '● Grabando ' + st.rec + ' (' + cfg[st.rec].pts.length + ' casillas)\n' : '') + st.note +
+        `\nIda: ${cfg.ida.pts.length} casillas, ${cfg.ida.paradas.length} paradas, ${cfg.ida.acts.length} acciones · Vuelta: ${cfg.vuelta.pts.length} casillas, ${cfg.vuelta.acts.length} acciones`;
+      const sr = el.querySelector('#omlo-trip-st'); sr.style.background = (st.rec || st.run) ? '#a33' : '';
+    } catch (_) {}
+  }, 1000);
 })();
 
 // OMLO — Alarma de vida baja: si la vida cae al valor elegido suena una alarma fuerte + vibración (como la de presencia),
