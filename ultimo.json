@@ -1,6 +1,6 @@
 {
- "enviado": "2026-12-13T00:50:42.943Z",
- "motivo": "auto: 2 errores nuevos",
+ "enviado": "2026-12-13T00:51:09.037Z",
+ "motivo": "manual",
  "resumen": {
   "version": "3.2.5",
   "ext": 59,
@@ -8,12 +8,13 @@
    "mapasDeBits": 0,
    "sinCantidad": 0,
    "aprendidos": {
-    "59:237": 5
+    "59:237": 5,
+    "59:1": 43
    },
-   "usadosAprendidos": 7,
+   "usadosAprendidos": 17,
    "ok": 1,
    "ops": {
-    "1": 2,
+    "1": 5,
     "6": 1,
     "16": 1,
     "187": 1
@@ -29,9 +30,9 @@
   },
   "erroresMapa": {
    "parseErrors": 0,
-   "rechazados": 4,
+   "rechazados": 7,
    "porOpcode": {
-    "1": 2,
+    "1": 5,
     "16": 1,
     "187": 1
    },
@@ -114,47 +115,6 @@
     }
    ],
    "ultimosAgregados": [
-    {
-     "h": "21:45:59",
-     "op": 107,
-     "x": 1,
-     "y": 0,
-     "z": 10,
-     "i": 1,
-     "id": 99,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "21:45:59",
-     "x": 0,
-     "y": 1,
-     "z": 10,
-     "id": 2889,
-     "ex": 0,
-     "st": false,
-     "liq": true
-    },
-    {
-     "h": "21:45:59",
-     "x": 0,
-     "y": 1,
-     "z": 10,
-     "id": 2886,
-     "ex": 0,
-     "st": false,
-     "liq": true
-    },
-    {
-     "h": "21:45:59",
-     "x": 0,
-     "y": 1,
-     "z": 10,
-     "id": 3994,
-     "ex": 0,
-     "st": false,
-     "liq": false
-    },
     {
      "h": "21:46:30",
      "x": 9,
@@ -314,6 +274,46 @@
      "ex": 0,
      "st": false,
      "liq": false
+    },
+    {
+     "h": "21:50:50",
+     "x": 9,
+     "y": -7,
+     "z": 9,
+     "id": 99,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "21:50:54",
+     "x": 9,
+     "y": -7,
+     "z": 9,
+     "id": 99,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "21:51:00",
+     "x": 9,
+     "y": -6,
+     "z": 9,
+     "id": 99,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "21:51:04",
+     "x": 9,
+     "y": -6,
+     "z": 9,
+     "id": 99,
+     "ex": 0,
+     "st": false,
+     "liq": false
     }
    ],
    "tramasLanza": [
@@ -378,7 +378,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 533,
+   "segundos": 507,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -623,13 +623,13 @@
     "activo": true,
     "tecla": "F5",
     "umbral": 500,
-    "segundos": 533,
+    "segundos": 507,
     "pulsaciones": 7,
     "fallos": 0,
     "nota": "Food ok",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "08:53",
+    "textoFood": "08:27",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -1156,383 +1156,12 @@
    "retomar": 50
   },
   "grabador": {
-   "grabando": true,
+   "grabando": false,
    "eventos": 250,
    "teclas": 4,
-   "envios": 232,
-   "pisos": 14,
+   "envios": 233,
+   "pisos": 12,
    "log": [
-    {
-     "h": "21:48:10",
-     "tipo": "envio",
-     "op": 206,
-     "len": 1,
-     "hex": "ce",
-     "pos": [
-      32621,
-      31929,
-      5
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:11",
-     "tipo": "envio",
-     "op": 51,
-     "len": 2,
-     "hex": "33 01",
-     "pos": [
-      32623,
-      31929,
-      5
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:11",
-     "tipo": "envio",
-     "op": 61,
-     "len": 6,
-     "hex": "3d 04 01 01 01 01",
-     "pos": [
-      32623,
-      31929,
-      5
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:12",
-     "tipo": "envio",
-     "op": 51,
-     "len": 2,
-     "hex": "33 01",
-     "pos": [
-      32624,
-      31929,
-      5
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:12",
-     "tipo": "envio",
-     "op": 206,
-     "len": 1,
-     "hex": "ce",
-     "pos": [
-      32625,
-      31929,
-      5
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:13",
-     "tipo": "envio",
-     "op": 51,
-     "len": 2,
-     "hex": "33 01",
-     "pos": [
-      32627,
-      31929,
-      5
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:13",
-     "tipo": "envio",
-     "op": 61,
-     "len": 7,
-     "hex": "3d 05 01 01 01 03 03",
-     "pos": [
-      32627,
-      31929,
-      5
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:14",
-     "tipo": "envio",
-     "op": 51,
-     "len": 2,
-     "hex": "33 01",
-     "pos": [
-      32628,
-      31929,
-      5
-     ],
-     "casillas": [],
-     "items": [],
-     "n": 2,
-     "hFin": "21:48:15"
-    },
-    {
-     "h": "21:48:15",
-     "tipo": "envio",
-     "op": 61,
-     "len": 6,
-     "hex": "3d 04 03 03 03 05",
-     "pos": [
-      32630,
-      31927,
-      5
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:16",
-     "tipo": "envio",
-     "op": 51,
-     "len": 2,
-     "hex": "33 01",
-     "pos": [
-      32630,
-      31926,
-      5
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:16",
-     "tipo": "envio",
-     "op": 206,
-     "len": 1,
-     "hex": "ce",
-     "pos": [
-      32630,
-      31924,
-      5
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:17",
-     "tipo": "envio",
-     "op": 51,
-     "len": 2,
-     "hex": "33 01",
-     "pos": [
-      32629,
-      31924,
-      5
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:17",
-     "tipo": "envio",
-     "op": 61,
-     "len": 5,
-     "hex": "3d 03 03 03 03",
-     "pos": [
-      32629,
-      31924,
-      5
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:18",
-     "tipo": "envio",
-     "op": 51,
-     "len": 2,
-     "hex": "33 01",
-     "pos": [
-      32629,
-      31923,
-      5
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:18",
-     "tipo": "envio",
-     "op": 61,
-     "len": 7,
-     "hex": "3d 05 01 03 03 01 03",
-     "pos": [
-      32629,
-      31921,
-      5
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:19",
-     "tipo": "envio",
-     "op": 51,
-     "len": 2,
-     "hex": "33 01",
-     "pos": [
-      32630,
-      31921,
-      5
-     ],
-     "casillas": [],
-     "items": [],
-     "n": 2,
-     "hFin": "21:48:20"
-    },
-    {
-     "h": "21:48:20",
-     "tipo": "tecla",
-     "tecla": "F1",
-     "sintetica": true,
-     "pos": [
-      32631,
-      31919,
-      5
-     ]
-    },
-    {
-     "h": "21:48:21",
-     "tipo": "envio",
-     "op": 51,
-     "len": 2,
-     "hex": "33 01",
-     "pos": [
-      32631,
-      31918,
-      5
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:21",
-     "tipo": "envio",
-     "op": 61,
-     "len": 9,
-     "hex": "3d 07 01 01 01 01 01 03 03",
-     "pos": [
-      32631,
-      31918,
-      5
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:22",
-     "tipo": "envio",
-     "op": 51,
-     "len": 2,
-     "hex": "33 01",
-     "pos": [
-      32633,
-      31918,
-      5
-     ],
-     "casillas": [],
-     "items": [],
-     "n": 2,
-     "hFin": "21:48:23"
-    },
-    {
-     "h": "21:48:24",
-     "tipo": "piso",
-     "desde": [
-      32636,
-      31917,
-      5
-     ],
-     "hasta": [
-      32636,
-      31915,
-      4
-     ]
-    },
-    {
-     "h": "21:48:24",
-     "tipo": "envio",
-     "op": 51,
-     "len": 2,
-     "hex": "33 01",
-     "pos": [
-      32636,
-      31915,
-      4
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:25",
-     "tipo": "envio",
-     "op": 61,
-     "len": 7,
-     "hex": "3d 05 05 07 05 05 05",
-     "pos": [
-      32636,
-      31915,
-      4
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:25",
-     "tipo": "envio",
-     "op": 51,
-     "len": 2,
-     "hex": "33 01",
-     "pos": [
-      32636,
-      31915,
-      4
-     ],
-     "casillas": [],
-     "items": [],
-     "n": 2,
-     "hFin": "21:48:26"
-    },
-    {
-     "h": "21:48:27",
-     "tipo": "envio",
-     "op": 61,
-     "len": 8,
-     "hex": "3d 06 07 05 05 05 07 07",
-     "pos": [
-      32632,
-      31916,
-      4
-     ],
-     "casillas": [],
-     "items": []
-    },
-    {
-     "h": "21:48:27",
-     "tipo": "envio",
-     "op": 51,
-     "len": 2,
-     "hex": "33 01",
-     "pos": [
-      32632,
-      31916,
-      4
-     ],
-     "casillas": [],
-     "items": [],
-     "n": 3,
-     "hFin": "21:48:29"
-    },
     {
      "h": "21:48:29",
      "tipo": "envio",
@@ -3366,6 +2995,371 @@
      ],
      "casillas": [],
      "items": []
+    },
+    {
+     "h": "21:50:43",
+     "tipo": "envio",
+     "op": 51,
+     "len": 2,
+     "hex": "33 01",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": [],
+     "n": 2,
+     "hFin": "21:50:44"
+    },
+    {
+     "h": "21:50:44",
+     "tipo": "envio",
+     "op": 217,
+     "len": 17,
+     "hex": "d9 ff ff 40 00 00 f8 16 00 00 00 ff ff 41 00 02 01",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:45",
+     "tipo": "envio",
+     "op": 149,
+     "len": 2,
+     "hex": "95 00",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:45",
+     "tipo": "envio",
+     "op": 51,
+     "len": 2,
+     "hex": "33 01",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:45",
+     "tipo": "envio",
+     "op": 59,
+     "len": 6,
+     "hex": "3b 85 7f ae 7c 0a",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:46",
+     "tipo": "envio",
+     "op": 217,
+     "len": 17,
+     "hex": "d9 ff ff 41 00 00 f8 16 00 00 00 ff ff 40 00 00 01",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:46",
+     "tipo": "envio",
+     "op": 51,
+     "len": 2,
+     "hex": "33 01",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:46",
+     "tipo": "envio",
+     "op": 149,
+     "len": 2,
+     "hex": "95 00",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:47",
+     "tipo": "envio",
+     "op": 51,
+     "len": 2,
+     "hex": "33 01",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:47",
+     "tipo": "envio",
+     "op": 217,
+     "len": 17,
+     "hex": "d9 ff ff 40 00 00 f8 16 00 00 00 ff ff 41 00 00 01",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:48",
+     "tipo": "envio",
+     "op": 51,
+     "len": 2,
+     "hex": "33 01",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:48",
+     "tipo": "envio",
+     "op": 149,
+     "len": 2,
+     "hex": "95 00",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:49",
+     "tipo": "envio",
+     "op": 51,
+     "len": 2,
+     "hex": "33 01",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": [],
+     "n": 2,
+     "hFin": "21:50:50"
+    },
+    {
+     "h": "21:50:51",
+     "tipo": "envio",
+     "op": 217,
+     "len": 17,
+     "hex": "d9 ff ff 41 00 00 f8 16 00 00 00 ff ff 40 00 00 01",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:51",
+     "tipo": "envio",
+     "op": 51,
+     "len": 2,
+     "hex": "33 01",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:51",
+     "tipo": "envio",
+     "op": 149,
+     "len": 2,
+     "hex": "95 00",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:52",
+     "tipo": "envio",
+     "op": 51,
+     "len": 2,
+     "hex": "33 01",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:52",
+     "tipo": "envio",
+     "op": 217,
+     "len": 17,
+     "hex": "d9 ff ff 40 00 00 f8 16 00 00 00 ff ff 41 00 00 01",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:53",
+     "tipo": "envio",
+     "op": 51,
+     "len": 2,
+     "hex": "33 01",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:53",
+     "tipo": "envio",
+     "op": 149,
+     "len": 2,
+     "hex": "95 00",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:54",
+     "tipo": "envio",
+     "op": 51,
+     "len": 2,
+     "hex": "33 01",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:55",
+     "tipo": "envio",
+     "op": 217,
+     "len": 17,
+     "hex": "d9 ff ff 41 00 00 f8 16 00 00 00 ff ff 40 00 01 01",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:55",
+     "tipo": "envio",
+     "op": 51,
+     "len": 2,
+     "hex": "33 01",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:55",
+     "tipo": "envio",
+     "op": 149,
+     "len": 2,
+     "hex": "95 00",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": []
+    },
+    {
+     "h": "21:50:56",
+     "tipo": "envio",
+     "op": 51,
+     "len": 2,
+     "hex": "33 01",
+     "pos": [
+      32645,
+      31919,
+      8
+     ],
+     "casillas": [],
+     "items": [],
+     "n": 7,
+     "hFin": "21:51:02"
+    },
+    {
+     "h": "21:51:03",
+     "tipo": "fin",
+     "pos": [
+      32645,
+      31919,
+      8
+     ]
     }
    ]
   },
@@ -3401,7 +3395,7 @@
    "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
    "mana": 130,
    "manaMax": 130,
-   "comida": 533,
+   "comida": 507,
    "manoVacia": false,
    "blankRune": false,
    "mochilaIds": [
