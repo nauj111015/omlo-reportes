@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.58.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.59.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.58.0
+// @version      5.59.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -14992,7 +14992,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     if (cheb(p, r.pts[0]) <= 2 && r.pts[0][2] === p.z) { best = 0; bd = cheb(p, r.pts[0]); }
     if (best < 0 || bd > 6) { log('Estás lejos del inicio de la ruta de ' + which + '.'); return; }
     st.mode = window.__omloExplorer?.status?.().moveMode === 'click' ? 'click' : 'key'; st.fails = 0; st.pend = null;
-    st.run = which; st.idx = best; st.done = new Set(); st.tries = 0; st.stuckSince = 0; st.holdSince = 0; st.lastMove = Date.now();
+    st.run = which; st.idx = best; st.done = new Set(); st.ropeTriedAt = -1; st.fcIdx = -1; st.tries = 0; st.stuckSince = 0; st.holdSince = 0; st.lastMove = Date.now();
     if (which === 'ida') {
       try { const ex = window.__omloExplorer; st.explorerWas = !!ex?.status?.().running; if (st.explorerWas) ex.stop(); } catch (_) {}
     }
@@ -15057,24 +15057,30 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     let nextI = here ? st.idx + 1 : st.idx;
     if (!here) {   // fuera de la ruta (p. ej. a mitad de una diagonal): la casilla de la ruta más cercana hacia adelante
       let bd = 1e9;
-      for (let k = st.idx; k < Math.min(r.pts.length, st.idx + 12); k++) if (r.pts[k][2] === p.z) { const d0 = cheb(p, r.pts[k]); if (d0 <= bd && k > st.idx || d0 < bd) { bd = d0; nextI = k; } }
+      for (let k = st.idx; k < Math.min(r.pts.length, st.idx + 4); k++) if (r.pts[k][2] === p.z) { const d0 = cheb(p, r.pts[k]); if (d0 <= bd && k > st.idx || d0 < bd) { bd = d0; nextI = k; } }
+      // a mitad de una diagonal hacia un cambio de piso: la casilla de cambio queda al lado → se intenta directo
+      const f = r.pts[st.idx + 1]; if (f && f[2] !== p.z && r.pts[st.idx][2] === p.z && cheb(p, f) <= 1 && !(f[0] === p.x && f[1] === p.y)) nextI = st.idx + 1;
     }
     const n = r.pts[nextI]; if (!n) return;
     st.lastStep = now;
     if (n[2] !== p.z) {                                   // cambio de piso caminando (escalera, rampa, hoyo)
-      if (++st.tries > 6) return stopRun('Viaje detenido: no logré cambiar de piso en ' + [p.x, p.y, p.z].join(',') + '.', true);
+      // intentos contados por cada cambio de piso de la ruta (no se reinician si el personaje se mueve a una casilla vecina)
+      if (st.fcIdx !== nextI) { st.fcIdx = nextI; st.fcTries = 0; }
+      st.tries = ++st.fcTries;
+      if (st.fcTries > 9) return stopRun('Viaje detenido: no logré cambiar de piso en ' + [p.x, p.y, p.z].join(',') + '.', true);
       // Subida: primero se intenta caminar (escalera o rampa). Si tras 2 intentos no subió y el patrón es de rope
       // (se aparece una casilla al sur del hoyo, un piso arriba), se usa la rope sobre esa casilla vecina.
-      if (n[2] === p.z - 1 && cfg.teclaRope && st.tries >= 3) {
+      if (n[2] === p.z - 1 && cfg.teclaRope && st.ropeTriedAt !== nextI) {
         const spot = [n[0], n[1] - 1, p.z];
         if (cheb(p, spot) <= 1 && !(p.x === spot[0] && p.y === spot[1])) {
+          st.ropeTriedAt = nextI;   // una vez por subida; si falla (era escalera) se sigue intentando caminar
           st.busy = true; const ok = await doAct({ item: 3003, t: spot }); st.busy = false;
-          if (!ok) return stopRun('Viaje detenido: no pude subir en ' + [p.x, p.y, p.z].join(',') + ' (ni caminando ni con rope).', true);
+          if (!ok) log('La rope no sirvió aquí: intento subir caminando.');
           return;
         }
       }
       // Bajada por un hoyo tapado: tras 2 intentos de caminar, se usa la pala sobre la casilla y se vuelve a caminar
-      if (n[2] === p.z + 1 && cfg.teclaPala && st.tries === 3) {
+      if (n[2] === p.z + 1 && cfg.teclaPala && st.fcTries === 4) {
         const hole = { x: n[0], y: n[1], z: p.z };
         if (cheb(p, [hole.x, hole.y]) === 1) { st.busy = true; await doAct({ item: 3457, t: [hole.x, hole.y, p.z] }); st.busy = false; return; }
       }
