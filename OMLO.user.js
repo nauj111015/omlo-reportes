@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.54.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.55.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.54.0
+// @version      5.55.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -14867,7 +14867,11 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     if (!st.rec) return;
     const p = pos(); if (!p) return;
     const r = cfg[st.rec], last = r.pts[r.pts.length - 1];
-    if (!last || !same(p, last)) { r.pts.push([p.x, p.y, p.z]); if (r.pts.length % 20 === 0) save(); }
+    if (!last || !same(p, last)) {
+      r.pts.push([p.x, p.y, p.z]); if (r.pts.length % 20 === 0) save();
+      if (last && last[2] - p.z === 1) log(Math.max(Math.abs(p.x - last[0]), Math.abs(p.y - 1 - last[1])) <= 1 ? `Grabado: subida con rope (hoyo en ${p.x},${p.y - 1},${last[2]}).` : `Grabado: subida al piso ${p.z}.`);
+      else if (last && p.z - last[2] === 1) log(`Grabado: bajada al piso ${p.z} (hoyo o escalera).`);
+    }
   }
   function startRec(which) {
     const old = cfg[which];
@@ -15015,7 +15019,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
         if (!ok) return stopRun('Viaje detenido en la parada ' + (q.tipo === 'npc' ? 'NPC' : 'banco') + '.', true);
         return;
       }
-      if (st.idx >= r.pts.length - 1) return stopRun(st.run === 'ida' ? 'Llegué a la ciudad: ventas y banco hechos.' : 'De vuelta en la cueva.');
+      if (st.idx >= r.pts.length - 1) return stopRun(st.run === 'ida' ? (r.paradas.length ? 'Llegué a la ciudad: ventas y banco hechos.' : 'Llegué al final de la ruta de ida.') : 'De vuelta en la cueva.');
     }
     // monstruo pegado: se espera a que el ataque lo resuelva
     let near = 0; try { near = window.__omloSchedule?.monstersNear?.(1) || 0; } catch (_) {}
@@ -15032,6 +15036,21 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     st.lastStep = now;
     if (n[2] !== p.z) {                                   // cambio de piso caminando (escalera, rampa, hoyo)
       if (++st.tries > 6) return stopRun('Viaje detenido: no logré cambiar de piso en ' + [p.x, p.y, p.z].join(',') + '.', true);
+      // Subida con rope: se aparece una casilla al sur del hoyo, un piso arriba → el hoyo está en (x, y-1) del piso actual
+      if (n[2] === p.z - 1 && cfg.teclaRope) {
+        const spot = [n[0], n[1] - 1, p.z];
+        if (cheb(p, spot) <= 1 && !(p.x === spot[0] && p.y === spot[1])) {
+          st.busy = true; const ok = await doAct({ item: 3003, t: spot }); st.busy = false;
+          if (!ok) return stopRun('Viaje detenido: la rope no funcionó en ' + spot.join(',') + '.', true);
+          return;
+        }
+        if (cheb(p, spot) > 1 && cheb(p, spot) <= 3) { const sx = Math.sign(spot[0] - p.x), sy = Math.sign(spot[1] + 1 - p.y); if (sx || sy) window.__omloExplorer?.pressDirection?.(sx ? (sx > 0 ? 'ArrowRight' : 'ArrowLeft') : (sy > 0 ? 'ArrowDown' : 'ArrowUp')); st.tries--; return; }
+      }
+      // Bajada por un hoyo tapado: tras 2 intentos de caminar, se usa la pala sobre la casilla y se vuelve a caminar
+      if (n[2] === p.z + 1 && cfg.teclaPala && st.tries === 3) {
+        const hole = { x: n[0], y: n[1], z: p.z };
+        if (cheb(p, [hole.x, hole.y]) === 1) { st.busy = true; await doAct({ item: 3457, t: [hole.x, hole.y, p.z] }); st.busy = false; return; }
+      }
       const dx = Math.sign(n[0] - p.x), dy = Math.sign(n[1] - p.y);
       if (dx && !dy) window.__omloExplorer?.pressDirection?.(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
       else if (dy && !dx) window.__omloExplorer?.pressDirection?.(dy > 0 ? 'ArrowDown' : 'ArrowUp');
