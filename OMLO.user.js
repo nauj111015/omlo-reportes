@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.56.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.57.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.56.0
+// @version      5.57.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -14989,6 +14989,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     const p = pos(); if (!p) { log('No sé tu posición.'); return; }
     let best = -1, bd = 1e9;
     for (let k = 0; k < r.pts.length; k++) if (r.pts[k][2] === p.z) { const d = cheb(p, r.pts[k]); if (d < bd) { bd = d; best = k; } }
+    if (cheb(p, r.pts[0]) <= 2 && r.pts[0][2] === p.z) { best = 0; bd = cheb(p, r.pts[0]); }
     if (best < 0 || bd > 6) { log('Estás lejos del inicio de la ruta de ' + which + '.'); return; }
     st.mode = window.__omloExplorer?.status?.().moveMode === 'click' ? 'click' : 'key'; st.fails = 0; st.pend = null;
     st.run = which; st.idx = best; st.done = new Set(); st.tries = 0; st.stuckSince = 0; st.holdSince = 0; st.lastMove = Date.now();
@@ -15046,9 +15047,11 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       if (st.idx >= r.pts.length - 1) return stopRun(st.run === 'ida' ? (r.paradas.length ? 'Llegué a la ciudad: ventas y banco hechos.' : 'Llegué al final de la ruta de ida.') : 'De vuelta en la cueva.');
     }
     // monstruo pegado: se espera a que el ataque lo resuelva
+    // Monstruo al lado: solo se espera si el ataque está encendido (si está apagado nadie lo va a matar: se sigue caminando)
     let near = 0; try { near = window.__omloSchedule?.monstersNear?.(1) || 0; } catch (_) {}
-    if (near > 0) { if (!st.holdSince) { st.holdSince = now; log('Monstruo al lado: espero a que muera…'); } if (now - st.holdSince < 45000) return; }
-    st.holdSince = 0;
+    const attackOn = !!window.__omloCombat?.config?.attack;
+    if (near > 0 && attackOn) { if (!st.holdSince) { st.holdSince = now; log('Monstruo al lado: espero a que el ataque lo mate…'); } if (now - st.holdSince < 45000) { st.lastMove = now; return; } }
+    if (st.holdSince) { st.holdSince = 0; st.lastMove = now; }
     if (now - st.lastMove > 25000) return stopRun('Viaje detenido: llevo 25 s sin avanzar en ' + [p.x, p.y, p.z].join(',') + '.', true);
     if (now - st.lastStep < 380) return;
     let nextI = here ? st.idx + 1 : st.idx;
