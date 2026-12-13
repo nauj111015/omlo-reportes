@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.60.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.61.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.60.0
+// @version      5.61.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -14822,7 +14822,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   'use strict';
   if (window.__omloTrip) return;
   const KEY = 'omlo.trip.v1';
-  const cfg = { ida: { pts: [], acts: [], paradas: [] }, vuelta: { pts: [], acts: [], paradas: [] }, venta: 'dwarven shield\nbattle axe', teclaRope: '', teclaPala: '' };
+  const cfg = { ida: { pts: [], acts: [], paradas: [] }, vuelta: { pts: [], acts: [], paradas: [] }, venta: 'dwarven shield\nbattle axe', teclaRope: '', teclaPala: '', auto: false, autoOro: 0, autoCap: 0 };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (_) {} };
   const st = { rec: null, run: null, idx: 0, note: 'Listo.', log: [], busy: false, lastMove: 0, lastStep: 0, lastPos: null, tries: 0, stuckSince: 0, holdSince: 0, explorerWas: false, lootWalkWas: undefined };
@@ -14982,32 +14982,95 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   }
 
   // ---------- recorrido ----------
-  function startRun(which) {
-    if (st.run) { log('Ya estoy viajando (' + st.run + '). Pulsa Parar primero.'); return; }
+  const NAMES = { ida: 'a la ciudad', vuelta: 'de vuelta a la cueva', base: 'a la base' };
+  function startRun(which, route) {
+    if (st.run) { log('Ya estoy viajando (' + st.run + '). Pulsa Parar primero.'); return false; }
     stopRec();
-    const r = cfg[which]; if (!r.pts.length) { log('No hay ruta de ' + which + ' grabada.'); return; }
-    const p = pos(); if (!p) { log('No sé tu posición.'); return; }
+    const r = route || cfg[which]; if (!r?.pts?.length) { log('No hay ruta de ' + which + ' grabada.'); return false; }
+    const p = pos(); if (!p) { log('No sé tu posición.'); return false; }
     let best = -1, bd = 1e9;
     for (let k = 0; k < r.pts.length; k++) if (r.pts[k][2] === p.z) { const d = cheb(p, r.pts[k]); if (d < bd) { bd = d; best = k; } }
     if (cheb(p, r.pts[0]) <= 2 && r.pts[0][2] === p.z) { best = 0; bd = cheb(p, r.pts[0]); }
-    if (best < 0 || bd > 6) { log('Estás lejos del inicio de la ruta de ' + which + '.'); return; }
-    st.mode = window.__omloExplorer?.status?.().moveMode === 'click' ? 'click' : 'key'; st.fails = 0; st.pend = null;
+    if (best < 0 || bd > 6) { log('Estás lejos del inicio de la ruta de ' + which + '.'); return false; }
+    st.route = r; st.mode = window.__omloExplorer?.status?.().moveMode === 'click' ? 'click' : 'key'; st.fails = 0; st.pend = null;
     st.run = which; st.idx = best; st.done = new Set(); st.ropeTriedAt = -1; st.fcIdx = -1; st.tries = 0; st.stuckSince = 0; st.holdSince = 0; st.lastMove = Date.now();
-    if (which === 'ida') {
-      try { const ex = window.__omloExplorer; st.explorerWas = !!ex?.status?.().running; if (st.explorerWas) ex.stop(); } catch (_) {}
-    }
-    try { const k = window.__omloCombat?.config; if (k) { st.lootWalkWas = k.lootWalk; k.lootWalk = false; st.attackWas = !!k.attack; if (!k.attack) { window.__omloCombat.setAttack(true); log('Ataque encendido para limpiar el camino.'); } } } catch (_) {}
-    log('Viaje ' + (which === 'ida' ? 'a la ciudad' : 'de vuelta a la cueva') + ' iniciado.');
+    if (which !== 'vuelta') { try { const ex = window.__omloExplorer; if (ex?.status?.().running) { st.explorerWas = true; ex.stop(); } } catch (_) {} }
+    try { const k = window.__omloCombat?.config; if (k) { st.lootWalkWas = k.lootWalk; k.lootWalk = false; if (st.attackWas === undefined) st.attackWas = !!k.attack; if (!k.attack) { window.__omloCombat.setAttack(true); log('Ataque encendido para limpiar el camino.'); } } } catch (_) {}
+    log('Viaje ' + NAMES[which] + ' iniciado.');
+    return true;
   }
-  function stopRun(msg, fail) {
+  function stopRun(msg, fail, byUser) {
     if (!st.run) return;
     const which = st.run; st.run = null; st.busy = false;
     try { const k = window.__omloCombat?.config; if (k && st.lootWalkWas !== undefined) k.lootWalk = st.lootWalkWas; } catch (_) {}
-    try { if (st.attackWas === false && !(which === 'vuelta' && st.explorerWas && !fail)) window.__omloCombat?.setAttack?.(false); st.attackWas = undefined; } catch (_) {}
     if (msg) log(msg);
+    const chain = st.auto && !fail && !byUser;
+    if (chain && which === 'base') { st.auto = 'ida'; setTimeout(() => { if (!startRun('ida')) autoFail('no pude empezar la ida desde la base'); }, 1500); return; }
+    if (chain && which === 'ida') { st.auto = 'vuelta'; setTimeout(() => { if (!startRun('vuelta')) autoFail('no pude empezar la vuelta'); }, 2500); return; }
+    // fin del viaje (o detenido): el ataque queda como estaba, salvo si vuelve el explorador (que lo enciende)
+    const backHome = which === 'vuelta' && !fail && !byUser;
+    try { if (st.attackWas === false && !(backHome && st.explorerWas)) window.__omloCombat?.setAttack?.(false); } catch (_) {}
+    st.attackWas = undefined;
+    if (st.auto) { if (backHome) { st.lastAutoEnd = Date.now(); log('Viaje automático completo.'); } st.auto = null; }
     if (fail) { alarm(); return; }
-    if (which === 'vuelta' && !msg?.startsWith('Detenido') && st.explorerWas) { try { window.__omloExplorer?.start?.(); st.explorerWas = false; } catch (_) {} }
+    if (backHome && st.explorerWas) { try { window.__omloExplorer?.start?.(); log('Explorador encendido de nuevo.'); } catch (_) {} st.explorerWas = false; }
   }
+  function autoFail(why) { st.auto = null; log('Viaje automático detenido: ' + why + '.'); alarm(); }
+
+  // ---------- viaje automático ----------
+  function capNow() {
+    try { const c = Number(window.gameClient?.player?.state?.capacity); if (Number.isFinite(c) && c > 0) return c; } catch (_) {}
+    try { const t = document.getElementById('skill-capacity')?.textContent; const c = Number(String(t || '').replace(/[^\d.]/g, '')); if (c > 0) return c; } catch (_) {}
+    return null;
+  }
+  // Camino a la base por el mapa conocido (mismo piso, búsqueda en anchura con las casillas que el explorador sabe caminables)
+  function pathTo(p, g) {
+    if (p.z !== g[2]) return null;
+    const ex = window.__omloExplorer; if (!ex?.walkableAt) return null;
+    const K = (x, y) => x + ',' + y, prev = new Map([[K(p.x, p.y), null]]), q = [[p.x, p.y]];
+    for (let h = 0; h < q.length && q.length < 40000; h++) {
+      const [x, y] = q[h];
+      if (x === g[0] && y === g[1]) { const out = []; let k = K(x, y), c = [x, y]; while (c) { out.push([c[0], c[1], p.z]); c = prev.get(K(c[0], c[1])); } return out.reverse(); }
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy, nk = K(nx, ny);
+        if (prev.has(nk) || Math.abs(nx - p.x) > 80 || Math.abs(ny - p.y) > 80) continue;
+        const goal = nx === g[0] && ny === g[1];
+        let ok = goal; if (!ok) { try { ok = ex.walkableAt(nx, ny, p.z) === true; } catch (_) {} }
+        if (!ok) continue;
+        prev.set(nk, [x, y]); q.push([nx, ny]);
+      }
+    }
+    return null;
+  }
+  function startAuto(why) {
+    if (st.run || st.rec || st.auto) return;
+    if (!cfg.ida.pts.length || !cfg.vuelta.pts.length) { log('Viaje automático: faltan las rutas de ida y vuelta.'); return; }
+    const p = pos(); if (!p) return;
+    const base = cfg.ida.pts[0];
+    log('Viaje automático: ' + why + '.');
+    try { const ex = window.__omloExplorer; if (ex?.status?.().running) { st.explorerWas = true; ex.stop(); } } catch (_) {}
+    st.auto = 'base';
+    if (cheb(p, base) <= 2 && p.z === base[2]) { st.auto = 'ida'; if (!startRun('ida')) autoFail('no pude empezar la ida'); return; }
+    const path = pathTo(p, base);
+    if (!path) return autoFail('no encuentro camino a la base ' + base.join(',') + ' (¿otro piso o zona sin explorar?)');
+    if (!startRun('base', { pts: path, acts: [], paradas: [] })) autoFail('no pude caminar a la base');
+  }
+  let calm = 0;
+  setInterval(() => {
+    try {
+      if (!cfg.auto || st.run || st.rec || st.auto) { calm = 0; return; }
+      const g = gold(), c = capNow();
+      const byGold = cfg.autoOro > 0 && g >= cfg.autoOro, byCap = cfg.autoCap > 0 && c != null && c <= cfg.autoCap;
+      if (!byGold && !byCap) { calm = 0; return; }
+      if (st.lastAutoEnd && Date.now() - st.lastAutoEnd < 120000) { st.note = 'Viaje automático: recién volví y la condición sigue (revisa la lista de venta).'; return; }
+      // esperar a que no haya pelea ni monstruos cerca (~6 s) para no dejar el loot a medias
+      let near = 0; try { near = window.__omloSchedule?.monstersNear?.(5) || 0; } catch (_) {}
+      if (near > 0) { calm = 0; st.note = 'Viaje automático listo: espero a terminar la pelea…'; return; }
+      if (++calm < 3) return;
+      calm = 0; startAuto(byGold ? `oro ${g} ≥ ${cfg.autoOro}` : `capacidad ${c} ≤ ${cfg.autoCap}`);
+    } catch (_) {}
+  }, 2000);
+
   // Un paso hacia una casilla vecina, como el explorador: flechas o toque; si no se movió, se cambia de método.
   function moveTo(p, t) {
     const ex = window.__omloExplorer; if (!ex) return;
@@ -15028,7 +15091,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     } else if (dx || dy) ex.pressDirection(arrow(dx, dy));
   }
   async function step() {
-    const r = cfg[st.run], p = pos(); if (!p) return;
+    const r = st.route || cfg[st.run], p = pos(); if (!p) return;
     const now = Date.now();
     if (!st.lastPos || st.lastPos.x !== p.x || st.lastPos.y !== p.y || st.lastPos.z !== p.z) { st.lastPos = p; st.lastMove = now; st.tries = 0; }
     // avanzar el índice si ya estoy en una casilla de la ruta más adelante
@@ -15045,7 +15108,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
         if (!ok) return stopRun('Viaje detenido en la parada ' + (q.tipo === 'npc' ? 'NPC' : 'banco') + '.', true);
         return;
       }
-      if (st.idx >= r.pts.length - 1) return stopRun(st.run === 'ida' ? (r.paradas.length ? 'Llegué a la ciudad: ventas y banco hechos.' : 'Llegué al final de la ruta de ida.') : 'De vuelta en la cueva.');
+      if (st.idx >= r.pts.length - 1) return stopRun(st.run === 'ida' ? (r.paradas.length ? 'Llegué a la ciudad: ventas y banco hechos.' : 'Llegué al final de la ruta de ida.') : st.run === 'base' ? 'Llegué a la base.' : 'De vuelta en la cueva.');
     }
     // monstruo pegado: se espera a que el ataque lo resuelva
     // Monstruo al lado: solo se espera si el ataque está encendido (si está apagado nadie lo va a matar: se sigue caminando)
@@ -15119,11 +15182,11 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   }
   setInterval(tick, 150);
 
-  const status = () => ({ grabando: st.rec, viajando: st.run, casilla: st.idx, nota: st.note, modo: st.mode, oroMochila: gold(), venta: cfg.venta, teclaRope: cfg.teclaRope, teclaPala: cfg.teclaPala,
+  const status = () => ({ grabando: st.rec, viajando: st.run, casilla: st.idx, nota: st.note, modo: st.mode, automatico: { activo: !!cfg.auto, oro: cfg.autoOro, capacidad: cfg.autoCap, etapa: st.auto, capAhora: capNow() }, oroMochila: gold(), venta: cfg.venta, teclaRope: cfg.teclaRope, teclaPala: cfg.teclaPala,
     ida: { casillas: cfg.ida.pts.length, acciones: cfg.ida.acts, paradas: cfg.ida.paradas, inicio: cfg.ida.pts[0] || null, fin: cfg.ida.pts[cfg.ida.pts.length - 1] || null },
     vuelta: { casillas: cfg.vuelta.pts.length, acciones: cfg.vuelta.acts, paradas: cfg.vuelta.paradas, inicio: cfg.vuelta.pts[0] || null, fin: cfg.vuelta.pts[cfg.vuelta.pts.length - 1] || null },
     pisosIda: cfg.ida.pts.filter((q, k, a) => k && a[k - 1][2] !== q[2]).map((q, k) => q.join(',')).slice(0, 20), log: st.log.slice(-40) });
-  window.__omloTrip = { config: cfg, status, startRec, stopRec, mark, startRun, stopRun: () => stopRun('Detenido por ti.') };
+  window.__omloTrip = { config: cfg, status, startRec, stopRec, mark, startRun, startAuto, stopRun: () => { st.auto = null; stopRun('Detenido por ti.', false, true); } };
 
   // ---------- tarjeta ----------
   function card() {
@@ -15137,18 +15200,27 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       '<div style="display:flex;gap:8px;margin:6px 0"><label style="flex:1">Tecla rope <input id="omlo-trip-kr" type="text" maxlength="3" placeholder="F7" style="width:100%;padding:6px"></label>' +
       '<label style="flex:1">Tecla pala <input id="omlo-trip-ks" type="text" maxlength="3" placeholder="F8" style="width:100%;padding:6px"></label></div>' +
       '<label style="display:block">Vender (uno por línea) <textarea id="omlo-trip-sell" rows="3" style="width:100%;padding:6px"></textarea></label>' +
+      '<label class="mb-toggle" style="margin-top:8px"><input type="checkbox" id="omlo-trip-auto"><span>Viaje automático (base → ciudad → cueva → explorar)</span></label>' +
+      '<div style="display:flex;gap:8px;margin:6px 0"><label style="flex:1">Salir con oro ≥ <input id="omlo-trip-ao" type="number" min="0" step="100" style="width:100%;padding:6px"></label>' +
+      '<label style="flex:1">Salir con cap ≤ <input id="omlo-trip-ac" type="number" min="0" step="10" style="width:100%;padding:6px"></label></div>' +
+      '<div class="mb-small-note">0 = ese límite no cuenta. Sale con el primero que se cumpla, cuando no hay monstruos cerca.</div>' +
       '<div class="mb-small-note" id="omlo-trip-note" style="white-space:pre-line"></div>';
     anchor.parentElement.insertBefore(el, anchor.nextSibling);
     const $ = id => el.querySelector('#' + id);
     $('omlo-trip-ri').onclick = () => startRec('ida'); $('omlo-trip-rv').onclick = () => startRec('vuelta');
     $('omlo-trip-mn').onclick = () => mark('npc'); $('omlo-trip-mb').onclick = () => mark('banco');
-    $('omlo-trip-st').onclick = () => { if (st.rec) stopRec(); else stopRun('Detenido por ti.'); };
+    $('omlo-trip-st').onclick = () => { if (st.rec) stopRec(); else { st.auto = null; stopRun('Detenido por ti.', false, true); } };
     $('omlo-trip-un').onclick = () => { const w = window.prompt?.('¿Qué ruta recuperar? Escribe ida o vuelta', 'ida'); if (w === 'ida' || w === 'vuelta') undo(w); };
     $('omlo-trip-gi').onclick = () => startRun('ida'); $('omlo-trip-gv').onclick = () => startRun('vuelta');
     const kr = $('omlo-trip-kr'), ks = $('omlo-trip-ks'), sl = $('omlo-trip-sell');
     kr.value = cfg.teclaRope || ''; ks.value = cfg.teclaPala || ''; sl.value = cfg.venta || '';
     kr.onchange = () => { cfg.teclaRope = kr.value.trim().toUpperCase(); save(); }; ks.onchange = () => { cfg.teclaPala = ks.value.trim().toUpperCase(); save(); };
     sl.onchange = () => { cfg.venta = sl.value; save(); };
+    const au = $('omlo-trip-auto'), ao = $('omlo-trip-ao'), ac = $('omlo-trip-ac');
+    au.checked = !!cfg.auto; ao.value = cfg.autoOro || 0; ac.value = cfg.autoCap || 0;
+    au.onchange = () => { cfg.auto = au.checked; save(); log('Viaje automático ' + (cfg.auto ? 'ACTIVADO' : 'desactivado') + '.'); };
+    ao.onchange = () => { cfg.autoOro = Math.max(0, Number(ao.value) || 0); save(); };
+    ac.onchange = () => { cfg.autoCap = Math.max(0, Number(ac.value) || 0); save(); };
     return el;
   }
   setInterval(() => {
