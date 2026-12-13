@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.53.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.54.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.53.0
+// @version      5.54.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -14840,9 +14840,9 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     try {
       if (st.rec && (data instanceof ArrayBuffer || ArrayBuffer.isView(data))) {
         const b = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-        if (b[0] === 177 && b.length >= 16) {            // «usar con» (rope / pala desde hotkey)
-          const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
-          const item = dv.getUint16(6, true), t = [dv.getUint16(11, true), dv.getUint16(13, true), b[15]];
+        const hit = b.length >= 10 && b.length <= 40 ? findUse(b) : null;   // rope / pala: se reconoce por el ítem y la casilla, no por el número del paquete
+        if (hit) {
+          const item = hit.item, t = hit.t;
           recTick(); const r = cfg[st.rec];
           r.acts.push({ i: r.pts.length - 1, item, t });
           log('Grabado: ' + (item === 3003 ? 'rope' : item === 3457 ? 'pala' : 'ítem ' + item) + ' en ' + t.join(',')); save();
@@ -14851,6 +14851,18 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     } catch (_) {}
     return native.apply(this, arguments);
   };
+  function findUse(b) {
+    const p = pos(); if (!p) return null;
+    const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    for (let i = 1; i + 1 < b.length; i++) {
+      const id = dv.getUint16(i, true); if (id !== 3003 && id !== 3457) continue;
+      for (let j = i + 2; j + 4 < b.length; j++) {
+        const x = dv.getUint16(j, true), y = dv.getUint16(j + 2, true), z = b[j + 4];
+        if (z === p.z && Math.max(Math.abs(x - p.x), Math.abs(y - p.y)) <= 1) return { item: id, t: [x, y, z] };
+      }
+    }
+    return null;
+  }
   function recTick() {
     if (!st.rec) return;
     const p = pos(); if (!p) return;
@@ -14858,10 +14870,21 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     if (!last || !same(p, last)) { r.pts.push([p.x, p.y, p.z]); if (r.pts.length % 20 === 0) save(); }
   }
   function startRec(which) {
+    const old = cfg[which];
+    if (old?.pts?.length > 20) {
+      let ok = true; try { ok = window.confirm(`Ya tienes una ruta de ${which} con ${old.pts.length} casillas y ${old.paradas.length} paradas. ¿Borrarla y grabar otra?`); } catch (_) {}
+      if (!ok) { log('Grabación cancelada: se mantiene la ruta de ' + which + '.'); return; }
+    }
+    if (old?.pts?.length) { try { localStorage.setItem(KEY + '.prev.' + which, JSON.stringify(old)); } catch (_) {} }
     stopRun(); cfg[which] = { pts: [], acts: [], paradas: [] }; st.rec = which; recTick(); save();
     log('Grabando ' + which + '… camina el recorrido' + (which === 'ida' ? ' y marca las paradas.' : '.'));
   }
   function stopRec() { if (!st.rec) return; recTick(); const r = cfg[st.rec]; log(`Ruta ${st.rec} guardada: ${r.pts.length} casillas, ${r.acts.length} acciones, ${r.paradas.length} paradas.`); st.rec = null; save(); }
+  function undo(which) {
+    try { const prev = JSON.parse(localStorage.getItem(KEY + '.prev.' + which) || 'null'); if (!prev?.pts?.length) { log('No hay ruta anterior de ' + which + ' guardada.'); return; }
+      if (st.rec === which) st.rec = null; localStorage.setItem(KEY + '.prev.' + which, JSON.stringify(cfg[which])); cfg[which] = prev; save();
+      log(`Recuperada la ruta anterior de ${which}: ${prev.pts.length} casillas, ${prev.paradas.length} paradas.`); } catch (_) {}
+  }
   function mark(tipo) {
     if (!st.rec) { log('Primero pulsa Grabar ida o Grabar vuelta.'); return; }
     recTick(); const r = cfg[st.rec]; r.paradas.push({ i: r.pts.length - 1, tipo });
@@ -14952,6 +14975,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
 
   // ---------- recorrido ----------
   function startRun(which) {
+    if (st.run) { log('Ya estoy viajando (' + st.run + '). Pulsa Parar primero.'); return; }
     stopRec();
     const r = cfg[which]; if (!r.pts.length) { log('No hay ruta de ' + which + ' grabada.'); return; }
     const p = pos(); if (!p) { log('No sé tu posición.'); return; }
@@ -14999,18 +15023,36 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     st.holdSince = 0;
     if (now - st.lastMove > 25000) return stopRun('Viaje detenido: llevo 25 s sin avanzar en ' + [p.x, p.y, p.z].join(',') + '.', true);
     if (now - st.lastStep < 380) return;
-    const nextI = here ? st.idx + 1 : st.idx, n = r.pts[nextI]; if (!n) return;
+    let nextI = here ? st.idx + 1 : st.idx;
+    if (!here) {   // fuera de la ruta (p. ej. a mitad de una diagonal): la casilla de la ruta más cercana hacia adelante
+      let bd = 1e9;
+      for (let k = st.idx; k < Math.min(r.pts.length, st.idx + 12); k++) if (r.pts[k][2] === p.z) { const d0 = cheb(p, r.pts[k]); if (d0 <= bd && k > st.idx || d0 < bd) { bd = d0; nextI = k; } }
+    }
+    const n = r.pts[nextI]; if (!n) return;
     st.lastStep = now;
     if (n[2] !== p.z) {                                   // cambio de piso caminando (escalera, rampa, hoyo)
       if (++st.tries > 6) return stopRun('Viaje detenido: no logré cambiar de piso en ' + [p.x, p.y, p.z].join(',') + '.', true);
       const dx = Math.sign(n[0] - p.x), dy = Math.sign(n[1] - p.y);
       if (dx && !dy) window.__omloExplorer?.pressDirection?.(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
       else if (dy && !dx) window.__omloExplorer?.pressDirection?.(dy > 0 ? 'ArrowDown' : 'ArrowUp');
-      else if (dx && dy) { try { await window.__omloInput.click({ x: p.x + dx, y: p.y + dy, z: p.z }, { force: true }); } catch (_) {} }
+      else if (dx && dy) {
+        if (st.tries % 3 === 1) { try { await window.__omloInput.click({ x: p.x + dx, y: p.y + dy, z: p.z }, { force: true }); } catch (_) {} }
+        else window.__omloExplorer?.pressDirection?.(st.tries % 3 === 2 ? (dx > 0 ? 'ArrowRight' : 'ArrowLeft') : (dy > 0 ? 'ArrowDown' : 'ArrowUp'));
+      }
       st.note = 'Cambiando de piso ' + p.z + ' → ' + n[2] + '…'; st.lastStep = now + 900; return;
     }
     const d = cheb(p, n), dx = n[0] - p.x, dy = n[1] - p.y;
-    if (d === 1 && (!dx || !dy)) window.__omloExplorer?.pressDirection?.(dx > 0 ? 'ArrowRight' : dx < 0 ? 'ArrowLeft' : dy > 0 ? 'ArrowDown' : 'ArrowUp');
+    const arrow = (ax, ay) => ax > 0 ? 'ArrowRight' : ax < 0 ? 'ArrowLeft' : ay > 0 ? 'ArrowDown' : 'ArrowUp';
+    const free = (x, y) => { try { const w = window.__omloExplorer?.walkableAt?.(x, y, p.z); return w !== false; } catch (_) { return true; } };
+    const stuck = now - st.lastMove > 3000;
+    if (d === 1 && (!dx || !dy)) window.__omloExplorer?.pressDirection?.(arrow(dx, dy));
+    else if (!stuck && d <= 8) {
+      // diagonal o varios pasos: un paso recto que acerque, por una casilla libre (primero el eje más largo)
+      const sx = Math.sign(dx), sy = Math.sign(dy);
+      const opts = Math.abs(dx) >= Math.abs(dy) ? [[sx, 0], [0, sy]] : [[0, sy], [sx, 0]];
+      const o = opts.find(([ax, ay]) => (ax || ay) && free(p.x + ax, p.y + ay)) || opts.find(([ax, ay]) => ax || ay);
+      window.__omloExplorer?.pressDirection?.(arrow(o[0], o[1]));
+    }
     else {
       // diagonal o fuera de la ruta: toque sobre una casilla de la ruta que se vea
       let t = n; if (d > 5) { for (let k = nextI; k < Math.min(r.pts.length, nextI + 12); k++) if (r.pts[k][2] === p.z && cheb(p, r.pts[k]) <= 5) t = r.pts[k]; }
@@ -15041,7 +15083,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     const B = (id, t) => `<button type="button" id="${id}" class="mb-button" style="padding:8px">${t}</button>`;
     el.innerHTML = '<div class="mb-label">Viaje a la ciudad (prueba)</div>' +
       '<div class="mb-small-note">1) En la cueva pulsa «Grabar ida», camina a la ciudad y pulsa «Marcar NPC» junto a cada NPC y «Marcar banco» junto al banquero; termina con «Parar». 2) En la ciudad pulsa «Grabar vuelta», camina a la cueva y «Parar». Usa la rope y la pala con su hotkey.</div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0">' + B('omlo-trip-ri', 'Grabar ida') + B('omlo-trip-rv', 'Grabar vuelta') + B('omlo-trip-mn', 'Marcar NPC') + B('omlo-trip-mb', 'Marcar banco') + B('omlo-trip-st', 'Parar') + '<span></span>' + B('omlo-trip-gi', 'Ir a la ciudad') + B('omlo-trip-gv', 'Volver a la cueva') + '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0">' + B('omlo-trip-ri', 'Grabar ida') + B('omlo-trip-rv', 'Grabar vuelta') + B('omlo-trip-mn', 'Marcar NPC') + B('omlo-trip-mb', 'Marcar banco') + B('omlo-trip-st', 'Parar') + B('omlo-trip-un', 'Recuperar ruta anterior') + B('omlo-trip-gi', 'Ir a la ciudad') + B('omlo-trip-gv', 'Volver a la cueva') + '</div>' +
       '<div style="display:flex;gap:8px;margin:6px 0"><label style="flex:1">Tecla rope <input id="omlo-trip-kr" type="text" maxlength="3" placeholder="F7" style="width:100%;padding:6px"></label>' +
       '<label style="flex:1">Tecla pala <input id="omlo-trip-ks" type="text" maxlength="3" placeholder="F8" style="width:100%;padding:6px"></label></div>' +
       '<label style="display:block">Vender (uno por línea) <textarea id="omlo-trip-sell" rows="3" style="width:100%;padding:6px"></textarea></label>' +
@@ -15051,6 +15093,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     $('omlo-trip-ri').onclick = () => startRec('ida'); $('omlo-trip-rv').onclick = () => startRec('vuelta');
     $('omlo-trip-mn').onclick = () => mark('npc'); $('omlo-trip-mb').onclick = () => mark('banco');
     $('omlo-trip-st').onclick = () => { if (st.rec) stopRec(); else stopRun('Detenido por ti.'); };
+    $('omlo-trip-un').onclick = () => { const w = window.prompt?.('¿Qué ruta recuperar? Escribe ida o vuelta', 'ida'); if (w === 'ida' || w === 'vuelta') undo(w); };
     $('omlo-trip-gi').onclick = () => startRun('ida'); $('omlo-trip-gv').onclick = () => startRun('vuelta');
     const kr = $('omlo-trip-kr'), ks = $('omlo-trip-ks'), sl = $('omlo-trip-sell');
     kr.value = cfg.teclaRope || ''; ks.value = cfg.teclaPala || ''; sl.value = cfg.venta || '';
