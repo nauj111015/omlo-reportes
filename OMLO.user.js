@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.63.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.64.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.63.0
+// @version      5.64.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -15071,7 +15071,16 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       if (!cfg.auto || st.run || st.rec || st.auto) { calm = 0; return; }
       if (st.autoRetryAt && Date.now() < st.autoRetryAt) return;
       const g = gold(), c = capNow();
-      const byGold = cfg.autoOro > 0 && g >= cfg.autoOro, byCap = cfg.autoCap > 0 && c != null && c <= cfg.autoCap;
+      const byGold = cfg.autoOro > 0 && g >= cfg.autoOro;
+      // Capacidad: doble verificación. Tras lootear la cap baja un momento y el Auto Drop luego tira lo que no sirve;
+      // solo cuenta si sigue baja 20 s seguidos y el Auto Drop no tiene nada pendiente por tirar.
+      let capLow = cfg.autoCap > 0 && c != null && c <= cfg.autoCap;
+      if (capLow) { if (!st.capLowSince) st.capLowSince = Date.now(); } else st.capLowSince = 0;
+      let dropPending = false;
+      try { const ad = window.__omloAutoDrop; if (ad?.cfg?.enabled) dropPending = (ad.scan?.() || []).length > 0; } catch (_) {}
+      if (capLow && dropPending) st.capLowSince = Date.now();
+      const byCap = capLow && !dropPending && Date.now() - st.capLowSince >= 20000;
+      if (capLow && !byCap && !byGold) { calm = 0; st.note = dropPending ? `Cap ${c} baja, pero el Auto Drop tiene cosas por tirar: espero.` : `Cap ${c} ≤ ${cfg.autoCap}: confirmo que siga baja (${Math.round((Date.now() - st.capLowSince) / 1000)}/20 s)…`; return; }
       if (!byGold && !byCap) { calm = 0; return; }
       if (st.lastAutoEnd && Date.now() - st.lastAutoEnd < 120000) { st.note = 'Viaje automático: recién volví y la condición sigue (revisa la lista de venta).'; return; }
       // esperar a que no haya pelea ni monstruos cerca (~6 s) para no dejar el loot a medias
