@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.61.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.62.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.61.0
+// @version      5.62.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -14993,7 +14993,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     if (cheb(p, r.pts[0]) <= 2 && r.pts[0][2] === p.z) { best = 0; bd = cheb(p, r.pts[0]); }
     if (best < 0 || bd > 6) { log('Estás lejos del inicio de la ruta de ' + which + '.'); return false; }
     st.route = r; st.mode = window.__omloExplorer?.status?.().moveMode === 'click' ? 'click' : 'key'; st.fails = 0; st.pend = null;
-    st.run = which; st.idx = best; st.done = new Set(); st.ropeTriedAt = -1; st.fcIdx = -1; st.tries = 0; st.stuckSince = 0; st.holdSince = 0; st.lastMove = Date.now();
+    st.run = which; st.idx = best; st.done = new Set(); st.ropeTriedAt = -1; st.fcIdx = -1; st.fcHow = null; st.tries = 0; st.stuckSince = 0; st.holdSince = 0; st.lastMove = Date.now();
     if (which !== 'vuelta') { try { const ex = window.__omloExplorer; if (ex?.status?.().running) { st.explorerWas = true; ex.stop(); } } catch (_) {} }
     try { const k = window.__omloCombat?.config; if (k) { st.lootWalkWas = k.lootWalk; k.lootWalk = false; if (st.attackWas === undefined) st.attackWas = !!k.attack; if (!k.attack) { window.__omloCombat.setAttack(true); log('Ataque encendido para limpiar el camino.'); } } } catch (_) {}
     log('Viaje ' + NAMES[which] + ' iniciado.');
@@ -15009,8 +15009,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     if (chain && which === 'ida') { st.auto = 'vuelta'; setTimeout(() => { if (!startRun('vuelta')) autoFail('no pude empezar la vuelta'); }, 2500); return; }
     // fin del viaje (o detenido): el ataque queda como estaba, salvo si vuelve el explorador (que lo enciende)
     const backHome = which === 'vuelta' && !fail && !byUser;
-    try { if (st.attackWas === false && !(backHome && st.explorerWas)) window.__omloCombat?.setAttack?.(false); } catch (_) {}
-    st.attackWas = undefined;
+    st.attackWas = undefined;   // el ataque queda ENCENDIDO al terminar (no se vuelve a apagar: en la cueva o descansando por mana debe seguir defendiéndose)
     if (st.auto) { if (backHome) { st.lastAutoEnd = Date.now(); log('Viaje automático completo.'); } st.auto = null; }
     if (fail) { alarm(); return; }
     if (backHome && st.explorerWas) { try { window.__omloExplorer?.start?.(); log('Explorador encendido de nuevo.'); } catch (_) {} st.explorerWas = false; }
@@ -15093,6 +15092,11 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   async function step() {
     const r = st.route || cfg[st.run], p = pos(); if (!p) return;
     const now = Date.now();
+    // ¿se acaba de cruzar un cambio de piso? se anota cómo (rope o caminando) para la próxima vez
+    if (st.fcIdx >= 0 && r.pts[st.fcIdx] && p.z === r.pts[st.fcIdx][2] && st.fcHow) {
+      if (r !== st.route || cfg.ida === r || cfg.vuelta === r) { r.how = r.how || {}; if (r.how[st.fcIdx] !== st.fcHow) { r.how[st.fcIdx] = st.fcHow; save(); } }
+      st.fcHow = null;
+    }
     if (!st.lastPos || st.lastPos.x !== p.x || st.lastPos.y !== p.y || st.lastPos.z !== p.z) { st.lastPos = p; st.lastMove = now; st.tries = 0; }
     // avanzar el índice si ya estoy en una casilla de la ruta más adelante
     for (let k = st.idx; k < Math.min(r.pts.length, st.idx + 40); k++) if (same(p, r.pts[k])) { st.idx = k; break; }
@@ -15135,12 +15139,13 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       if (st.fcTries > 18) return stopRun('Viaje detenido: no logré cambiar de piso en ' + [p.x, p.y, p.z].join(',') + '.', true);
       // Subida: primero se intenta caminar (escalera o rampa). Si tras 2 intentos no subió y el patrón es de rope
       // (se aparece una casilla al sur del hoyo, un piso arriba), se usa la rope sobre esa casilla vecina.
-      if (n[2] === p.z - 1 && cfg.teclaRope && st.ropeTriedAt !== nextI) {
+      const known = r.how?.[nextI];
+      if (n[2] === p.z - 1 && cfg.teclaRope && st.ropeTriedAt !== nextI && known !== 'walk') {
         const spot = [n[0], n[1] - 1, p.z];
         if (cheb(p, spot) <= 1 && !(p.x === spot[0] && p.y === spot[1])) {
           st.ropeTriedAt = nextI;   // una vez por subida; si falla (era escalera) se sigue intentando caminar
           st.busy = true; const ok = await doAct({ item: 3003, t: spot }); st.busy = false;
-          if (!ok) log('La rope no sirvió aquí: intento subir caminando.');
+          if (ok) st.fcHow = 'rope'; else log('La rope no sirvió aquí: intento subir caminando.');
           return;
         }
       }
@@ -15161,6 +15166,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       if (!cands.length) cands.push({ x: p.x + Math.sign(n[0] - p.x), y: p.y + Math.sign(n[1] - p.y) });
       const c = cands[Math.floor((st.fcTries - 1) / 2) % cands.length];
       st.note = `Cambio de piso: pruebo la casilla ${c.x},${c.y} (${Math.floor((st.fcTries - 1) / 2) % cands.length + 1}/${cands.length})`;
+      st.fcHow = 'walk';
       if (st.fcTries % 2 === 1 && window.__omloExplorer?.clickTile?.(p, c)) {} else moveTo(p, c);
       st.lastStep = now + 900; return;
     }
