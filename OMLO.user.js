@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.64.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.65.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.64.0
+// @version      5.65.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -11057,7 +11057,7 @@ window.__omloNativeFollowDiagnostics = () => ({
   const KNOWN_FLOOR_CHANGE_TYPES = new Set([1948, 1968]); // escaleras de mano
   const MIN_COMMON = 4;        // un suelo con menos casillas que esto cerca se considera «raro» (posible escalera)
   let planStats = { nodes: 0, wall: 0, rare: 0, empty: 0 };
-  const MAX_NODES = 5000, MAX_RANGE = 40;
+  const MAX_NODES = 30000, MAX_RANGE = 130;   // 9.4: antes 5000/40 → en cuevas grandes «repetir» solo recorría un tramo corto
   const VIEW_X = 7, VIEW_Y = 5; // vista del juego: 15×11 casillas
 
   let running = false, homeZ = null, stepDelay = 520, lastMove = 0, lastPos = null;
