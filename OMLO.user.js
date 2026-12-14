@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.62.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.63.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.62.0
+// @version      5.63.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -15014,7 +15014,9 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     if (fail) { alarm(); return; }
     if (backHome && st.explorerWas) { try { window.__omloExplorer?.start?.(); log('Explorador encendido de nuevo.'); } catch (_) {} st.explorerWas = false; }
   }
-  function autoFail(why) { st.auto = null; log('Viaje automático detenido: ' + why + '.'); alarm(); }
+  function autoFail(why) {
+    st.auto = null; st.autoRetryAt = Date.now() + 180000; log('Viaje automático detenido: ' + why + '.'); alarm();
+  }
 
   // ---------- viaje automático ----------
   function capNow() {
@@ -15022,19 +15024,21 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     try { const t = document.getElementById('skill-capacity')?.textContent; const c = Number(String(t || '').replace(/[^\d.]/g, '')); if (c > 0) return c; } catch (_) {}
     return null;
   }
-  // Camino a la base por el mapa conocido (mismo piso, búsqueda en anchura con las casillas que el explorador sabe caminables)
-  function pathTo(p, g) {
-    if (p.z !== g[2]) return null;
+  // Camino por el mapa conocido (mismo piso, búsqueda en anchura con las casillas que el explorador sabe caminables)
+  // hasta la casilla de la ruta de ida más cercana por camino (la base o cualquier punto de la ida en este piso).
+  function pathToRoute(p) {
     const ex = window.__omloExplorer; if (!ex?.walkableAt) return null;
-    const K = (x, y) => x + ',' + y, prev = new Map([[K(p.x, p.y), null]]), q = [[p.x, p.y]];
-    for (let h = 0; h < q.length && q.length < 40000; h++) {
-      const [x, y] = q[h];
-      if (x === g[0] && y === g[1]) { const out = []; let k = K(x, y), c = [x, y]; while (c) { out.push([c[0], c[1], p.z]); c = prev.get(K(c[0], c[1])); } return out.reverse(); }
+    const K = (x, y) => x + ',' + y, goals = new Map();
+    cfg.ida.pts.forEach((q, i) => { if (q[2] === p.z && !goals.has(K(q[0], q[1]))) goals.set(K(q[0], q[1]), i); });
+    if (!goals.size) return null;
+    const prev = new Map([[K(p.x, p.y), null]]), q = [[p.x, p.y]];
+    for (let h = 0; h < q.length && q.length < 150000; h++) {
+      const [x, y] = q[h], k0 = K(x, y);
+      if (goals.has(k0)) { const out = []; let c = [x, y]; while (c) { out.push([c[0], c[1], p.z]); c = prev.get(K(c[0], c[1])); } return { pts: out.reverse(), idaIdx: goals.get(k0) }; }
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const nx = x + dx, ny = y + dy, nk = K(nx, ny);
-        if (prev.has(nk) || Math.abs(nx - p.x) > 80 || Math.abs(ny - p.y) > 80) continue;
-        const goal = nx === g[0] && ny === g[1];
-        let ok = goal; if (!ok) { try { ok = ex.walkableAt(nx, ny, p.z) === true; } catch (_) {} }
+        if (prev.has(nk) || Math.abs(nx - p.x) > 220 || Math.abs(ny - p.y) > 220) continue;
+        let ok = goals.has(nk); if (!ok) { try { ok = ex.walkableAt(nx, ny, p.z) === true; } catch (_) {} }
         if (!ok) continue;
         prev.set(nk, [x, y]); q.push([nx, ny]);
       }
@@ -15045,19 +15049,27 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     if (st.run || st.rec || st.auto) return;
     if (!cfg.ida.pts.length || !cfg.vuelta.pts.length) { log('Viaje automático: faltan las rutas de ida y vuelta.'); return; }
     const p = pos(); if (!p) return;
-    const base = cfg.ida.pts[0];
+    const found = pathToRoute(p);
+    if (!found) {
+      // sin camino conocido: el explorador sigue cazando y se reintenta en 3 min (una sola alarma)
+      st.autoRetryAt = Date.now() + 180000;
+      log('Viaje automático: ' + why + ', pero no encuentro camino conocido hasta la ruta de ida desde ' + [p.x, p.y, p.z].join(',') + '. Sigo cazando y reintento en 3 min.');
+      if (!st.autoWarned) { st.autoWarned = true; alarm(); }
+      return;
+    }
+    st.autoWarned = false;
     log('Viaje automático: ' + why + '.');
     try { const ex = window.__omloExplorer; if (ex?.status?.().running) { st.explorerWas = true; ex.stop(); } } catch (_) {}
+    if (found.pts.length <= 3) { st.auto = 'ida'; if (!startRun('ida')) autoFail('no pude empezar la ida'); return; }
     st.auto = 'base';
-    if (cheb(p, base) <= 2 && p.z === base[2]) { st.auto = 'ida'; if (!startRun('ida')) autoFail('no pude empezar la ida'); return; }
-    const path = pathTo(p, base);
-    if (!path) return autoFail('no encuentro camino a la base ' + base.join(',') + ' (¿otro piso o zona sin explorar?)');
-    if (!startRun('base', { pts: path, acts: [], paradas: [] })) autoFail('no pude caminar a la base');
+    log(`Camino a la ruta de ida: ${found.pts.length} casillas (entro en la casilla ${found.idaIdx} de la ida).`);
+    if (!startRun('base', { pts: found.pts, acts: [], paradas: [] })) autoFail('no pude caminar hasta la ruta');
   }
   let calm = 0;
   setInterval(() => {
     try {
       if (!cfg.auto || st.run || st.rec || st.auto) { calm = 0; return; }
+      if (st.autoRetryAt && Date.now() < st.autoRetryAt) return;
       const g = gold(), c = capNow();
       const byGold = cfg.autoOro > 0 && g >= cfg.autoOro, byCap = cfg.autoCap > 0 && c != null && c <= cfg.autoCap;
       if (!byGold && !byCap) { calm = 0; return; }
