@@ -1,6 +1,6 @@
 {
- "enviado": "2026-12-15T22:24:14.488Z",
- "motivo": "auto: 3 errores nuevos",
+ "enviado": "2026-12-15T22:29:19.487Z",
+ "motivo": "auto: 4 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 68,
@@ -15,6 +15,7 @@
    "ops": {
     "6": 1,
     "25": 1,
+    "31": 1,
     "32": 2,
     "66": 1
    },
@@ -29,9 +30,10 @@
   },
   "erroresMapa": {
    "parseErrors": 1,
-   "rechazados": 4,
+   "rechazados": 5,
    "porOpcode": {
     "25": 1,
+    "31": 1,
     "32": 2,
     "66": 1
    },
@@ -51,6 +53,18 @@
       "25@15777"
      ],
      "ini": "0a 6e 18 00 00 32 00 00 f2 00 fd 08"
+    },
+    "31": {
+     "at": 67,
+     "len": 68,
+     "hex": "00 00 00 00 00 00 00 10 1f 00 00 0c 00 59 75 67 69 7a 65 68 20 44 69 61 7a 49 02 83 00 5f 58 72 5f 00 00 00 00 00 18 01 00 00 fc 01 00 10 1f 00 00 01 00 00 1f 00 01 92 10 1f 00 00 01",
+     "marca": 60,
+     "trail": [
+      "106@0",
+      "252@49",
+      "31@59"
+     ],
+     "ini": "6a 89 7f a6 7c 09 61 00 00 00 00 00"
     },
     "32": {
      "at": 74,
@@ -93,6 +107,19 @@
      },
      "sinMapa": 1,
      "hex": "6a887fa77c086100000000000000731a0000040044656a765f0282000000000000000000001a010000fc0100731a000004400520000492731a00000183887fa77c080b008d731a000002c7"
+    },
+    {
+     "op": 31,
+     "at": 59,
+     "ext": 68,
+     "extra": true,
+     "pos": {
+      "x": 32651,
+      "y": 31917,
+      "z": 8
+     },
+     "sinMapa": 1,
+     "hex": "6a897fa67c096100000000000000101f00000c00597567697a6568204469617a490283005f58725f000000000018010000fc0100101f00000100001f000192101f000001"
     }
    ],
    "ultimosAgregados": [
@@ -189,6 +216,49 @@
      "ex": 0,
      "st": false,
      "liq": false
+    },
+    {
+     "h": "19:26:45",
+     "x": -2,
+     "y": -7,
+     "z": 9,
+     "id": 97,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "19:26:54",
+     "op": 107,
+     "x": 6,
+     "y": 5,
+     "z": 9,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "19:27:11",
+     "op": 107,
+     "x": 6,
+     "y": 5,
+     "z": 9,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "19:27:11",
+     "op": 107,
+     "x": 6,
+     "y": 5,
+     "z": 9,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
     }
    ],
    "tramasLanza": [],
@@ -203,7 +273,7 @@
    ]
   },
   "comida": {
-   "segundos": 595,
+   "segundos": 650,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -490,13 +560,13 @@
     "activo": true,
     "tecla": "F9",
     "umbral": 500,
-    "segundos": 595,
-    "pulsaciones": 4,
+    "segundos": 650,
+    "pulsaciones": 6,
     "fallos": 0,
     "nota": "Food ok",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "09:55",
+    "textoFood": "10:50",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -946,7 +1016,7 @@
    "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
    "mana": 26,
    "manaMax": 290,
-   "comida": 595,
+   "comida": 650,
    "manoVacia": false,
    "blankRune": false,
    "mochilaIds": [
