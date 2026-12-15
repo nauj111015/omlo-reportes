@@ -1,6 +1,6 @@
 {
- "enviado": "2026-12-15T22:29:19.487Z",
- "motivo": "auto: 4 errores nuevos",
+ "enviado": "2026-12-15T22:34:24.436Z",
+ "motivo": "auto: 7 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 68,
@@ -14,6 +14,8 @@
    "ok": 1,
    "ops": {
     "6": 1,
+    "16": 1,
+    "18": 2,
     "25": 1,
     "31": 1,
     "32": 2,
@@ -30,14 +32,40 @@
   },
   "erroresMapa": {
    "parseErrors": 1,
-   "rechazados": 5,
+   "rechazados": 8,
    "porOpcode": {
+    "16": 1,
+    "18": 2,
     "25": 1,
     "31": 1,
     "32": 2,
     "66": 1
    },
    "muestrasRechazo": {
+    "16": {
+     "at": 65,
+     "len": 66,
+     "hex": "08 61 00 00 00 2f 5d 02 40 0d 28 00 00 0a 00 53 69 72 20 4b 61 69 73 65 72 64 01 c2 03 03 72 72 51 00 00 00 06 d7 fa 00 00 00 fc 01 00 0d 28 00 00 03 00 00 10 00 03 92 0d 28 00 00 01",
+     "marca": 60,
+     "trail": [
+      "106@0",
+      "252@47",
+      "16@57"
+     ],
+     "ini": "6a 83 7f ac 7c 08 61 00 00 00 2f 5d"
+    },
+    "18": {
+     "at": 83,
+     "len": 84,
+     "hex": "74 6f 73 64 02 80 00 42 39 69 72 00 00 00 00 00 fe 00 00 00 fc 01 00 32 22 00 00 01 40 05 12 00 01 92 32 22 00 00 01 83 88 7f a7 7c 08 0b 00 8d 32 22 00 00 00 00 6c 95 7f a8 7c 09 01",
+     "marca": 60,
+     "trail": [
+      "106@0",
+      "252@43",
+      "18@53"
+     ],
+     "ini": "6a 88 7f a7 7c 08 61 00 00 00 00 00"
+    },
     "25": {
      "at": 16483,
      "len": 16484,
@@ -120,6 +148,32 @@
      },
      "sinMapa": 1,
      "hex": "6a897fa67c096100000000000000101f00000c00597567697a6568204469617a490283005f58725f000000000018010000fc0100101f00000100001f000192101f000001"
+    },
+    {
+     "op": 16,
+     "at": 57,
+     "ext": 68,
+     "extra": true,
+     "pos": {
+      "x": 32651,
+      "y": 31917,
+      "z": 8
+     },
+     "sinMapa": 1,
+     "hex": "6a837fac7c08610000002f5d02400d2800000a00536972204b61697365726401c2030372725100000006d7fa000000fc01000d280000030000100003920d28000001"
+    },
+    {
+     "op": 18,
+     "at": 53,
+     "ext": 68,
+     "extra": true,
+     "pos": {
+      "x": 32651,
+      "y": 31917,
+      "z": 8
+     },
+     "sinMapa": 1,
+     "hex": "6a887fa77c0861000000000000003222000006004d656e746f7364028000423969720000000000fe000000fc01003222000001400512000192322200000183887fa77c080b008d3222000000006c957fa87c0901"
     }
    ],
    "ultimosAgregados": [
@@ -259,6 +313,36 @@
      "id": 99,
      "st": false,
      "liq": false
+    },
+    {
+     "h": "19:31:54",
+     "x": -8,
+     "y": -1,
+     "z": 8,
+     "id": 97,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "19:32:50",
+     "x": -3,
+     "y": -6,
+     "z": 8,
+     "id": 97,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "19:33:46",
+     "x": -3,
+     "y": -6,
+     "z": 8,
+     "id": 97,
+     "ex": 0,
+     "st": false,
+     "liq": false
     }
    ],
    "tramasLanza": [],
@@ -273,7 +357,7 @@
    ]
   },
   "comida": {
-   "segundos": 650,
+   "segundos": 526,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -560,13 +644,13 @@
     "activo": true,
     "tecla": "F9",
     "umbral": 500,
-    "segundos": 650,
-    "pulsaciones": 6,
+    "segundos": 526,
+    "pulsaciones": 7,
     "fallos": 0,
     "nota": "Food ok",
     "metodo": "casillero",
     "casilleroEncontrado": true,
-    "textoFood": "10:50",
+    "textoFood": "08:46",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -594,27 +678,27 @@
   },
   "paneles": {
    "hunt": [
+    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR",
     "omlo-studio | Combate y entrenamiento",
     "omlo-food-cap-section | Límite de comida cargada [oculto]",
     "omlo-hkattack-card | Ataque con hotkey",
-    "omlo-loot-card | Loot (drop al cazar)",
-    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR"
+    "omlo-loot-card | Loot (drop al cazar)"
    ],
    "train": [
-    "omlo-percent-heal-section | Curación automática por porcentaje",
     "omlo-ae-card | Auto Eat por teclaACTIVADOTecla Comer co",
+    "omlo-percent-heal-section | Curación automática por porcentaje",
     "? | Loaded routines: Panic Runner, magic lev",
     "omlo-auto-mana-fluid-section | Auto Mana Fluid [oculto]"
    ],
    "other": [
-    "omlo-magic-train-section | Entrenar magias",
-    "omlo-rune-maker-section | Auto Rune Maker",
     "omlo-train-card | Entrenar paladín · lanzas y piedrasENTRE",
-    "omlo-lowhp-card | Alarma de vida y mana baja",
-    "omlo-manarest-card | Descanso por mana baja",
     "omlo-pal-card | Cazar con paladínPALADÍN DESACTIVADOMant",
     "omlo-wake-card | Pantalla siempre encendidaPANTALLA ENCEN [oculto]",
     "? | Reload Bot [oculto]",
+    "omlo-magic-train-section | Entrenar magias",
+    "omlo-rune-maker-section | Auto Rune Maker",
+    "omlo-lowhp-card | Alarma de vida y mana baja",
+    "omlo-manarest-card | Descanso por mana baja",
     "? | Ataque automático [oculto]",
     "omlo-fishing-section | Pesca automática [oculto]",
     "? | Panic Runner Home: not set",
@@ -972,7 +1056,7 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": true
+    "firstInHealTab": false
    }
   },
   "descansoMana": {
@@ -1016,7 +1100,7 @@
    "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
    "mana": 26,
    "manaMax": 290,
-   "comida": 650,
+   "comida": 526,
    "manoVacia": false,
    "blankRune": false,
    "mochilaIds": [
@@ -1042,12 +1126,12 @@
    "rows": [
     "101Ww 101Ww 101Ww+7650? 429Gg+7646? 429Gg+7654? 429Gg+7679? 429Gg+7687? 429Gg+7680? 429Gg+7704? 429Gg+7704? 429Gg+7704? 429Gg+7704? 429Gg+7645?+7704? 429Gg+2317Ww+3499Ww 429Gg+2318Ww 429Gg+2318Ww+3499Ww 429Gg+7645? 429Gg 429Gg 429Gg 429Gg",
     "101Ww 101Ww 101Ww 101Ww 101Ww+7645? 429Gg+2321Ww+3498Ww 10145? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7645?+2931 10145? 429Gg+7821? 10145? 429Gg+7645? 429Gg+7704? 429Gg+7704? 429Gg+7704? 429Gg+7704?",
-    "101Ww 101Ww 101Ww 101Ww 101Ww+7645?+2931 429Gg+2320Ww 429Gg+7822? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+3501Ww 429Gg 429Gg+7823? 429Gg 429Gg+7645? 429Gg 429Gg 429Gg 429Gg",
+    "101Ww 101Ww 101Ww 101Ww 101Ww+7645?+2931 429Gg+2320Ww 429Gg+7822? 429Gg*C 429Gg 429Gg 429Gg 429Gg 429Gg+3501Ww 429Gg 429Gg+7823? 429Gg 429Gg+7645? 429Gg 429Gg 429Gg 429Gg",
     "101Ww 101Ww 101Ww 101Ww 101Ww+7645? 429Gg+2320Ww+3498Ww 10145? 429Gg 429Gg 429Gg+2853 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg",
     "101Ww+7646? 101Ww+7646? 101Ww+7654? 101Ww+7646? 101Ww+7653?+2929 429Gg+7679? 429Gg+7687?+7697? 429Gg+7680? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg",
     "429Gg 429Gg+5372? 429Gg+7645? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+2853 429Gg 429Gg+7645? 429Gg 429Gg+7821? 429Gg 429Gg+7645? 429Gg+3501Ww 429Gg 429Gg 429Gg",
     "429Gg 429Gg 429Gg+7706?*C 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7708?+2929 429Gg+7645?+2931 10145? 429Gg+7823? 10145? 429Gg+7645? 429Gg+7708?+2929 429Gg 429Gg 429Gg",
-    "429Gg 429Gg 429Gg+7706? 429Gg+3504 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7645? 429Gg+2317Ww+3497Ww 429Gg+2318Ww 429Gg+2318Ww+3497Ww 429Gg+7645? 429Gg 429Gg 429Gg 429Gg",
+    "429Gg 429Gg 429Gg+7706?*C 429Gg+3504 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7645? 429Gg+2317Ww+3497Ww 429Gg+2318Ww 429Gg+2318Ww+3497Ww 429Gg+7645? 429Gg 429Gg 429Gg 429Gg",
     "429Gg 429Gg 429Gg+7645? 429Gg+3504+3504 429Gg+7821? 429Gg 429Gg+7645? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7650? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7649? 429Gg 429Gg 429Gg 429Gg",
     "429Gg 429Gg 429Gg+7645?+2931 10145? 429Gg+7823? 10145? 429Gg+7645?+2931 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7706? 429Gg 429Gg 429Gg 429Gg+7706? 429Gg 429Gg 429Gg 429Gg",
     "429Gg 429Gg 429Gg+7645? 429Gg+2317Ww+3497Ww 429Gg+2318Ww 429Gg+2318Ww+3497Ww 429Gg+7645? 429Gg+2526Ww 429Gg 429Gg 429Gg 429Gg 429Gg+7706? 429Gg 429Gg 429Gg 429Gg+7706? 429Gg 429Gg 429Gg 429Gg",
