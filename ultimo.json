@@ -1,6 +1,6 @@
 {
- "enviado": "2026-12-15T02:19:42.919Z",
- "motivo": "auto: 1 errores nuevos",
+ "enviado": "2026-12-15T02:19:52.227Z",
+ "motivo": "manual",
  "resumen": {
   "version": "3.2.5",
   "ext": 67,
@@ -379,7 +379,7 @@
     "activo": true,
     "diag": {
      "pendientes": 0,
-     "msg": "Equipando la lanza con la tecla F2…",
+     "msg": "Lanzas en mano: 13 · en el suelo: 1 · bajo otro personaje/criatura: 1 (espero a que se mueva)",
      "ids": [
       3447,
       3995,
@@ -389,8 +389,6 @@
      "mano": 5,
      "fallos": 0,
      "registro": [
-      "23:19:03 Lanza bajo mis pies: me aparto un paso…",
-      "23:19:04 Recogiendo lanza (sin Ctrl)…",
       "23:19:06 Intento de recoger sin efecto (en mano 19→18, suelo 1→1).",
       "23:19:06 Recogiendo lanza…",
       "23:19:08 Intento de recoger sin efecto (en mano 18→17, suelo 1→1).",
@@ -402,7 +400,9 @@
       "23:19:39 Lanzas en mano: 2 · en el suelo: 2 · bajo otro personaje/criatura: 2 (espero a que se mueva)",
       "23:19:40 Lanzas en mano: 1 · en el suelo: 2 · bajo otro personaje/criatura: 2 (espero a que se mueva)",
       "23:19:42 No llego a esa lanza; la ignoro un rato.",
-      "23:19:42 Equipando la lanza con la tecla F2…"
+      "23:19:42 Equipando la lanza con la tecla F2…",
+      "23:19:44 Lanzas en mano: 13 · en el suelo: 2 · bajo otro personaje/criatura: 1 (espero a que se mueva)",
+      "23:19:49 Lanzas en mano: 13 · en el suelo: 1 · bajo otro personaje/criatura: 1 (espero a que se mueva)"
      ],
      "via": "mochila/ctrl",
      "candidatos": [
@@ -476,7 +476,7 @@
       3995,
       3298
      ],
-     "vistas": 4,
+     "vistas": 3,
      "tapadas": 1,
      "ocupadas": 1,
      "aparecidas": [
@@ -557,19 +557,18 @@
        "dy": 0,
        "c": 1,
        "ids": [
-        351,
-        3277
+        351
        ]
       }
      ],
      "aprendido": {
       "kind": "touch",
       "ctrl": false,
-      "ox": 4,
-      "oy": 4,
-      "hold": 473,
-      "n": 176,
-      "at": 1797301153284
+      "ox": 13,
+      "oy": 0,
+      "hold": 854,
+      "n": 177,
+      "at": 1797301187954
      },
      "ignoradas": 4,
      "pausaHasta": 1797295777507,
@@ -581,7 +580,7 @@
     "explorador": false,
     "nota": "entrenando quieto: ataca, recoge y rearma",
     "municion": "ID 3277",
-    "msg": "Equipando la lanza con la tecla F2…"
+    "msg": "Lanzas en mano: 13 · en el suelo: 1 · bajo otro personaje/criatura: 1 (espero a que se mueva)"
    },
    "pantalla": {
     "activo": true,
@@ -777,28 +776,28 @@
   },
   "paneles": {
    "hunt": [
+    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR",
     "omlo-studio | Combate y entrenamiento",
     "omlo-food-cap-section | Límite de comida cargada [oculto]",
     "omlo-hkattack-card | Ataque con hotkey",
-    "omlo-loot-card | Loot (drop al cazar)",
-    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR"
+    "omlo-loot-card | Loot (drop al cazar)"
    ],
    "train": [
-    "omlo-percent-heal-section | Curación automática por porcentaje",
     "omlo-ae-card | Auto Eat por teclaDESACTIVADOTecla Comer",
+    "omlo-percent-heal-section | Curación automática por porcentaje",
     "? | Loaded routines: Panic Runner, magic lev",
     "omlo-auto-mana-fluid-section | Auto Mana Fluid [oculto]"
    ],
    "other": [
-    "omlo-magic-train-section | Entrenar magias",
-    "omlo-rune-maker-section | Auto Rune Maker",
     "omlo-train-card | Entrenar paladín · lanzas y piedrasENTRE",
-    "omlo-lowhp-card | Alarma de vida y mana baja",
-    "omlo-manarest-card | Descanso por mana baja",
-    "omlo-antipres-card | Antipresencia (lo resuelve solo)",
     "omlo-pal-card | Cazar con paladínPALADÍN DESACTIVADOMant",
     "omlo-wake-card | Pantalla siempre encendidaPANTALLA ENCEN [oculto]",
     "? | Reload Bot [oculto]",
+    "omlo-magic-train-section | Entrenar magias",
+    "omlo-rune-maker-section | Auto Rune Maker",
+    "omlo-lowhp-card | Alarma de vida y mana baja",
+    "omlo-manarest-card | Descanso por mana baja",
+    "omlo-antipres-card | Antipresencia (lo resuelve solo)",
     "? | Ataque automático [oculto]",
     "omlo-fishing-section | Pesca automática [oculto]",
     "? | Panic Runner Home: not set",
@@ -832,8 +831,7 @@
    "diag": {
     "fijos": [
      "canvas#game-text-overlay 480x352@-44,203 \"\"",
-     "div#status-message.status-fit 480x352@-44,203 \"You gained 7 experience \"",
-     "div.equipment-options-wrapper 174x195@8,4 \"− Cap:290Soul:97 Stop St\"",
+     "div.equipment-options-wrapper 174x195@8,4 \"− 13 Cap:250Soul:97 Stop\"",
      "canvas 29x29@46,38 \"\"",
      "canvas 29x29@46,71 \"\"",
      "canvas 29x29@46,104 \"\"",
@@ -844,7 +842,8 @@
      "canvas 29x29@114,38 \"\"",
      "canvas 29x29@114,71 \"\"",
      "canvas 29x29@114,104 \"\"",
-     "div#window-stack.window-stack.has-mobile-scrollbar 184x95@200,4 \"Battle List Luzoded Vunu\""
+     "div#window-stack.window-stack.has-mobile-scrollbar 184x95@200,4 \"Battle List Luzoded Vunu\"",
+     "canvas 32x32@209,24 \"\""
     ],
     "canvas": [
      ":64x64",
@@ -877,8 +876,8 @@
   },
   "peligro": {
    "kiting": {
-    "perdidaPorPeliaPct": 3,
-    "peleas": 688,
+    "perdidaPorPeliaPct": 2.8,
+    "peleas": 689,
     "masDistancia": 0,
     "masPasos": 0
    },
@@ -1405,9 +1404,6 @@
    ],
    "ignorados": [],
    "historial": [
-    "22:27:31 Sin monstruos a 5 casillas.",
-    "22:37:57 1 monstruo cerca",
-    "22:48:45 Desactivado.",
     "22:48:46 Activado.",
     "22:48:46 1 monstruo cerca",
     "22:49:07 Desactivado.",
@@ -1434,21 +1430,24 @@
     "23:18:57 Activado.",
     "23:18:59 1 monstruo cerca",
     "23:19:39 1 monstruo cerca · atacando rat",
-    "23:19:42 Buscando el cadáver…"
+    "23:19:42 Buscando el cadáver…",
+    "23:19:43 Loot: tecla F12",
+    "23:19:46 Loot: No loot.",
+    "23:19:47 Sin monstruos a 5 casillas."
    ],
    "ataque": true,
    "loot": true,
    "lootMode": "key",
    "lootKey": "F12",
    "lootWalk": false,
-   "cuerpos": 1,
-   "estado": "Buscando el cadáver…",
+   "cuerpos": 0,
+   "estado": "Sin monstruos a 5 casillas.",
    "ultimoLoot": {
     "message": "No loot.",
     "count": 0,
     "statusCategory": 0,
     "entries": [],
-    "at": 1797299492743
+    "at": 1797301184331
    },
    "monstruos": [],
    "objetivo": null,
@@ -1479,7 +1478,7 @@
      "level": 25,
      "magicLevel": 9,
      "experience": 221838,
-     "capacity": 290
+     "capacity": 250
     },
     "player": {
      "id": 6254
@@ -1555,7 +1554,7 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": true
+    "firstInHealTab": false
    }
   },
   "descansoMana": {
@@ -1596,17 +1595,17 @@
    "lastError": null,
    "attempts": 0,
    "casts": 0,
-   "listo": "Abre tu backpack de runas y deja al menos una Blank Rune visible.",
+   "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
    "mana": 221,
    "manaMax": 290,
    "comida": 0,
-   "manoVacia": true,
+   "manoVacia": false,
    "blankRune": false,
    "mochilaIds": [
     3277,
     3003
    ],
-   "manoId": 0,
+   "manoId": 3277,
    "contenedores": 1,
    "chat": true,
    "tick": "function"
@@ -1627,7 +1626,7 @@
     ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
     ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
     ". 101Ww 377Ww 373Ww 373Ww 373Ww 373Ww 373Ww 373Ww 373Ww 373Ww 378Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
-    ". 101Ww 375Ww 386Gg 351Gg 386Gg 351Gg+3996+4240 386Gg+3447 351Gg+3298+3277+3277+2889*C 386Gg+2889+3277*C 351Gg+3277*C 376Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
+    ". 101Ww 375Ww 386Gg 351Gg 386Gg 351Gg+3996+4240 386Gg+3447 351Gg+3298+3277+3277+2889*C 386Gg+2889+3277*C 351Gg*C 376Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
     ". 101Ww 380Ww 374Ww 374Ww 374Ww 374Ww 374Ww 374Ww 374Ww 374Ww 379Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
     ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
     ". 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
