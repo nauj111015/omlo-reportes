@@ -1,5 +1,5 @@
 {
- "enviado": "2026-12-15T23:09:34.497Z",
+ "enviado": "2026-12-15T23:14:39.488Z",
  "motivo": "auto: 13 errores nuevos",
  "resumen": {
   "version": "3.2.4",
@@ -10,7 +10,7 @@
    "aprendidos": {
     "68:0": 2
    },
-   "usadosAprendidos": 11,
+   "usadosAprendidos": 12,
    "ok": 1,
    "ops": {
     "1": 1,
@@ -249,27 +249,6 @@
    ],
    "ultimosAgregados": [
     {
-     "h": "19:56:01",
-     "x": -9,
-     "y": 1,
-     "z": 10,
-     "id": 4141,
-     "ex": 0,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "19:56:03",
-     "op": 107,
-     "x": -4,
-     "y": 2,
-     "z": 8,
-     "i": 1,
-     "id": 99,
-     "st": false,
-     "liq": false
-    },
-    {
      "h": "19:57:15",
      "op": 107,
      "x": -8,
@@ -454,6 +433,26 @@
      "y": 2,
      "z": 8,
      "id": 97,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "20:11:17",
+     "x": -7,
+     "y": 0,
+     "z": 10,
+     "id": 97,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "20:11:46",
+     "x": -6,
+     "y": 1,
+     "z": 8,
+     "id": 3504,
      "ex": 0,
      "st": false,
      "liq": false
@@ -759,10 +758,10 @@
     "tecla": "F9",
     "umbral": 500,
     "segundos": 0,
-    "pulsaciones": 36,
-    "fallos": 28,
+    "pulsaciones": 41,
+    "fallos": 33,
     "nota": "esperando reintento",
-    "metodo": "tecla",
+    "metodo": "casillero",
     "casilleroEncontrado": true,
     "textoFood": "00:00",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
@@ -792,27 +791,27 @@
   },
   "paneles": {
    "hunt": [
-    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR",
     "omlo-studio | Combate y entrenamiento",
     "omlo-food-cap-section | Límite de comida cargada [oculto]",
     "omlo-hkattack-card | Ataque con hotkey",
-    "omlo-loot-card | Loot (drop al cazar)"
+    "omlo-loot-card | Loot (drop al cazar)",
+    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR"
    ],
    "train": [
-    "omlo-ae-card | Auto Eat por teclaACTIVADOTecla Comer co",
     "omlo-percent-heal-section | Curación automática por porcentaje",
+    "omlo-ae-card | Auto Eat por teclaACTIVADOTecla Comer co",
     "? | Loaded routines: Panic Runner, magic lev",
     "omlo-auto-mana-fluid-section | Auto Mana Fluid [oculto]"
    ],
    "other": [
+    "omlo-magic-train-section | Entrenar magias",
+    "omlo-rune-maker-section | Auto Rune Maker",
     "omlo-train-card | Entrenar paladín · lanzas y piedrasENTRE",
+    "omlo-lowhp-card | Alarma de vida y mana baja",
+    "omlo-manarest-card | Descanso por mana baja",
     "omlo-pal-card | Cazar con paladínPALADÍN DESACTIVADOMant",
     "omlo-wake-card | Pantalla siempre encendidaPANTALLA ENCEN [oculto]",
     "? | Reload Bot [oculto]",
-    "omlo-magic-train-section | Entrenar magias",
-    "omlo-rune-maker-section | Auto Rune Maker",
-    "omlo-lowhp-card | Alarma de vida y mana baja",
-    "omlo-manarest-card | Descanso por mana baja",
     "? | Ataque automático [oculto]",
     "omlo-fishing-section | Pesca automática [oculto]",
     "? | Panic Runner Home: not set",
@@ -1170,7 +1169,7 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": false
+    "firstInHealTab": true
    }
   },
   "descansoMana": {
@@ -1247,8 +1246,8 @@
     "429Gg 429Gg 429Gg+7706?*C 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+3504 429Gg 429Gg 429Gg+7708?+2929 429Gg+7645?+2931 10145? 429Gg+7823? 10145? 429Gg+7645? 429Gg+7708?+2929 429Gg 429Gg 429Gg",
     "429Gg 429Gg 429Gg 429Gg+3504 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7645? 429Gg+2317Ww+3497Ww 429Gg+2318Ww 429Gg+2318Ww+3497Ww 429Gg+7645? 429Gg 429Gg 429Gg 429Gg",
     "429Gg 429Gg 429Gg 429Gg+3504+3504*C 429Gg+7821? 429Gg 429Gg+7645?*C 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7650? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7649? 429Gg 429Gg 429Gg 429Gg",
-    "429Gg 429Gg 429Gg+2931*C 10145? 429Gg+7823? 10145? 429Gg+7645?+2931*C 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7706? 429Gg 429Gg 429Gg 429Gg+7706? 429Gg 429Gg 429Gg 429Gg",
-    "429Gg 429Gg 429Gg+7645? 429Gg+2317Ww+3497Ww 429Gg+2318Ww 429Gg+2318Ww+3497Ww 429Gg+2853*C 429Gg+2526Ww 429Gg 429Gg 429Gg 429Gg 429Gg+7706? 429Gg 429Gg 429Gg 429Gg+7706? 429Gg 429Gg 429Gg 429Gg",
+    "429Gg 429Gg 429Gg+2931*C 10145? 429Gg+7823?+3504 10145? 429Gg+7645?+2931*C 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7706? 429Gg 429Gg 429Gg 429Gg+7706? 429Gg 429Gg 429Gg 429Gg",
+    "429Gg 429Gg 429Gg+7645? 429Gg+2317Ww+3497Ww 429Gg+2318Ww 429Gg+2318Ww+3497Ww 429Gg*C 429Gg+2526Ww 429Gg 429Gg 429Gg 429Gg 429Gg+7706? 429Gg 429Gg 429Gg 429Gg+7706? 429Gg 429Gg 429Gg 429Gg",
     "429Gg 429Gg 429Gg+7652? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7653? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646?+7706? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646?+7706? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646?",
     "429Gg 429Gg+2526Ww 429Gg 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
     "429Gg+7646? 429Gg+7646? 429Gg+7651? 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww 101Ww",
