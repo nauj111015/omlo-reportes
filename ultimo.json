@@ -1,6 +1,6 @@
 {
- "enviado": "2026-12-15T22:39:24.444Z",
- "motivo": "auto: 7 errores nuevos",
+ "enviado": "2026-12-15T22:44:24.459Z",
+ "motivo": "auto: 8 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 68,
@@ -15,6 +15,7 @@
    "ops": {
     "6": 1,
     "16": 1,
+    "17": 1,
     "18": 2,
     "25": 1,
     "31": 1,
@@ -32,9 +33,10 @@
   },
   "erroresMapa": {
    "parseErrors": 1,
-   "rechazados": 8,
+   "rechazados": 9,
    "porOpcode": {
     "16": 1,
+    "17": 1,
     "18": 2,
     "25": 1,
     "31": 1,
@@ -53,6 +55,18 @@
       "16@57"
      ],
      "ini": "6a 83 7f ac 7c 08 61 00 00 00 2f 5d"
+    },
+    "17": {
+     "at": 77,
+     "len": 78,
+     "hex": "00 07 00 45 6c 67 68 6f 61 74 64 02 80 00 00 5f 5f 72 00 00 00 00 00 fc 00 00 00 fc 01 00 72 11 00 00 01 00 00 11 00 01 92 72 11 00 00 01 83 88 7f a9 7c 08 0b 00 8d 72 11 00 00 00 00",
+     "marca": 60,
+     "trail": [
+      "106@0",
+      "252@44",
+      "17@54"
+     ],
+     "ini": "6a 88 7f a9 7c 08 61 00 00 00 00 00"
     },
     "18": {
      "at": 83,
@@ -177,49 +191,6 @@
     }
    ],
    "ultimosAgregados": [
-    {
-     "h": "19:26:54",
-     "op": 107,
-     "x": 6,
-     "y": 5,
-     "z": 9,
-     "i": 1,
-     "id": 99,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "19:27:11",
-     "op": 107,
-     "x": 6,
-     "y": 5,
-     "z": 9,
-     "i": 1,
-     "id": 99,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "19:27:11",
-     "op": 107,
-     "x": 6,
-     "y": 5,
-     "z": 9,
-     "i": 1,
-     "id": 99,
-     "st": false,
-     "liq": false
-    },
-    {
-     "h": "19:31:54",
-     "x": -8,
-     "y": -1,
-     "z": 8,
-     "id": 97,
-     "ex": 0,
-     "st": false,
-     "liq": false
-    },
     {
      "h": "19:32:50",
      "x": -3,
@@ -379,6 +350,48 @@
      "ex": 0,
      "st": false,
      "liq": false
+    },
+    {
+     "h": "19:40:54",
+     "x": -1,
+     "y": -6,
+     "z": 8,
+     "id": 98,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "19:42:22",
+     "op": 107,
+     "x": -3,
+     "y": -6,
+     "z": 8,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "19:42:29",
+     "x": -3,
+     "y": -4,
+     "z": 8,
+     "id": 97,
+     "ex": 0,
+     "st": false,
+     "liq": false
+    },
+    {
+     "h": "19:43:53",
+     "op": 107,
+     "x": -2,
+     "y": -4,
+     "z": 8,
+     "i": 1,
+     "id": 99,
+     "st": false,
+     "liq": false
     }
    ],
    "tramasLanza": [],
@@ -393,7 +406,7 @@
    ]
   },
   "comida": {
-   "segundos": 405,
+   "segundos": 105,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -680,13 +693,13 @@
     "activo": true,
     "tecla": "F9",
     "umbral": 500,
-    "segundos": 405,
-    "pulsaciones": 11,
-    "fallos": 3,
+    "segundos": 105,
+    "pulsaciones": 16,
+    "fallos": 8,
     "nota": "esperando reintento",
-    "metodo": "casillero",
+    "metodo": "tecla",
     "casilleroEncontrado": true,
-    "textoFood": "06:45",
+    "textoFood": "01:45",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -1136,7 +1149,7 @@
    "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
    "mana": 26,
    "manaMax": 290,
-   "comida": 405,
+   "comida": 105,
    "manoVacia": false,
    "blankRune": false,
    "mochilaIds": [
@@ -1164,11 +1177,11 @@
     "101Ww 101Ww 101Ww 101Ww 101Ww+7645? 429Gg+2321Ww+3498Ww 10145? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7645?+2931 10145? 429Gg+7821? 10145? 429Gg+7645? 429Gg+7704? 429Gg+7704? 429Gg+7704? 429Gg+7704?",
     "101Ww 101Ww 101Ww 101Ww 101Ww+7645?+2931 429Gg+2320Ww 429Gg+7822? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+3501Ww 429Gg 429Gg+7823? 429Gg 429Gg+7645? 429Gg 429Gg 429Gg 429Gg",
     "101Ww 101Ww 101Ww 101Ww 101Ww+7645? 429Gg+2320Ww+3498Ww 10145? 429Gg 429Gg 429Gg+2853*C 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg",
-    "101Ww+7646? 101Ww+7646? 101Ww+7654? 101Ww+7646? 101Ww+7653?+2929 429Gg+7679? 429Gg+7687?+7697? 429Gg+7680? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg",
+    "101Ww+7646? 101Ww+7646? 101Ww+7654? 101Ww+7646? 101Ww+7653?+2929 429Gg+7679? 429Gg+7687?+7697? 429Gg+7680?*C 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg",
     "429Gg 429Gg+5372? 429Gg+7645? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+2853 429Gg 429Gg+7645? 429Gg 429Gg+7821? 429Gg 429Gg+7645? 429Gg+3501Ww 429Gg 429Gg 429Gg",
     "429Gg 429Gg 429Gg+7706?*C 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7708?+2929 429Gg+7645?+2931 10145? 429Gg+7823? 10145? 429Gg+7645? 429Gg+7708?+2929 429Gg 429Gg 429Gg",
-    "429Gg 429Gg 429Gg*C 429Gg+3504 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7645? 429Gg+2317Ww+3497Ww 429Gg+2318Ww 429Gg+2318Ww+3497Ww 429Gg+7645? 429Gg 429Gg 429Gg 429Gg",
-    "429Gg 429Gg 429Gg+7645? 429Gg+3504+3504 429Gg+7821? 429Gg 429Gg+7645? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7650? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7649? 429Gg 429Gg 429Gg 429Gg",
+    "429Gg 429Gg 429Gg 429Gg+3504 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7645? 429Gg+2317Ww+3497Ww 429Gg+2318Ww 429Gg+2318Ww+3497Ww 429Gg+7645? 429Gg 429Gg 429Gg 429Gg",
+    "429Gg 429Gg 429Gg 429Gg+3504+3504*C 429Gg+7821? 429Gg 429Gg+7645? 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7650? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7649? 429Gg 429Gg 429Gg 429Gg",
     "429Gg 429Gg 429Gg+7645?+2931 10145? 429Gg+7823? 10145? 429Gg+7645?+2931 429Gg 429Gg 429Gg 429Gg 429Gg 429Gg+7706? 429Gg 429Gg 429Gg 429Gg+7706? 429Gg 429Gg 429Gg 429Gg",
     "429Gg 429Gg 429Gg+7645? 429Gg+2317Ww+3497Ww 429Gg+2318Ww 429Gg+2318Ww+3497Ww 429Gg+7645? 429Gg+2526Ww 429Gg 429Gg 429Gg 429Gg 429Gg+7706? 429Gg 429Gg 429Gg 429Gg+7706? 429Gg 429Gg 429Gg 429Gg",
     "429Gg 429Gg 429Gg+7652? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7653? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646?+7706? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646?+7706? 429Gg+7646? 429Gg+7646? 429Gg+7646? 429Gg+7646?",
