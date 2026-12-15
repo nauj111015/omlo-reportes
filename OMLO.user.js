@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.65.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.66.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.65.0
+// @version      5.66.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -12026,7 +12026,7 @@ window.__omloNativeFollowDiagnostics = () => ({
       if(ids.size){
         let last=-1;now.forEach((id,i)=>{if(ids.has(id))last=i;});
         // Un cadáver (u otro objeto fijo) encima de la lanza impide recogerla: no cuenta hasta que desaparezca.
-        const covered=last>=0&&now.slice(last+1).some(id=>{let d=null;try{d=window.__omloTranslator?.getItemDefinition?.(id);}catch(_){}return d&&(d.isContainer||d.isUnmovable)&&!d.isPickupable;});
+        const covered=last>=0&&now.slice(last+1).some(id=>{let d=null;try{d=window.__omloTranslator?.getItemDefinition?.(id);}catch(_){}return d&&(d.isContainer||d.isUnmovable)&&!d.isPickupable&&!d.isLiquidPool&&!d.isSplash&&!d.isFluidContainer;});
         // Otro personaje (p. ej. mi druida) o una criatura encima de la lanza: no se puede arrastrar desde esa casilla; se espera a que se mueva.
         let occ=false;if(last>=0&&!covered){try{const tt=mt.getTileWorld(x,y,p.z);occ=!!(tt&&tt.creatures&&tt.creatures.length&&!(x===p.x&&y===p.y));}catch(_){}}
         if(last>=0){seen++;if(covered){cov++;st.spUnder.push({x,y,z:p.z});}if(occ)occN++;}
@@ -12096,7 +12096,9 @@ window.__omloNativeFollowDiagnostics = () => ({
       }else{
         const q=pickList[0],key=q.x+','+q.y;
         // Lanza justo bajo mis pies (no se puede arrastrar desde la casilla propia): me aparto un paso y la recojo desde la casilla vecina.
-        if(dist(q,p)===0&&(st.spFail||0)<3&&(st.spStep||0)<now&&!list.some(m=>dist(m,p)<=1)){
+        // 9.5: entrenando quieto el monstruo siempre está pegado; si la vida está sobre 50 % me aparto igual (vuelvo al sitio después).
+        let hpOk=true;try{const s0=window.gameClient?.player?.state;const h=Number(s0?.health),mh=Number(s0?.maxHealth||s0?.healthMax);if(h>0&&mh>0)hpOk=h/mh>=0.5;}catch(_){}
+        if(dist(q,p)===0&&(st.spFail||0)<3&&(st.spStep||0)<now&&(hpOk||!list.some(m=>dist(m,p)<=1))){
           const ex=window.__omloExplorer;let best=null;
           for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]]){
             const n={x:p.x+dx,y:p.y+dy,z:p.z};
@@ -12144,7 +12146,7 @@ window.__omloNativeFollowDiagnostics = () => ({
       }
     }
     // 1a) sin lanzas por recoger y sin monstruos cerca: volver al sitio donde se empezó a entrenar
-    if(st.spWalked&&safe&&!useful.length&&cfg.chase==='stand'&&st.spHome&&st.spHome.z===p.z&&dist(st.spHome,p)>0&&now-(st.spLastPickAt||0)>1500){
+    if(st.spWalked&&(safe||cfg.chase==='stand')&&!useful.length&&cfg.chase==='stand'&&st.spHome&&st.spHome.z===p.z&&dist(st.spHome,p)>0&&now-(st.spLastPickAt||0)>1500){
       if((st.spHomeTry=(st.spHomeTry||0)+1)<=5)return act(1000,'Volviendo a mi sitio de entrenamiento…',()=>input.click({x:st.spHome.x,y:st.spHome.y,z:st.spHome.z},{force:true}));
       st.spHome={x:p.x,y:p.y,z:p.z};st.spHomeTry=0;st.spWalked=false;
     }
