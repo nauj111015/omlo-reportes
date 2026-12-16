@@ -1,5 +1,5 @@
 {
- "enviado": "2026-12-16T03:27:04.474Z",
+ "enviado": "2026-12-16T03:32:09.468Z",
  "motivo": "auto: 22 errores nuevos",
  "resumen": {
   "version": "3.2.4",
@@ -738,10 +738,10 @@
     "tecla": "F9",
     "umbral": 500,
     "segundos": 0,
-    "pulsaciones": 249,
-    "fallos": 241,
+    "pulsaciones": 254,
+    "fallos": 246,
     "nota": "esperando reintento",
-    "metodo": "casillero",
+    "metodo": "tecla",
     "casilleroEncontrado": true,
     "textoFood": "00:00",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
@@ -771,27 +771,27 @@
   },
   "paneles": {
    "hunt": [
-    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR",
     "omlo-studio | Combate y entrenamiento",
     "omlo-food-cap-section | Límite de comida cargada [oculto]",
     "omlo-hkattack-card | Ataque con hotkey",
-    "omlo-loot-card | Loot (drop al cazar)"
+    "omlo-loot-card | Loot (drop al cazar)",
+    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR"
    ],
    "train": [
-    "omlo-ae-card | Auto Eat por teclaACTIVADOTecla Comer co",
     "omlo-percent-heal-section | Curación automática por porcentaje",
+    "omlo-ae-card | Auto Eat por teclaACTIVADOTecla Comer co",
     "? | Loaded routines: Panic Runner, magic lev",
     "omlo-auto-mana-fluid-section | Auto Mana Fluid [oculto]"
    ],
    "other": [
+    "omlo-magic-train-section | Entrenar magias",
+    "omlo-rune-maker-section | Auto Rune Maker",
     "omlo-train-card | Entrenar paladín · lanzas y piedrasENTRE",
+    "omlo-lowhp-card | Alarma de vida y mana baja",
+    "omlo-manarest-card | Descanso por mana baja",
     "omlo-pal-card | Cazar con paladínPALADÍN DESACTIVADOMant",
     "omlo-wake-card | Pantalla siempre encendidaPANTALLA ENCEN [oculto]",
     "? | Reload Bot [oculto]",
-    "omlo-magic-train-section | Entrenar magias",
-    "omlo-rune-maker-section | Auto Rune Maker",
-    "omlo-lowhp-card | Alarma de vida y mana baja",
-    "omlo-manarest-card | Descanso por mana baja",
     "? | Ataque automático [oculto]",
     "omlo-fishing-section | Pesca automática [oculto]",
     "? | Panic Runner Home: not set",
@@ -1137,7 +1137,7 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": false
+    "firstInHealTab": true
    }
   },
   "descansoMana": {
