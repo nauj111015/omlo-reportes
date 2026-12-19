@@ -1,5 +1,5 @@
 {
- "enviado": "2026-12-19T03:13:01.726Z",
+ "enviado": "2026-12-19T03:18:06.697Z",
  "motivo": "auto: 36 errores nuevos",
  "resumen": {
   "version": "3.2.5",
@@ -468,7 +468,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 1093,
+   "segundos": 1177,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -572,86 +572,19 @@
     "ultimosTirados": [],
     "alerta": "",
     "nota": "esperando",
-    "enMochila": [
-     {
-      "w": 0,
-      "s": 0,
-      "id": 3447,
-      "fp": "10h62qq:468"
-     },
-     {
-      "w": 0,
-      "s": 1,
-      "id": 3582,
-      "fp": "fppobo:220"
-     },
-     {
-      "w": 0,
-      "s": 2,
-      "id": 3577,
-      "fp": "qhktbc:394"
-     },
-     {
-      "w": 0,
-      "s": 3,
-      "id": 3723,
-      "fp": "1tclzyn:300"
-     },
-     {
-      "w": 0,
-      "s": 4,
-      "id": 3425,
-      "fp": "ho2xno:668"
-     },
-     {
-      "w": 0,
-      "s": 5,
-      "id": 3457,
-      "fp": "1vfnhuv:242"
-     },
-     {
-      "w": 0,
-      "s": 6,
-      "id": 3031,
-      "fp": "q0jvf4:408"
-     },
-     {
-      "w": 0,
-      "s": 7,
-      "id": 3446,
-      "fp": "risa1d:463"
-     },
-     {
-      "w": 0,
-      "s": 8,
-      "id": 3003,
-      "fp": "1u16wu9:505"
-     },
-     {
-      "w": 0,
-      "s": 9,
-      "id": 2870,
-      "fp": "1dq8hu:592"
-     },
-     {
-      "w": 0,
-      "s": 10,
-      "id": 3298,
-      "fp": "fe68us:138"
-     }
-    ]
+    "enMochila": []
    },
    "autoEatTecla": {
     "activo": false,
     "tecla": "F10",
     "umbral": 699,
-    "segundos": 1093,
+    "segundos": 1177,
     "pulsaciones": 0,
     "fallos": 0,
     "nota": "apagado",
     "metodo": null,
     "casilleroEncontrado": null,
-    "textoFood": "18:13",
+    "textoFood": "19:37",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -679,28 +612,28 @@
   },
   "paneles": {
    "hunt": [
+    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR",
     "omlo-studio | Combate y entrenamiento",
     "omlo-food-cap-section | Límite de comida cargada [oculto]",
     "omlo-hkattack-card | Ataque con hotkey",
-    "omlo-loot-card | Loot (drop al cazar)",
-    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR"
+    "omlo-loot-card | Loot (drop al cazar)"
    ],
    "train": [
-    "omlo-percent-heal-section | Curación automática por porcentaje",
     "omlo-ae-card | Auto Eat por teclaDESACTIVADOTecla Comer",
+    "omlo-percent-heal-section | Curación automática por porcentaje",
     "? | Loaded routines: Panic Runner, magic lev",
     "omlo-auto-mana-fluid-section | Auto Mana Fluid [oculto]"
    ],
    "other": [
-    "omlo-magic-train-section | Entrenar magias",
-    "omlo-rune-maker-section | Auto Rune Maker",
     "omlo-train-card | Entrenar paladín · lanzas y piedrasENTRE",
-    "omlo-lowhp-card | Alarma de vida y mana baja",
-    "omlo-manarest-card | Descanso por mana baja",
-    "omlo-antipres-card | Antipresencia (lo resuelve solo)",
     "omlo-pal-card | Cazar con paladínPALADÍN DESACTIVADOMant",
     "omlo-wake-card | Pantalla siempre encendidaPANTALLA ENCEN [oculto]",
     "? | Reload Bot [oculto]",
+    "omlo-magic-train-section | Entrenar magias",
+    "omlo-rune-maker-section | Auto Rune Maker",
+    "omlo-lowhp-card | Alarma de vida y mana baja",
+    "omlo-manarest-card | Descanso por mana baja",
+    "omlo-antipres-card | Antipresencia (lo resuelve solo)",
     "omlo-rec-card | Grabador de acciones (prueba)",
     "omlo-trip-card | Viaje a la ciudad (prueba)",
     "? | Ataque automático [oculto]",
@@ -916,7 +849,7 @@
   "curacion": {
    "version": "1.0.0",
    "enabled": true,
-   "status": "healthy-80.9%",
+   "status": "healthy-82.3%",
    "lastError": null,
    "casts": 7,
    "mobileAdapterEnabled": false,
@@ -930,16 +863,17 @@
    },
    "claves": {
     "state": {
-     "health": 288,
-     "maxHealth": 356,
-     "mana": 117,
-     "maxMana": 289,
+     "health": 292,
+     "maxHealth": 0,
+     "mana": 129,
+     "maxMana": 0,
      "level": 25,
      "magicLevel": 9,
      "experience": 225145,
      "capacity": 353
     },
     "player": {
+     "__openedContainers": [],
      "id": 6254
     },
     "noTrap": {
@@ -952,12 +886,12 @@
     }
    },
    "vitales": {
-    "hp": 288,
-    "maxHp": 356,
-    "mana": 117,
+    "hp": 292,
+    "maxHp": 355,
+    "mana": 129,
     "maxMana": 290,
-    "hpPercent": 80.89887640449437,
-    "manaPercent": 40.3448275862069,
+    "hpPercent": 82.25352112676056,
+    "manaPercent": 44.48275862068966,
     "fuenteMax": "barra de la pantalla"
    },
    "acciones": [
@@ -998,7 +932,7 @@
    "idsBarra": [
     "sidebar-manager-left=",
     "sidebar-manager-right=",
-    "skill-mana=117",
+    "skill-mana=129",
     "btn-managecontainers=",
     "bb-manage=",
     "omlo-heal-mana-0=",
@@ -1013,14 +947,14 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": true
+    "firstInHealTab": false
    }
   },
   "descansoMana": {
    "activo": true,
    "descansando": false,
-   "mana": 40.3448275862069,
-   "nota": "mana 40%: ok",
+   "mana": 44.48275862068966,
+   "nota": "mana 44%: ok",
    "descansos": 1,
    "bajo": 20,
    "retomar": 50
@@ -1044,7 +978,7 @@
     "capacidad": 0,
     "capAhora": 353
    },
-   "oroMochila": 61,
+   "oroMochila": 0,
    "venta": "dwarven shield\nbattle axe",
    "teclaRope": "",
    "teclaPala": "",
@@ -1069,8 +1003,8 @@
    "activa": true,
    "alarmaSonando": false,
    "silenciada": false,
-   "vida": 288,
-   "nota": "vida 288 (alarma ≤ 178)",
+   "vida": 292,
+   "nota": "vida 292 (alarma ≤ 178)",
    "alarmas": 0,
    "umbral": 50,
    "unidad": "%",
@@ -1095,26 +1029,14 @@
    "attempts": 0,
    "casts": 0,
    "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
-   "mana": 117,
+   "mana": 129,
    "manaMax": 290,
-   "comida": 1093,
+   "comida": 1177,
    "manoVacia": false,
    "blankRune": false,
-   "mochilaIds": [
-    3447,
-    3582,
-    3577,
-    3723,
-    3425,
-    3457,
-    3031,
-    3446,
-    3003,
-    2870,
-    3298
-   ],
+   "mochilaIds": [],
    "manoId": 3350,
-   "contenedores": 1,
+   "contenedores": 0,
    "chat": true,
    "tick": "function"
   },
