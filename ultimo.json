@@ -1,6 +1,6 @@
 {
- "enviado": "2026-12-23T01:33:01.673Z",
- "motivo": "auto: 14 errores nuevos",
+ "enviado": "2026-12-23T01:38:06.669Z",
+ "motivo": "auto: 21 errores nuevos",
  "resumen": {
   "version": "3.2.4",
   "ext": 70,
@@ -11,14 +11,14 @@
     "68:0": 2
    },
    "usadosAprendidos": 0,
-   "ok": 14,
+   "ok": 21,
    "ops": {
-    "7": 14,
-    "25": 14
+    "7": 21,
+    "25": 21
    },
-   "desconocidos": 14
+   "desconocidos": 21
   },
-  "mapLoads": 14,
+  "mapLoads": 21,
   "tiles": 1222,
   "posicion": {
    "x": 32681,
@@ -27,9 +27,9 @@
   },
   "erroresMapa": {
    "parseErrors": 0,
-   "rechazados": 14,
+   "rechazados": 21,
    "porOpcode": {
-    "25": 14
+    "25": 21
    },
    "muestrasRechazo": {
     "25": {
@@ -68,7 +68,7 @@
    "ultimos": []
   },
   "comida": {
-   "segundos": 221,
+   "segundos": 0,
    "intentos": 0,
    "confirmados": 0,
    "accion": "waiting-food-timer",
@@ -334,66 +334,78 @@
      {
       "w": 0,
       "s": 3,
-      "id": 3350,
-      "fp": "kc9681:248"
-     },
-     {
-      "w": 0,
-      "s": 4,
-      "id": 3375,
-      "fp": "2bt8ol:396"
-     },
-     {
-      "w": 0,
-      "s": 5,
       "id": 3447,
       "fp": "10h62qq:468"
      },
      {
       "w": 0,
+      "s": 4,
+      "id": 3447,
+      "fp": "10h62qq:468"
+     },
+     {
+      "w": 0,
+      "s": 5,
+      "id": 3350,
+      "fp": "kc9681:248"
+     },
+     {
+      "w": 0,
       "s": 6,
+      "id": 3375,
+      "fp": "2bt8ol:396"
+     },
+     {
+      "w": 0,
+      "s": 7,
+      "id": 3447,
+      "fp": "10h62qq:468"
+     },
+     {
+      "w": 0,
+      "s": 8,
       "id": 3582,
       "fp": "fn53t4:347"
      },
      {
       "w": 0,
-      "s": 7,
+      "s": 9,
       "id": 3577,
       "fp": "1bnqhh0:469"
      },
      {
       "w": 0,
-      "s": 8,
+      "s": 10,
       "id": 3723,
       "fp": "1tclzyn:300"
      },
      {
       "w": 0,
-      "s": 9,
+      "s": 11,
       "id": 3457,
       "fp": "1vfnhuv:242"
      },
      {
       "w": 0,
-      "s": 10,
+      "s": 12,
       "id": 3446,
       "fp": "risa1d:463"
      },
      {
       "w": 0,
-      "s": 11,
+      "s": 13,
       "id": 3003,
       "fp": "1u16wu9:505"
      },
      {
       "w": 0,
-      "s": 12,
+      "s": 14,
       "id": 2870,
       "fp": "1dq8hu:592"
      },
      {
       "w": 0,
-      "s": 13,
+      "s": 15,
       "id": 3298,
       "fp": "fe68us:138"
      }
@@ -403,13 +415,13 @@
     "activo": false,
     "tecla": "F9",
     "umbral": 500,
-    "segundos": 221,
+    "segundos": 0,
     "pulsaciones": 0,
     "fallos": 0,
     "nota": "apagado",
     "metodo": null,
     "casilleroEncontrado": null,
-    "textoFood": "03:41",
+    "textoFood": "00:00",
     "configAntigua": "{\"tickMs\":1000,\"eatCooldownMs\":2500,\"eatHotbarSlot\":4,\"enabled\":false}",
     "ultimosMensajes": []
    }
@@ -437,27 +449,27 @@
   },
   "paneles": {
    "hunt": [
+    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR",
     "omlo-studio | Combate y entrenamiento",
     "omlo-food-cap-section | Límite de comida cargada [oculto]",
     "omlo-hkattack-card | Ataque con hotkey",
-    "omlo-loot-card | Loot (drop al cazar)",
-    "omlo-ad-card | Auto Drop · tirar objetos al pisoAUTO DR"
+    "omlo-loot-card | Loot (drop al cazar)"
    ],
    "train": [
-    "omlo-percent-heal-section | Curación automática por porcentaje",
     "omlo-ae-card | Auto Eat por teclaDESACTIVADOTecla Comer",
+    "omlo-percent-heal-section | Curación automática por porcentaje",
     "? | Loaded routines: Panic Runner, magic lev",
     "omlo-auto-mana-fluid-section | Auto Mana Fluid [oculto]"
    ],
    "other": [
-    "omlo-magic-train-section | Entrenar magias",
-    "omlo-rune-maker-section | Auto Rune Maker",
     "omlo-train-card | Entrenar paladín · lanzas y piedrasENTRE",
-    "omlo-lowhp-card | Alarma de vida y mana baja",
-    "omlo-manarest-card | Descanso por mana baja",
     "omlo-pal-card | Cazar con paladínPALADÍN DESACTIVADOMant",
     "omlo-wake-card | Pantalla siempre encendidaPANTALLA ENCEN [oculto]",
     "? | Reload Bot [oculto]",
+    "omlo-magic-train-section | Entrenar magias",
+    "omlo-rune-maker-section | Auto Rune Maker",
+    "omlo-lowhp-card | Alarma de vida y mana baja",
+    "omlo-manarest-card | Descanso por mana baja",
     "? | Ataque automático [oculto]",
     "omlo-fishing-section | Pesca automática [oculto]",
     "? | Panic Runner Home: not set",
@@ -703,12 +715,12 @@
     "state": {
      "health": 355,
      "maxHealth": 355,
-     "mana": 274,
-     "maxMana": 289,
+     "mana": 190,
+     "maxMana": 288,
      "level": 25,
      "magicLevel": 10,
      "experience": 225485,
-     "capacity": 250
+     "capacity": 236
     },
     "player": {
      "id": 6254
@@ -725,10 +737,10 @@
    "vitales": {
     "hp": 355,
     "maxHp": 355,
-    "mana": 274,
+    "mana": 190,
     "maxMana": 290,
     "hpPercent": 100,
-    "manaPercent": 94.48275862068965,
+    "manaPercent": 65.51724137931035,
     "fuenteMax": "barra de la pantalla"
    },
    "acciones": [
@@ -769,7 +781,7 @@
    "idsBarra": [
     "sidebar-manager-left=",
     "sidebar-manager-right=",
-    "skill-mana=274",
+    "skill-mana=190",
     "btn-managecontainers=",
     "bb-manage=",
     "omlo-heal-mana-0=",
@@ -784,14 +796,14 @@
    "card": {
     "exists": true,
     "tab": "train",
-    "firstInHealTab": true
+    "firstInHealTab": false
    }
   },
   "descansoMana": {
    "activo": true,
    "descansando": false,
-   "mana": 93.44827586206897,
-   "nota": "mana 93%: ok",
+   "mana": 65.51724137931035,
+   "nota": "mana 66%: ok",
    "descansos": 1,
    "bajo": 20,
    "retomar": 50
@@ -826,12 +838,14 @@
    "attempts": 0,
    "casts": 0,
    "listo": "Detenido: la mano derecha (slot 5) debe estar vacía; guarda el arma/lanzas.",
-   "mana": 274,
+   "mana": 190,
    "manaMax": 290,
-   "comida": 221,
+   "comida": 0,
    "manoVacia": false,
    "blankRune": false,
    "mochilaIds": [
+    3447,
+    3447,
     3447,
     3447,
     3447,
