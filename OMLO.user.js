@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.72.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.73.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.72.0
+// @version      5.73.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3570,7 +3570,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.72.0 prueba</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.73.0 prueba</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -14415,21 +14415,30 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     if (cfg.stack === false) return false;
     const now = Date.now();
     if (now < (st.stackNext || 0) || now < st.busyUntil || input.busy?.()) return false;
+    // 9.9.3: solo se juntan pilas DENTRO de las mochilas (nunca se arrastra al espacio de munición: eso lo hace «Flechas automáticas").
     const byId = new Map();
     for (const x of (sc.allStack || sc.all)) if (x.count < 100) { const a = byId.get(x.id) || []; a.push(x); byId.set(x.id, a); }
     for (const [id, list] of byId) {
-      const intoAmmo = sc.ammoNow && sc.wantId === id && sc.count < 100;
-      if (list.length < (intoAmmo ? 1 : 2)) continue;
+      if (list.length < 2) continue;
       list.sort((a, b) => a.count - b.count);
-      const src0 = list[0];
-      const dst = intoAmmo ? input.equipEl(sc.slot) : (() => { const big = list[list.length - 1]; return big === src0 ? null : input.slotEl(big.windowId, big.slot); })();
-      const src = input.slotEl(src0.windowId, src0.slot);
-      if (!src || !dst) continue;
-      const before = (sc.allStack || sc.all).filter(x => x.id === id).length, ammoBefore = sc.count;
-      st.stackNext = now + 2500; st.busyUntil = now + 1200;
+      const src0 = list[0], big = list[list.length - 1];
+      if (src0 === big) continue;
+      const before = list.length;
+      st.stackNext = now + 2500; st.busyUntil = now + 1500;
       st.note = 'juntando pilas del ítem ' + id + ' (' + list.length + ' de menos de 100)…';
-      try { await input.run(() => input.drag(src, dst, { ctrl: true })); } catch (_) {}
-      setTimeout(() => { try { const a = scan(); const after = a ? (a.allStack || a.all).filter(x => x.id === id).length : before; if (after < before || (a && a.count > ammoBefore)) { st.stacked = (st.stacked || 0) + 1; st.stackFails = 0; } else if (++st.stackFails >= 3) st.stackNext = Date.now() + 60000; } catch (_) {} }, 1100);
+      try {
+        await input.run(async () => {
+          // se vuelve a leer la mochila JUSTO antes de arrastrar: si la casilla ya no tiene ese ítem (la mochila se reordenó), no se arrastra
+          const fresh = scan(); const all = fresh ? (fresh.allStack || []) : [];
+          const s1 = all.find(x => x.windowId === src0.windowId && x.slot === src0.slot);
+          const d1 = all.find(x => x.windowId === big.windowId && x.slot === big.slot);
+          if (!s1 || !d1 || s1.id !== id || d1.id !== id || d1.count >= 100) { st.note = 'la mochila cambió: no arrastro'; return false; }
+          const src = input.slotEl(s1.windowId, s1.slot), dst = input.slotEl(d1.windowId, d1.slot);
+          if (!src || !dst || src === dst) return false;
+          return input.drag(src, dst, { ctrl: true });
+        });
+      } catch (_) {}
+      setTimeout(() => { try { const a = scan(); const after = a ? (a.allStack || []).filter(x => x.id === id && x.count < 100).length : before; if (after < before) { st.stacked = (st.stacked || 0) + 1; st.stackFails = 0; } else if (++st.stackFails >= 3) st.stackNext = Date.now() + 60000; } catch (_) {} }, 1200);
       return true;
     }
     return false;
@@ -14462,7 +14471,16 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     if (!src || !dest) { st.note = 'no encuentro la mochila o el espacio de flechas (abre la mochila)'; st.next = now + 2000; return; }
     st.next = now + 2000; st.busyUntil = now + 1200; st.last = 'arrastre';
     st.note = 'equipando flechas desde la mochila…';
-    try { await input.run(() => input.drag(src, dest, { ctrl: true })); } catch (_) {}
+    try {
+      await input.run(async () => {
+        // 9.9.3: se confirma JUSTO antes de arrastrar que en esa casilla sigue la misma munición (si la mochila se reordenó, no se arrastra)
+        const fresh = scan(); const now0 = fresh ? fresh.all.find(x => x.windowId === s0.windowId && x.slot === s0.slot) : null;
+        if (!now0 || now0.id !== s0.id) { st.note = 'la mochila cambió: reintento'; return false; }
+        const src1 = input.slotEl(now0.windowId, now0.slot), dest1 = input.equipEl(sc.slot);
+        if (!src1 || !dest1) return false;
+        return input.drag(src1, dest1, { ctrl: true });
+      });
+    } catch (_) {}
     setTimeout(() => { try { const a = scan(); if (a && a.count > before) { st.equips++; st.fails = 0; st.note = 'repuso flechas: ' + a.count; } else { st.fails++; st.note = 'no pude equipar (intento ' + st.fails + ')'; if (st.fails >= 3) st.next = Date.now() + 30000; } } catch (_) {} }, 1300);
   }
   setInterval(() => { try { tick(); } catch (_) {} try { render(); } catch (_) {} }, 700);
@@ -15506,45 +15524,45 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   setInterval(() => { try { ensure(); } catch (_) {} }, 1500);
 })();
 
-// OMLO 9.9.2 — VISTA CLÁSICA (prueba): todos los ajustes en cuadros, en una sola vista, como los bots antiguos.
-// No duplica funciones: cada control maneja el control original de las pestañas (mismo ajuste, mismo guardado).
+// OMLO 9.9.3 — VISTA CLÁSICA (prueba): ventana propia, gris y compacta, como los bots antiguos.
+// Va en un Shadow DOM: el estilo del panel no la toca. No duplica funciones: cada control maneja el original de las pestañas.
 (() => {
   'use strict';
   if (window.__omloClassic) return; window.__omloClassic = true;
-  const KEY = 'omlo.classicView.v1';
+  const KEY = 'omlo.classicView.v2', POS = 'omlo.classicPos.v1';
   const $ = id => document.getElementById(id);
   const S = [
     ['Curación', [
       { t: 'auto', id: 'omlo-percent-heal-enabled', l: 'Curación activa' },
-      { t: 'row', l: 'Leve', items: [{ t: 'txt', id: 'omlo-heal-threshold-0', l: 'Vida %', w: 46 }, { t: 'sel', id: 'omlo-heal-mode-0', l: '' }, { t: 'txt', id: 'omlo-heal-action-0', l: '', w: 74 }, { t: 'txt', id: 'omlo-heal-mana-0', l: 'MP', w: 44 }] },
-      { t: 'row', l: 'Fuerte', items: [{ t: 'txt', id: 'omlo-heal-threshold-1', l: 'Vida %', w: 46 }, { t: 'sel', id: 'omlo-heal-mode-1', l: '' }, { t: 'txt', id: 'omlo-heal-action-1', l: '', w: 74 }, { t: 'txt', id: 'omlo-heal-mana-1', l: 'MP', w: 44 }] },
-      { t: 'row', l: '', items: [{ t: 'auto', id: 'omlo-fluid-enabled', l: 'Mana Fluid ≤' }, { t: 'txt', id: 'omlo-fluid-pct', l: '', w: 40 }, { t: 'txt', id: 'omlo-fluid-key', l: '% tecla', w: 44 }] },
+      { t: 'row', l: 'Leve', items: [{ t: 'txt', id: 'omlo-heal-threshold-0', l: 'Vida %', w: 34 }, { t: 'sel', id: 'omlo-heal-mode-0' }, { t: 'txt', id: 'omlo-heal-action-0', w: 62 }, { t: 'txt', id: 'omlo-heal-mana-0', l: 'MP', w: 34 }] },
+      { t: 'row', l: 'Fuerte', items: [{ t: 'txt', id: 'omlo-heal-threshold-1', l: 'Vida %', w: 34 }, { t: 'sel', id: 'omlo-heal-mode-1' }, { t: 'txt', id: 'omlo-heal-action-1', w: 62 }, { t: 'txt', id: 'omlo-heal-mana-1', l: 'MP', w: 34 }] },
+      { t: 'row', l: '', items: [{ t: 'auto', id: 'omlo-fluid-enabled', l: 'Mana Fluid ≤' }, { t: 'txt', id: 'omlo-fluid-pct', w: 36 }, { t: 'txt', id: 'omlo-fluid-key', l: '% tecla', w: 40 }] },
     ]],
     ['Hotkeys', [
       { t: 'grid', items: [
-        { t: 'txt', id: 'omc-key', l: 'Atacar', w: 48 }, { t: 'txt', id: 'omc-lootkey', l: 'Loot', w: 48 }, { t: 'txt', id: 'omlo-ae-key', l: 'Comer', w: 48 },
-        { t: 'txt', id: 'omlo-trip-kr', l: 'Rope', w: 48 }, { t: 'txt', id: 'omlo-trip-ks', l: 'Pala', w: 48 }, { t: 'txt', id: 'omlo-arr-key', l: 'Flechas', w: 48 },
-        { t: 'txt', id: 'omlo-pal-ck', l: 'Hechizo cerca', w: 44 }, { t: 'txt', id: 'omlo-pal-fk', l: 'Hechizo lejos', w: 44 }, { t: 'txt', id: 'omlo-ae-th', l: 'Comer bajo (s)', w: 50 } ] },
+        { t: 'txt', id: 'omc-key', l: 'Atacar', w: 44 }, { t: 'txt', id: 'omc-lootkey', l: 'Loot', w: 44 }, { t: 'txt', id: 'omlo-ae-key', l: 'Comer', w: 44 },
+        { t: 'txt', id: 'omlo-trip-kr', l: 'Rope', w: 44 }, { t: 'txt', id: 'omlo-trip-ks', l: 'Pala', w: 44 }, { t: 'txt', id: 'omlo-arr-key', l: 'Flechas', w: 44 },
+        { t: 'txt', id: 'omlo-pal-ck', l: 'Hechizo cerca', w: 40 }, { t: 'txt', id: 'omlo-pal-fk', l: 'Hechizo lejos', w: 40 }, { t: 'txt', id: 'omlo-ae-th', l: 'Comer bajo (s)', w: 46 } ] },
     ]],
     ['Explorar y cazar', [
       { t: 'row', l: '', items: [{ t: 'btn', id: 'om-play', live: true }, { t: 'btn', id: 'om-stop', l: '■ Detener' }, { t: 'btn', id: 'om-reset', l: '↺ Reiniciar' }] },
       { t: 'grid', items: [
         { t: 'sel', id: 'om-end-mode', l: 'Al terminar' }, { t: 'sel', id: 'om-speed', l: 'Velocidad' },
         { t: 'auto', id: 'omc-attack', l: 'Atacar monstruos' }, { t: 'auto', id: 'om-avoid-rare', l: 'Evitar casillas raras' },
-        { t: 'auto', id: 'omlo-pal-sw', l: 'Cazar con paladín' }, { t: 'txt', id: 'omlo-pal-keep', l: 'Distancia', w: 36 },
-        { t: 'auto', id: 'omlo-pal-ap', l: 'Acercarse al monstruo' }, { t: 'txt', id: 'omlo-pal-fl', l: 'Huir si vida <', w: 40 },
-        { t: 'txt', id: 'omlo-pal-ms', l: 'Retroceder máx.', w: 36 } ] },
+        { t: 'auto', id: 'omlo-pal-sw', l: 'Cazar con paladín' }, { t: 'txt', id: 'omlo-pal-keep', l: 'Distancia', w: 34 },
+        { t: 'auto', id: 'omlo-pal-ap', l: 'Acercarse al monstruo' }, { t: 'txt', id: 'omlo-pal-fl', l: 'Huir si vida <', w: 38 },
+        { t: 'txt', id: 'omlo-pal-ms', l: 'Retroceder máx.', w: 34 } ] },
     ]],
     ['Loot y mochila', [
       { t: 'grid', items: [
         { t: 'auto', id: 'omc-loot', l: 'Lootear cadáveres' }, { t: 'auto', id: 'omc-walk', l: 'Caminar al cuerpo' },
         { t: 'auto', id: 'omlo-ad-sw', l: 'Auto Drop' }, { t: 'auto', id: 'omlo-ec-sw', l: 'Comer del cuerpo' },
         { t: 'auto', id: 'omlo-ae-sw', l: 'Auto Eat por tecla' }, { t: 'auto', id: 'omlo-arr-stack', l: 'Juntar pilas' },
-        { t: 'auto', id: 'omlo-arr-sw', l: 'Flechas automáticas' }, { t: 'txt', id: 'omlo-arr-at', l: 'Reponer ≤', w: 36 } ] },
+        { t: 'auto', id: 'omlo-arr-sw', l: 'Flechas automáticas' }, { t: 'txt', id: 'omlo-arr-at', l: 'Reponer ≤', w: 34 } ] },
     ]],
     ['Viaje a la ciudad', [
       { t: 'row', l: '', items: [{ t: 'btn', id: 'omlo-trip-ri', l: 'Grabar ida' }, { t: 'btn', id: 'omlo-trip-rv', l: 'Grabar vuelta' }, { t: 'btn', id: 'omlo-trip-mn', l: 'Marcar NPC' }, { t: 'btn', id: 'omlo-trip-mb', l: 'Marcar banco' }, { t: 'btn', id: 'omlo-trip-st', l: 'Parar' }] },
-      { t: 'grid', items: [{ t: 'auto', id: 'omlo-trip-auto', l: 'Viaje automático' }, { t: 'txt', id: 'omlo-trip-ao', l: 'Oro ≥', w: 80 }, { t: 'txt', id: 'omlo-trip-ac', l: 'Cap ≤', w: 56 }] },
+      { t: 'grid', items: [{ t: 'auto', id: 'omlo-trip-auto', l: 'Viaje automático' }, { t: 'txt', id: 'omlo-trip-ao', l: 'Oro ≥', w: 76 }, { t: 'txt', id: 'omlo-trip-ac', l: 'Cap ≤', w: 52 }] },
       { t: 'row', l: '', items: [{ t: 'btn', id: 'omlo-trip-gi', l: 'Ir a la ciudad' }, { t: 'btn', id: 'omlo-trip-gv', l: 'Volver a la cueva' }] },
     ]],
     ['Training', [
@@ -15552,113 +15570,148 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     ]],
     ['Protección y extras', [
       { t: 'grid', items: [
-        { t: 'auto', id: 'omlo-lh-on', l: 'Alarma de vida ≤' }, { t: 'txt', id: 'omlo-lh-low', l: '', w: 40 },
-        { t: 'auto', id: 'omlo-mr-on', l: 'Descanso por mana <' }, { t: 'txt', id: 'omlo-mr-low', l: '', w: 40 },
+        { t: 'auto', id: 'omlo-lh-on', l: 'Alarma de vida ≤' }, { t: 'txt', id: 'omlo-lh-low', w: 38 },
+        { t: 'auto', id: 'omlo-mr-on', l: 'Descanso por mana <' }, { t: 'txt', id: 'omlo-mr-low', w: 38 },
         { t: 'auto', id: 'omlo-ap-on', l: 'Antipresencia' }, { t: 'auto', id: 'omlo-wake-sw', l: 'Pantalla encendida' } ] },
     ]],
   ];
-  const isOnText = t => !/DESACTIV|APAGAD|\bOFF\b|DETENID/i.test(t) && /ACTIV|ENCEND|\bON\b|SÍ\b/i.test(t);
-  let built = null;
-  function mk(tag, css, txt) { const e = document.createElement(tag); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; }
-  function legend(t) { const l = mk('legend', '', t); for (const [k, v] of [['padding', '0 6px'], ['font-weight', '700'], ['font-size', '13px'], ['color', '#f0c96a'], ['background', 'none'], ['border', '0']]) l.style.setProperty(k, v, 'important'); return l; }
-  function plainBtn(b) { for (const [k, v] of [['width', 'auto'], ['flex', '1 1 auto'], ['min-height', '32px'], ['padding', '4px 10px'], ['font-size', '12px']]) b.style.setProperty(k, v, 'important'); return b; }
+  const CSS = `
+:host{all:initial}
+*{box-sizing:border-box}
+.win{position:fixed;z-index:2147483000;background:#d4d0c8;color:#111;font:12px Tahoma,Verdana,"Segoe UI",sans-serif;border:2px outset #f4f1ea;box-shadow:0 6px 24px #000a;display:flex;flex-direction:column;max-height:94vh}
+.tb{height:28px;flex:0 0 auto;background:linear-gradient(90deg,#0a246a,#3a6ea5);color:#fff;display:flex;align-items:center;gap:6px;padding:0 4px 0 8px;cursor:move;user-select:none;touch-action:none}
+.tb b{white-space:nowrap}
+.st{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#0a246a;border:1px solid #ffffff88;border-radius:3px;padding:1px 6px}
+.tbb{height:20px;min-width:22px;padding:0 5px;border:2px outset #f4f1ea;background:#d4d0c8;color:#111;font:bold 11px Tahoma,sans-serif;cursor:pointer;flex:0 0 auto}
+.body{overflow:auto;padding:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:8px}
+fieldset{border:2px groove #f4f1ea;margin:0;padding:4px 8px 8px;min-width:0;display:flex;flex-direction:column;gap:5px}
+legend{padding:0 4px;color:#111}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.row>.rl{min-width:36px}
+.row select{max-width:78px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:5px 10px;align-items:center}
+label{display:flex;align-items:center;gap:5px;min-width:0}
+input[type=text]{height:22px;border:2px inset #e8e6e0;background:#fff;color:#111;font:12px Tahoma,sans-serif;padding:0 3px;min-width:0}
+select{height:22px;border:2px inset #e8e6e0;background:#fff;color:#111;font:12px Tahoma,sans-serif;max-width:130px}
+input[type=checkbox]{width:14px;height:14px;margin:0;flex:0 0 auto}
+button.b{min-height:24px;padding:1px 9px;border:2px outset #f4f1ea;background:#d6d3ce;color:#111;font:12px Tahoma,sans-serif;cursor:pointer}
+button.b:active{border-style:inset}
+.dim{opacity:.45}
+.log{background:#fff;border:2px inset #e8e6e0;min-height:52px;padding:4px 6px;font:12px "Courier New",monospace;line-height:1.4;white-space:pre-line}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.on{background:#2e8b3e!important;color:#fff!important;font-weight:bold}
+.win.min .body{display:none}
+@media (max-width:560px){.grid{grid-template-columns:1fr}.g{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}`;
+  const isOnText = t => !/DESACTIV|APAGAD|\bOFF\b|DETENID/i.test(t) && /ACTIV|ENCEND|\bON\b/i.test(t);
+  let host = null, root = null, win = null;
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   function control(it) {
-    const wrap = mk('label', 'display:flex;align-items:center;gap:5px;min-width:0;font-size:12px');
-    if (it.t === 'btn') {
-      const b = plainBtn(mk('button', '', it.l || '…'));
-      b.type = 'button'; b.onclick = () => { try { $(it.id)?.click(); } catch (_) {} };
-      b.dataset.src = it.id; b.dataset.kind = 'btn'; if (it.live) b.dataset.live = '1';
-      return b;
-    }
+    if (it.t === 'btn') { const b = mk('button', 'b', it.l || '…'); b.type = 'button'; b.onclick = () => { try { $(it.id)?.click(); } catch (_) {} }; b.dataset.src = it.id; b.dataset.kind = 'btn'; if (it.live) b.dataset.live = '1'; return b; }
+    const w = mk('label');
     if (it.t === 'auto') {
-      const c = mk('input'); c.type = 'checkbox'; c.style.cssText = 'width:16px;height:16px;margin:0;flex:0 0 auto';
-      c.dataset.src = it.id; c.dataset.kind = 'auto';
-      c.onchange = () => { const o = $(it.id); if (!o) return; if (o.tagName === 'INPUT') { if (o.checked !== c.checked) o.click(); } else { const on = isOnText(o.textContent || ''); if (on !== c.checked) o.click(); } };
-      wrap.append(c, mk('span', 'overflow:hidden;text-overflow:ellipsis', it.l));
-      return wrap;
+      const c = mk('input'); c.type = 'checkbox'; c.dataset.src = it.id; c.dataset.kind = 'auto';
+      c.onchange = () => { const o = $(it.id); if (!o) return; if (o.tagName === 'INPUT') { if (o.checked !== c.checked) o.click(); } else if (isOnText(o.textContent || '') !== c.checked) o.click(); };
+      w.append(c, mk('span', '', it.l)); return w;
     }
-    if (it.l) wrap.append(mk('span', 'white-space:nowrap', it.l));
+    if (it.l) w.append(mk('span', '', it.l));
     let f;
-    if (it.t === 'sel') { f = mk('select', 'min-width:0;max-width:100%;flex:1 1 90px'); }
-    else { f = mk('input', ''); f.type = 'text'; for (const [k, v] of [['width', (it.w || 60) + 'px'], ['min-width', '0'], ['flex', '0 0 auto'], ['padding', '0 4px'], ['text-align', 'center']]) f.style.setProperty(k, v, 'important'); }
+    if (it.t === 'sel') f = mk('select'); else { f = mk('input'); f.type = 'text'; f.style.width = (it.w || 56) + 'px'; }
     f.dataset.src = it.id; f.dataset.kind = it.t;
     f.onchange = () => { const o = $(it.id); if (!o) return; o.value = f.value; o.dispatchEvent(new Event('input', { bubbles: true })); o.dispatchEvent(new Event('change', { bubbles: true })); };
-    wrap.append(f);
-    return wrap;
+    w.append(f); return w;
   }
-  function build(panel) {
-    const box = mk('div', 'display:none;font-size:12px;padding:2px 0;margin:0 0 8px');
-    box.id = 'omlo-classic';
-    const grid = mk('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px');
+  function build() {
+    host = document.createElement('div'); host.id = 'omlo-classic-host';
+    root = host.attachShadow({ mode: 'open' });
+    const st = mk('style'); st.textContent = CSS; root.append(st);
+    win = mk('div', 'win');
+    const tb = mk('div', 'tb');
+    const ver = (document.querySelector('#minibia-bot-panel .mb-titlebar span[style*="font-size"]')?.textContent || '').trim();
+    tb.append(mk('b', '', 'OMLO BOT 2.0 ' + ver));
+    const stx = mk('span', 'st', '…'); stx.id = 'st'; tb.append(stx);
+    const bMin = mk('button', 'tbb', '–'); bMin.type = 'button'; bMin.title = 'Minimizar'; bMin.setAttribute('aria-label', 'Minimizar');
+    const bTabs = mk('button', 'tbb', 'Pestañas'); bTabs.type = 'button'; bTabs.title = 'Volver a la vista con pestañas';
+    bMin.onclick = e => { e.stopPropagation(); win.classList.toggle('min'); bMin.textContent = win.classList.contains('min') ? '+' : '–'; place(); };
+    bTabs.onclick = e => { e.stopPropagation(); setClassic(false); };
+    tb.append(bMin, bTabs);
+    const body = mk('div', 'body'), grid = mk('div', 'grid');
     for (const [title, rows] of S) {
-      const fs = mk('fieldset', 'border:1px solid rgba(190,201,214,.45);border-radius:8px;margin:0;padding:4px 8px 8px;min-width:0;display:flex;flex-direction:column;gap:6px');
-      fs.append(legend(title));
+      const fs = mk('fieldset'); fs.append(mk('legend', '', title));
       for (const r of rows) {
-        if (r.t === 'row') { const d = mk('div', 'display:flex;flex-wrap:wrap;align-items:center;gap:6px'); if (r.l) d.append(mk('span', 'min-width:44px;font-weight:700;color:#f0c96a', r.l)); for (const it of r.items) d.append(control(it)); fs.append(d); }
-        else if (r.t === 'grid') { const d = mk('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 10px;align-items:center'); for (const it of r.items) d.append(control(it)); fs.append(d); }
+        if (r.t === 'row') { const d = mk('div', 'row'); if (r.l) d.append(mk('span', 'rl', r.l)); for (const it of r.items) d.append(control(it)); fs.append(d); }
+        else if (r.t === 'grid') { const d = mk('div', 'g'); for (const it of r.items) d.append(control(it)); fs.append(d); }
         else fs.append(control(r));
       }
       grid.append(fs);
     }
-    const est = mk('fieldset', 'border:1px solid rgba(190,201,214,.45);border-radius:8px;margin:8px 0 0;padding:4px 8px 8px');
-    est.append(legend('Estado'));
-    const log = mk('div', 'background:rgba(0,0,0,.35);border:1px solid rgba(190,201,214,.3);border-radius:6px;min-height:54px;padding:6px;font:12px ui-monospace,Menlo,Consolas,monospace;line-height:1.45;white-space:pre-line');
-    log.id = 'omlo-classic-log';
-    const bar = mk('div', 'display:flex;flex-wrap:wrap;gap:6px;margin-top:6px');
-    bar.append(control({ t: 'btn', id: 'omlo-master-btn', live: true }), control({ t: 'btn', id: 'omlo-report-btn', l: 'Reporte' }));
-    const back = plainBtn(mk('button', '', 'Vista con pestañas'));
-    back.type = 'button'; back.onclick = () => setClassic(false);
-    bar.append(back);
-    est.append(log, bar);
-    box.append(grid, est);
-    const tabs = panel.querySelector('#omlo-tabbed-interface');
-    (tabs?.parentElement || panel).insertBefore(box, tabs || null);
-    return box;
+    const est = mk('fieldset'); est.append(mk('legend', '', 'Estado'));
+    const log = mk('div', 'log'); log.id = 'log';
+    const bar = mk('div', 'bar');
+    const master = control({ t: 'btn', id: 'omlo-master-btn', live: true }); master.id = 'master';
+    bar.append(master, control({ t: 'btn', id: 'omlo-report-btn', l: 'Reporte' }));
+    est.append(log, bar); grid.append(est);
+    body.append(grid); win.append(tb, body); root.append(win);
+    document.body.append(host);
+    // arrastrar por la barra de título
+    let drag = null;
+    tb.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = win.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top }; tb.setPointerCapture(e.pointerId); });
+    tb.addEventListener('pointermove', e => { if (!drag) return; win.style.left = Math.max(0, Math.min(innerWidth - 60, e.clientX - drag.dx)) + 'px'; win.style.top = Math.max(0, Math.min(innerHeight - 28, e.clientY - drag.dy)) + 'px'; });
+    tb.addEventListener('pointerup', () => { if (!drag) return; drag = null; try { localStorage.setItem(POS, JSON.stringify({ l: win.style.left, t: win.style.top })); } catch (_) {} });
+    place(true);
+  }
+  function place(first) {
+    const narrow = innerWidth < 600;
+    win.style.width = win.classList.contains('min') ? 'min(380px,96vw)' : (narrow ? '96vw' : 'min(1080px,94vw)');
+    if (first) {
+      let p = null; try { p = JSON.parse(localStorage.getItem(POS) || 'null'); } catch (_) {}
+      win.style.left = p?.l || (narrow ? '2vw' : '8px'); win.style.top = p?.t || '8px';
+    }
   }
   function setClassic(on) {
     try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (_) {}
-    const panel = $('minibia-bot-panel'), tabs = panel?.querySelector('#omlo-tabbed-interface');
-    if (built) built.style.display = on ? 'block' : 'none';
-    if (tabs) tabs.style.display = on ? 'none' : '';
-    const t = $('omlo-classic-toggle'); if (t) t.textContent = on ? '▤' : '▦';
+    if (on && !host) build();
+    if (host) host.style.display = on ? '' : 'none';
+    const panel = $('minibia-bot-panel'); if (panel) panel.style.visibility = on ? 'hidden' : '';
   }
   function sync() {
-    if (!built || built.style.display === 'none') return;
-    for (const el of built.querySelectorAll('[data-src]')) {
+    if (!host || host.style.display === 'none') return;
+    for (const el of root.querySelectorAll('[data-src]')) {
       const o = $(el.dataset.src);
-      const row = el.closest('label') || el;
-      row.style.opacity = o ? '' : '.45';
-      if (!o) continue;
-      if (document.activeElement === el) continue;
+      (el.closest('label') || el).classList.toggle('dim', !o);
+      if (!o || root.activeElement === el) continue;
       const k = el.dataset.kind;
-      if (k === 'btn') { if (el.dataset.live) { const t = (o.textContent || '').trim().slice(0, 28); if (el.textContent !== t) el.textContent = t || '…'; } }
+      if (k === 'btn') { if (el.dataset.live) { const t = (o.textContent || '').trim().slice(0, 30) || '…'; if (el.textContent !== t) el.textContent = t; if (el.id === 'master') el.classList.toggle('on', /TODO ON/i.test(t)); } }
       else if (k === 'auto') { const on = o.tagName === 'INPUT' ? !!o.checked : isOnText(o.textContent || ''); if (el.checked !== on) el.checked = on; }
-      else if (k === 'sel') {
-        if (el.options.length !== o.options.length) { el.innerHTML = ''; for (const op of o.options) el.append(new Option(op.text, op.value)); }
-        if (el.value !== o.value) el.value = o.value;
-      } else if (el.value !== String(o.value ?? '')) el.value = String(o.value ?? '');
+      else if (k === 'sel') { if (el.options.length !== o.options.length) { el.innerHTML = ''; for (const op of o.options) el.append(new Option(op.text, op.value)); } if (el.value !== o.value) el.value = o.value; }
+      else if (el.value !== String(o.value ?? '')) el.value = String(o.value ?? '');
     }
-    const log = $('omlo-classic-log');
+    const line = window.__omloStatusLine?.() || '';
+    const stx = root.getElementById('st'); if (stx && stx.textContent !== ('● ' + line)) { stx.textContent = '● ' + (line || 'listo'); stx.title = line; }
+    const log = root.getElementById('log');
     if (log) {
-      const lines = [window.__omloStatusLine?.() || ''];
-      const msg = ($('om-message')?.textContent || '').trim(); if (msg && msg !== lines[0]) lines.push(msg);
+      const lines = [line];
+      const msg = ($('om-message')?.textContent || '').trim(); if (msg && msg !== line) lines.push(msg);
       try { const tr = window.__omloTrip?.status?.(); if (tr?.viajando || tr?.grabando) lines.push('Viaje: ' + tr.nota); } catch (_) {}
-      try { const h = $('omlo-percent-heal-status')?.textContent?.trim(); if (h) lines.push('Curación: ' + h.slice(0, 80)); } catch (_) {}
+      try { const h = $('omlo-percent-heal-status')?.textContent?.trim(); if (h) lines.push('Curación: ' + h.slice(0, 90)); } catch (_) {}
       const t = lines.filter(Boolean).join('\n'); if (log.textContent !== t) log.textContent = t;
     }
   }
   function ensure() {
-    const panel = $('minibia-bot-panel'); if (!panel) return;
-    if (!built || !built.isConnected) { if (!panel.querySelector('#omlo-tabbed-interface')) return; built = build(panel); let on = false; try { on = localStorage.getItem(KEY) === '1'; } catch (_) {} setClassic(on); }
+    const panel = $('minibia-bot-panel'); if (!panel || !panel.querySelector('#omlo-tabbed-interface')) return;
     const bar = panel.querySelector('.mb-titlebar');
     if (bar && !$('omlo-classic-toggle')) {
-      const b = mk('button', 'min-width:30px;height:24px;padding:0 6px;font-size:14px;line-height:1;border-radius:4px;cursor:pointer', '▦');
-      b.id = 'omlo-classic-toggle'; b.type = 'button'; b.title = 'Vista clásica / pestañas'; b.setAttribute('aria-label', 'Cambiar a vista clásica o pestañas');
-      b.onclick = e => { e.stopPropagation(); setClassic(!(built && built.style.display !== 'none')); };
+      const b = document.createElement('button');
+      b.id = 'omlo-classic-toggle'; b.type = 'button'; b.textContent = '▦'; b.title = 'Vista clásica'; b.setAttribute('aria-label', 'Abrir vista clásica');
+      b.style.cssText = 'min-width:30px;height:24px;padding:0 6px;font-size:14px;line-height:1;border-radius:4px;cursor:pointer';
+      b.onclick = e => { e.stopPropagation(); setClassic(true); };
       const master = $('omlo-master-btn'); if (master && master.parentElement === bar) bar.insertBefore(b, master); else bar.append(b);
+      let on = false; try { on = localStorage.getItem(KEY) === '1'; } catch (_) {}
+      if (on) setClassic(true);
     }
     sync();
   }
+  addEventListener('resize', () => { try { if (win) place(); } catch (_) {} });
   setInterval(() => { try { ensure(); } catch (_) {} }, 800);
 })();
 
