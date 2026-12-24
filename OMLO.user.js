@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.78.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.79.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.78.0
+// @version      5.79.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -12,6 +12,11 @@
 // @inject-into  page
 // @grant        none
 // ==/UserScript==
+// 9.9.9: si el script se inyecta 2 veces en la misma página (pasaba en el celular), la 2.ª copia no hace nada.
+// Antes quedaban 2 bots a la vez: uno en TODO OFF apagaba lo que activabas y el botón ON/OFF controlaba al otro.
+window.__omloInjectTries = (window.__omloInjectTries || 0) + 1;
+if (window.__omloLoadedOnce) { try { console.info('[OMLO] ya estaba cargado: se ignora la inyección n.º ' + window.__omloInjectTries); } catch (_) {} } else {
+window.__omloLoadedOnce = Date.now();
 // OMLO automatic local diagnostics. Never replays or sends game commands.
 (() => {
   'use strict';
@@ -132,7 +137,7 @@
         vigilante:(()=>{try{return window.__omloWatch?.status?.()}catch(e){return String(e)}})(),
         apilablesAprendidos:(()=>{try{const m=window.__omloMapTranslator?.status?.();return {n:m?.stackLearned||0,ids:JSON.parse(localStorage.getItem('omlo.stackIds.v1')||'[]')}}catch(e){return String(e)}})(),
         combate:{intentos:(()=>{try{return window.__omloCombat?.intentos?.()}catch(_){return null}})(),ignorados:(()=>{try{return window.__omloCombat?.ignorados?.()}catch(_){return null}})(),historial:k.historial,ataque:k.attack,loot:k.loot,lootMode:k.lootMode,lootKey:k.lootKey,lootWalk:k.lootWalk,cuerpos:k.corpses,estado:k.status,ultimoLoot:k.lastNativeLoot,monstruos:k.monsters,objetivo:k.target,recuperaciones:k.recoveries,spearOn:k.spearOn},
-        curacion:(()=>{try{return window.__omloAutoHealDiag?.()}catch(e){return String(e)}})(),maestro:(()=>{try{const m=window.__omloMaster?.status?.();return m&&{apagado:m.apagado,boton:m.boton,ultimoToque:m.ultimoToque?new Date(m.ultimoToque).toTimeString().slice(0,8):null,panelBarra:!!document.querySelector('#minibia-bot-panel .mb-titlebar')}}catch(e){return String(e)}})(),reconectarYDetector:(()=>{try{return window.__omloRcPdStatus?.()}catch(e){return String(e)}})(),descansoMana:(()=>{try{return window.__omloManaRest?.status?.()}catch(e){return String(e)}})(),grabador:(()=>{try{return window.__omloRecorder?.status?.()}catch(e){return String(e)}})(),viaje:(()=>{try{return window.__omloTrip?.status?.()}catch(e){return String(e)}})(),alarmaVida:(()=>{try{return window.__omloLowHp?.status?.()}catch(e){return String(e)}})(),runas:(()=>{try{return window.__omloRuneDiag?.()}catch(e){return String(e)}})(),
+        curacion:(()=>{try{return window.__omloAutoHealDiag?.()}catch(e){return String(e)}})(),maestro:(()=>{try{const m=window.__omloMaster?.status?.();return m&&{apagado:m.apagado,boton:m.boton,inyecciones:window.__omloInjectTries||0,ultimoToque:m.ultimoToque?new Date(m.ultimoToque).toTimeString().slice(0,8):null,panelBarra:!!document.querySelector('#minibia-bot-panel .mb-titlebar')}}catch(e){return String(e)}})(),reconectarYDetector:(()=>{try{return window.__omloRcPdStatus?.()}catch(e){return String(e)}})(),descansoMana:(()=>{try{return window.__omloManaRest?.status?.()}catch(e){return String(e)}})(),grabador:(()=>{try{return window.__omloRecorder?.status?.()}catch(e){return String(e)}})(),viaje:(()=>{try{return window.__omloTrip?.status?.()}catch(e){return String(e)}})(),alarmaVida:(()=>{try{return window.__omloLowHp?.status?.()}catch(e){return String(e)}})(),runas:(()=>{try{return window.__omloRuneDiag?.()}catch(e){return String(e)}})(),
         mapa:buildMapDump(),fallosJS:faults.slice(-8)};}catch(e){return String(e);}}
   window.__omloBuildResumen = () => buildResumen();
   function exportReport(){
@@ -3570,7 +3575,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.78.0</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.79.0</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -16449,3 +16454,4 @@ button.b:active{border-style:inset}
   }
   setInterval(() => { try { clean(); } catch (_) {} }, 700);
 })();
+}
