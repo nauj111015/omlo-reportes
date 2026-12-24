@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.68.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.69.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.68.0
+// @version      5.69.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -436,7 +436,13 @@
       catch(e) { return {err:e}; }
       finally { state.noCount=false; state.forceIdx=null; }
     };
-    let best=attempt(false,null,null); if (best.err) { const e0=best.err; best=attempt(true,null,null); if (best.err) { r.p=p0; throw e0; } }
+    let best=attempt(false,null,null);
+    if (best.err) {
+      const e0=best.err; best=attempt(true,null,null);
+      // 9.8: si ambas fallan, probar que 1 o 2 objetos DESCONOCIDOS traigan byte de cantidad (ej. 5897 con «01»)
+      if (best.err) { for (let j=0;j<8&&best.err;j++) for (let k=j;k<8;k++) { const t=attempt(false,j,k===j?null:k); if (!t.err) { best=t; break; } } }
+      if (best.err) { r.p=p0; throw e0; }
+    }
     if (!best.noCount && best.unk>=2) {
       for (let j=0;j<8&&best.unk>=2;j++) for (let k=j;k<8;k++) {
         const t=attempt(false,j,k===j?null:k);
@@ -502,15 +508,19 @@
   // y acepta uno solo si TODO el resto de la trama se lee sin errores (lectura de prueba que no toca el mapa real).
   // Lo aprendido se guarda por versión de protocolo (omlo.opFix.v1) y se usa desde la 2.ª confirmación.
   const STRUCT_OPS = new Set([100,101,102,103,104,190,191]);
-  const TEXT_OPS = new Set([110,122,123,132,170,172,180,181,210,211,212]);   // llevan textos o listas: su largo no es fijo   // mapa completo, franjas y pisos: estructurales, no se «adivinan»
-  const opFix = (() => { try { return JSON.parse(localStorage.getItem('omlo.opFix.v1') || '{}') || {}; } catch (_) { return {}; } })();
-  function fixFor(op) { const e = opFix[state.extLevel]; const f = e && e[op]; return f && f.n >= 2 ? f.L : null; }
+  const TEXT_OPS = new Set([110,122,123,132,170,172,180,181,210,211,212]);   // llevan textos o listas: su largo no es fijo
+  // 9.8: paquetes «centrales» que el bot interpreta de verdad (jugador, casillas, criaturas, movimientos, contenedores, stats).
+  // Nunca se les cambia el largo: en la 9.7 se aprendió mal el 109 (movimiento de criaturas) y se desordenó todo el mapa.
+  const CORE_OPS = new Set([10,20,105,106,107,108,109,110,111,112,113,114,120,121,130,131,132,133,134,140,141,142,143,144,145,160,161,162,163,170,172,180,181,210,211,212,220,221,222,223]);   // mapa completo, franjas y pisos: estructurales, no se «adivinan»
+  try { localStorage.removeItem('omlo.opFix.v1'); } catch (_) {}   // lo aprendido por la 9.7 se descarta (tenía el 109 mal)
+  const opFix = (() => { try { return JSON.parse(localStorage.getItem('omlo.opFix.v2') || '{}') || {}; } catch (_) { return {}; } })();
+  function fixFor(op) { if (CORE_OPS.has(op) || STRUCT_OPS.has(op)) return null; const e = opFix[state.extLevel]; const f = e && e[op]; return f && f.n >= 2 ? f.L : null; }
   function noteFix(op, L) {
     const e = opFix[state.extLevel] || (opFix[state.extLevel] = {});
     const f = e[op];
     if (f && f.L === L) f.n++; else e[op] = { L, n: 1, at: Date.now() };
     e[op].last = Date.now();
-    try { localStorage.setItem('omlo.opFix.v1', JSON.stringify(opFix)); } catch (_) {}
+    try { localStorage.setItem('omlo.opFix.v2', JSON.stringify(opFix)); } catch (_) {}
     const log = state.autoLearnLog || (state.autoLearnLog = []);
     log.push({ h: new Date().toTimeString().slice(0, 8), ext: state.extLevel, op, largo: L, confirmado: e[op].n >= 2 });
     if (log.length > 12) log.shift();
@@ -552,11 +562,11 @@
     const cands = [];
     for (let i = prev.length - 1; i >= Math.max(0, prev.length - 3); i--) {
       const [op, off] = prev[i];
-      if (!KNOWN_OPS.has(op) || STRUCT_OPS.has(op) || TEXT_OPS.has(op)) continue;
+      if (!KNOWN_OPS.has(op) || STRUCT_OPS.has(op) || TEXT_OPS.has(op) || CORE_OPS.has(op)) continue;
       const nextOff = i + 1 < ops.length ? ops[i + 1][1] : failAt;
       cands.push([op, off, Math.max(0, nextOff - off - 1), false]);   // largo con que se leyó
     }
-    if (last && !STRUCT_OPS.has(last[0])) cands.push([last[0], last[1], Math.max(0, failAt - last[1] - 1), true]);
+    if (last && !STRUCT_OPS.has(last[0]) && !CORE_OPS.has(last[0]) && !KNOWN_OPS.has(last[0])) cands.push([last[0], last[1], Math.max(0, failAt - last[1] - 1), true]);
     for (const [op, off, cur, isLast] of cands) {
       if (off >= bytes.length) continue;
       const span = isLast ? 40 : 8;   // a un paquete conocido solo se le prueba un cambio pequeño de largo
@@ -1051,7 +1061,7 @@
       return touched;
     } catch(error) {
       if(state.__trial){ state.__trialFail=true; return touched; }
-      { const e=autoAdapt(bytes,opPos,r.p);
+      { const lo=opPos[opPos.length-1]; const e=(lo&&(CORE_OPS.has(lo[0])||STRUCT_OPS.has(lo[0])))?-1:autoAdapt(bytes,opPos,r.p);
         if(e>=0){ state.__adaptDepth=(state.__adaptDepth||0)+1; try{ const t2=ingest(bytes.subarray(e)); state.autoRecovered=(state.autoRecovered||0)+1; return touched||t2; } finally { state.__adaptDepth--; } } }
       state.parseErrors++;
       state.lastError=String(error?.message||error);
@@ -3560,7 +3570,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.68.0</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.69.0</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -11532,6 +11542,16 @@ window.__omloNativeFollowDiagnostics = () => ({
         // Nunca llegó a moverse: no es una exploración completa, es un problema de movimiento.
         halt('No encuentro por dónde explorar (' + steps + ' intentos con teclas y clic, ' + blockedUntil.size + ' casillas bloqueadas, ' + planStats.nodes + ' alcanzables). Pulsa «Exportar diagnóstico» si necesitas revisarlo.');
       } else if (endMode === 'reset') {
+        // 9.8: si justo después de reiniciar sigue sin haber ninguna casilla nueva, el mapa de alrededor está incompleto:
+        // en vez de repetir «Reiniciando en 3 s» para siempre, se da un paso (refresca el mapa) y se reintenta.
+        if (now - (window.__omloExpResetAt || 0) < 15000) {
+          window.__omloExpResetN = (window.__omloExpResetN || 0) + 1;
+          const dirs = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'];
+          try { pressDirection(dirs[window.__omloExpResetN % 4]); } catch (_) {}
+          message('Sin casillas nuevas en el mapa: doy un paso para refrescarlo (' + window.__omloExpResetN + ')…');
+          lastMove = now + 1500; return;
+        }
+        window.__omloExpResetAt = now; window.__omloExpResetN = 0;
         visited.clear(); covered.clear(); deadUnknown.clear(); blockedUntil.clear(); target = null; lastPos = null;
         completedAt = now + 3000; message('Exploración completa. Reiniciando en 3 s…');
       } else halt('Exploración completa: recorrí ' + planStats.nodes + ' casillas alcanzables (' + planStats.wall + ' paredes, ' + planStats.rare + ' bloqueadas por «raras»). Si hay zonas sin visitar, apaga «Evitar casillas raras».');
@@ -15353,6 +15373,54 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       const sr = el.querySelector('#omlo-trip-st'); sr.style.background = (st.rec || st.run) ? '#a33' : '';
     } catch (_) {}
   }, 1000);
+})();
+
+// OMLO 9.8 — 4.ª pestaña «Viaje y extras»: viaje a la ciudad, grabador, antipresencia, IA y botones táctiles
+// (se sacan de Utilidades para que esa pestaña quede solo con training y alarmas).
+(() => {
+  'use strict';
+  if (window.__omloTab4) return; window.__omloTab4 = true;
+  const IDS = ['omlo-trip-card', 'omlo-rec-card', 'omlo-antipres-card', 'omlo-ai-card', 'omlo-touch-card'];
+  const KEY = 'omlo.botPanel.extraTab.v1';
+  function activate(on) {
+    const root = document.getElementById('omlo-tabbed-interface'); if (!root) return;
+    const btn = document.getElementById('omlo-tab-button-extra'), pane = document.getElementById('omlo-tab-pane-extra');
+    if (!btn || !pane) return;
+    if (on) {
+      for (const b of root.querySelectorAll('[data-omlo-tab]')) { b.setAttribute('aria-selected', b === btn ? 'true' : 'false'); b.tabIndex = b === btn ? 0 : -1; }
+      for (const p of root.querySelectorAll('.omlo-tab-pane')) p.hidden = p !== pane;
+      root.dataset.activeTab = 'extra';
+    }
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (_) {}
+  }
+  function ensure() {
+    const root = document.getElementById('omlo-tabbed-interface'); if (!root) return;
+    const nav = root.querySelector('.omlo-tabs-nav'); if (!nav) return;
+    let btn = document.getElementById('omlo-tab-button-extra'), pane = document.getElementById('omlo-tab-pane-extra');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'omlo-tab-button'; btn.setAttribute('role', 'tab'); btn.id = 'omlo-tab-button-extra';
+      btn.setAttribute('aria-controls', 'omlo-tab-pane-extra'); btn.setAttribute('aria-selected', 'false'); btn.dataset.omloTab = 'extra';
+      btn.innerHTML = '<span>Viaje y extras</span><span class="omlo-tab-subtitle">Viaje · grabador · IA</span>';
+      btn.addEventListener('click', () => activate(true));
+      nav.appendChild(btn);
+      // al tocar cualquier otra pestaña se olvida la elección de esta
+      for (const b of nav.querySelectorAll('[data-omlo-tab]')) if (b !== btn) b.addEventListener('click', () => activate(false));
+    }
+    try { nav.style.setProperty('grid-template-columns', 'repeat(4, minmax(0, 1fr))', 'important'); } catch (_) {}
+    if (!pane) {
+      pane = document.createElement('div');
+      pane.className = 'omlo-tab-pane'; pane.id = 'omlo-tab-pane-extra'; pane.setAttribute('role', 'tabpanel'); pane.hidden = true;
+      pane.innerHTML = '<div class="omlo-tab-grid" data-omlo-grid="extra"></div>';
+      const last = root.querySelector('#omlo-tab-pane-other') || root.lastElementChild;
+      last.parentElement.insertBefore(pane, last.nextSibling);
+      let saved = '0'; try { saved = localStorage.getItem(KEY) || '0'; } catch (_) {}
+      if (saved === '1') activate(true);
+    }
+    const grid = pane.querySelector('[data-omlo-grid="extra"]');
+    for (const id of IDS) { const el = document.getElementById(id); if (el && el.parentElement !== grid) grid.appendChild(el); }
+  }
+  setInterval(() => { try { ensure(); } catch (_) {} }, 1500);
 })();
 
 // OMLO — Alarma de vida baja: si la vida cae al valor elegido suena una alarma fuerte + vibración (como la de presencia),
