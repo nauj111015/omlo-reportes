@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.77.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.78.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.77.0
+// @version      5.78.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -132,7 +132,7 @@
         vigilante:(()=>{try{return window.__omloWatch?.status?.()}catch(e){return String(e)}})(),
         apilablesAprendidos:(()=>{try{const m=window.__omloMapTranslator?.status?.();return {n:m?.stackLearned||0,ids:JSON.parse(localStorage.getItem('omlo.stackIds.v1')||'[]')}}catch(e){return String(e)}})(),
         combate:{intentos:(()=>{try{return window.__omloCombat?.intentos?.()}catch(_){return null}})(),ignorados:(()=>{try{return window.__omloCombat?.ignorados?.()}catch(_){return null}})(),historial:k.historial,ataque:k.attack,loot:k.loot,lootMode:k.lootMode,lootKey:k.lootKey,lootWalk:k.lootWalk,cuerpos:k.corpses,estado:k.status,ultimoLoot:k.lastNativeLoot,monstruos:k.monsters,objetivo:k.target,recuperaciones:k.recoveries,spearOn:k.spearOn},
-        curacion:(()=>{try{return window.__omloAutoHealDiag?.()}catch(e){return String(e)}})(),reconectarYDetector:(()=>{try{return window.__omloRcPdStatus?.()}catch(e){return String(e)}})(),descansoMana:(()=>{try{return window.__omloManaRest?.status?.()}catch(e){return String(e)}})(),grabador:(()=>{try{return window.__omloRecorder?.status?.()}catch(e){return String(e)}})(),viaje:(()=>{try{return window.__omloTrip?.status?.()}catch(e){return String(e)}})(),alarmaVida:(()=>{try{return window.__omloLowHp?.status?.()}catch(e){return String(e)}})(),runas:(()=>{try{return window.__omloRuneDiag?.()}catch(e){return String(e)}})(),
+        curacion:(()=>{try{return window.__omloAutoHealDiag?.()}catch(e){return String(e)}})(),maestro:(()=>{try{const m=window.__omloMaster?.status?.();return m&&{apagado:m.apagado,boton:m.boton,ultimoToque:m.ultimoToque?new Date(m.ultimoToque).toTimeString().slice(0,8):null,panelBarra:!!document.querySelector('#minibia-bot-panel .mb-titlebar')}}catch(e){return String(e)}})(),reconectarYDetector:(()=>{try{return window.__omloRcPdStatus?.()}catch(e){return String(e)}})(),descansoMana:(()=>{try{return window.__omloManaRest?.status?.()}catch(e){return String(e)}})(),grabador:(()=>{try{return window.__omloRecorder?.status?.()}catch(e){return String(e)}})(),viaje:(()=>{try{return window.__omloTrip?.status?.()}catch(e){return String(e)}})(),alarmaVida:(()=>{try{return window.__omloLowHp?.status?.()}catch(e){return String(e)}})(),runas:(()=>{try{return window.__omloRuneDiag?.()}catch(e){return String(e)}})(),
         mapa:buildMapDump(),fallosJS:faults.slice(-8)};}catch(e){return String(e);}}
   window.__omloBuildResumen = () => buildResumen();
   function exportReport(){
@@ -3570,7 +3570,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.77.0</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.78.0</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -14298,8 +14298,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       // que el arrastre de la barra de título no se robe el toque
       for (const t of ['pointerdown', 'mousedown', 'touchstart']) b.addEventListener(t, e => e.stopPropagation());
       // 9.9.7: en el celular un toque llegaba 2 veces (toque + clic sintético) → se prendía y se volvía a apagar. Se ignora el 2.º dentro de 600 ms.
-      b.addEventListener('click', e => { e.stopPropagation(); const t = Date.now(); if (t - (window.__omloMasterLastTap || 0) < 600) return; window.__omloMasterLastTap = t;
-        if (saved) restore(); else offAll(); paint(b); });
+      b.addEventListener('click', e => { e.stopPropagation(); toggleMaster(); });
       paint(b);
     }
     const btns = [...bar.querySelectorAll(':scope > button')];
@@ -14309,7 +14308,14 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   try { document.getElementById('omlo-master-btn')?.remove(); } catch (_) {}
   setInterval(mount, 1000);
   mount();
-  window.__omloMaster = { off: offAll, restore, status: () => ({ apagado: !!saved, guardado: saved, ultimoToque: window.__omloMasterLastTap || 0 }) };
+  // 9.9.8: el encendido/apagado ya no depende de que exista el botón del panel (en el celular a veces no se monta y la vista clásica no hacía nada)
+  function toggleMaster() {
+    const t = Date.now(); if (t - (window.__omloMasterLastTap || 0) < 600) return !!saved; window.__omloMasterLastTap = t;
+    if (saved) restore(); else offAll();
+    try { const b = document.getElementById('omlo-master-btn'); if (b) paint(b); } catch (_) {}
+    return !!saved;
+  }
+  window.__omloMaster = { off: offAll, restore, toggle: toggleMaster, status: () => ({ apagado: !!saved, guardado: saved, ultimoToque: window.__omloMasterLastTap || 0, boton: !!document.getElementById('omlo-master-btn') }) };
 })();
 // OMLO — Vigilante de apagados: anota cuando una funcion pasa de encendida a apagada (y si la pantalla estaba oculta) para el reporte.
 (() => {
@@ -15945,7 +15951,7 @@ button.b:active{border-style:inset}
   let host = null, root = null, win = null; const st9 = { nextPick: 0, autoMin: false };
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   function control(it) {
-    if (it.t === 'btn') { const b = mk('button', 'b', it.l || '…'); b.type = 'button'; b.onclick = () => { try { $(it.id)?.click(); } catch (_) {} }; b.dataset.src = it.id; b.dataset.kind = 'btn'; if (it.live) b.dataset.live = '1'; return b; }
+    if (it.t === 'btn') { const b = mk('button', 'b', it.l || '…'); b.type = 'button'; b.onclick = () => { try { if (it.id === 'omlo-master-btn' && window.__omloMaster?.toggle) window.__omloMaster.toggle(); else $(it.id)?.click(); } catch (_) {} setTimeout(sync, 150); }; b.dataset.src = it.id; b.dataset.kind = 'btn'; if (it.live) b.dataset.live = '1'; return b; }
     if (it.t === 'adpick') {
       const d = mk('div', 'adp'); d.dataset.kind = 'adpick';
       const top = mk('div', 'row'); top.append(mk('span', 'rl', 'Agregar'));
@@ -15997,7 +16003,7 @@ button.b:active{border-style:inset}
     const stx = mk('span', 'st', '…'); stx.id = 'st'; tb.append(stx);
     stx.setAttribute('role', 'button'); stx.title = 'Toca para encender / apagar todo';
     stx.addEventListener('pointerdown', e => e.stopPropagation());
-    stx.onclick = e => { e.stopPropagation(); try { if (window.__omloAutoDrop?.picking?.()) $('omlo-ad-pick')?.click(); else $('omlo-master-btn')?.click(); } catch (_) {} setTimeout(sync, 150); };
+    stx.onclick = e => { e.stopPropagation(); try { if (window.__omloAutoDrop?.picking?.()) $('omlo-ad-pick')?.click(); else window.__omloMaster?.toggle?.(); } catch (_) {} setTimeout(sync, 150); };
     const bMin = mk('button', 'tbb', '–'); bMin.type = 'button'; bMin.title = 'Minimizar'; bMin.setAttribute('aria-label', 'Minimizar');
     const bTabs = mk('button', 'tbb', 'Pestañas'); bTabs.type = 'button'; bTabs.title = 'Volver a la vista con pestañas';
     bMin.onclick = e => { e.stopPropagation(); win.classList.toggle('min'); bMin.textContent = win.classList.contains('min') ? '+' : '–'; place(); };
@@ -16005,7 +16011,7 @@ button.b:active{border-style:inset}
     tb.append(bMin, bTabs);
     const body = mk('div', 'body'), grid = mk('div', 'grid');
     const warn = mk('div', 'offwarn', '⚠ TODO OFF: el bot apaga todo lo que actives. Toca aquí para reactivar.'); warn.id = 'offwarn'; warn.style.display = 'none';
-    warn.onclick = () => { try { $('omlo-master-btn')?.click(); } catch (_) {} }; body.append(warn);
+    warn.onclick = () => { try { window.__omloMaster?.toggle?.(); } catch (_) {} setTimeout(sync, 150); }; body.append(warn);
     for (const [title, rows] of S) {
       const fs = mk('fieldset'); fs.append(mk('legend', '', title));
       for (const r of rows) {
