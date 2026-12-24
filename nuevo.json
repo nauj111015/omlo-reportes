@@ -1,0 +1,180 @@
+{
+ "enviado": "2026-12-24T13:24:53.285Z",
+ "motivo": "manual",
+ "resumen": {
+  "bot": "OMLO NUEVO 1.0",
+  "inyecciones": 1,
+  "posicion": {
+   "x": 32549,
+   "y": 31969,
+   "z": 9
+  },
+  "vitales": {
+   "hp": null,
+   "maxHp": null,
+   "mana": null,
+   "maxMana": null,
+   "hpPct": null,
+   "manaPct": null
+  },
+  "maestro": {
+   "apagado": false,
+   "guardado": null
+  },
+  "curacion": {
+   "on": true,
+   "p1": 80,
+   "k1": "F3",
+   "p2": 60,
+   "k2": "F4",
+   "mOn": false,
+   "mp": 30,
+   "mk": "",
+   "nota": "no leo la vida",
+   "usos": 0,
+   "ultima": ""
+  },
+  "comer": {
+   "on": true,
+   "key": "F10",
+   "every": 60,
+   "nota": "come cada 60 s · próxima en 7 s · veces: 3",
+   "veces": 3
+  },
+  "drop": {
+   "activo": false,
+   "objetos": [
+    "3264 objeto 3264",
+    "3286 objeto 3286",
+    "3492 objeto 3492",
+    "3582 objeto 3582"
+   ],
+   "nota": "apagado",
+   "tirados": 0,
+   "historial": []
+  },
+  "combate": {
+   "ataque": true,
+   "loot": true,
+   "caminar": true,
+   "teclaAtaque": "F11",
+   "teclaLoot": "F12",
+   "estado": null,
+   "monstruos": 0,
+   "historial": [
+    "10:21:41 Loot: clic en el cuerpo (1/3 · quedan 1)",
+    "10:21:44 Loot: You looted 2 gold coins.",
+    "10:21:47 Loot: clic en el cuerpo (1/3 · quedan 0)",
+    "10:21:50 Loot: clic en el cuerpo (2/3 · quedan 0)",
+    "10:21:52 Loot: clic en el cuerpo (3/3 · quedan 0)",
+    "10:21:55 Loot: clic en el cuerpo (4/3 · quedan 0)",
+    "10:23:33 Activado.",
+    "10:23:34 Sin monstruos a 5 casillas.",
+    "10:23:47 Desactivado.",
+    "10:23:58 Activado.",
+    "10:23:58 Sin monstruos a 5 casillas.",
+    "10:24:00 Activado.",
+    "10:24:00 Sin monstruos a 5 casillas.",
+    "10:24:04 Activado.",
+    "10:24:04 Sin monstruos a 5 casillas."
+   ]
+  },
+  "explorador": {
+   "activo": true,
+   "piso": 9,
+   "visitadas": 1,
+   "pasos": 39,
+   "pisos": {
+    "modo": "off",
+    "max": 2,
+    "inicio": 9,
+    "cambios": 0,
+    "meta": null,
+    "recorridos": [],
+    "fallidas": 0,
+    "tiposAprendidos": [
+     "1948:up/use",
+     "1968:up/use",
+     "386:up/rope",
+     "593:down/shovel",
+     "606:down/shovel",
+     "608:down/shovel"
+    ],
+    "casillas": 0
+   },
+   "log": [
+    "10:24:34  Explorando hacia 32550, 31973 · faltan 5 casillas · teclas",
+    "10:24:35  Casilla bloqueada 32550,31969: se busca otro camino.",
+    "10:24:36  Explorando hacia 32550, 31973 · faltan 5 casillas · clic",
+    "10:24:37  Casilla bloqueada 32549,31970: se busca otro camino.",
+    "10:24:37  Autorreparación: se olvidó lo aprendido ({\"nodes\":10,\"wall\":10,\"rare\":0,\"empty\":0,\"blocked\":2}) y se reintenta.",
+    "10:24:38  Explorando hacia 32550, 31973 · faltan 5 casillas · teclas",
+    "10:24:39  Casilla bloqueada 32550,31969: se busca otro camino.",
+    "10:24:40  Explorando hacia 32550, 31973 · faltan 5 casillas · clic",
+    "10:24:41  Casilla bloqueada 32549,31970: se busca otro camino.",
+    "10:24:41  Esperando datos del mapa… (1/10)",
+    "10:24:42  Explorando hacia 32550, 31973 · faltan 5 casillas · teclas",
+    "10:24:43  Casilla bloqueada 32550,31969: se busca otro camino.",
+    "10:24:44  Explorando hacia 32550, 31973 · faltan 5 casillas · clic",
+    "10:24:44  Casilla bloqueada 32549,31970: se busca otro camino.",
+    "10:24:44  Esperando datos del mapa… (2/10)",
+    "10:24:46  Explorando hacia 32550, 31973 · faltan 5 casillas · teclas",
+    "10:24:46  Casilla bloqueada 32550,31969: se busca otro camino.",
+    "10:24:47  Explorando hacia 32550, 31973 · faltan 5 casillas · clic",
+    "10:24:48  Casilla bloqueada 32549,31970: se busca otro camino.",
+    "10:24:48  Esperando datos del mapa… (3/10)",
+    "10:24:49  Explorando hacia 32550, 31973 · faltan 5 casillas · teclas",
+    "10:24:50  Casilla bloqueada 32550,31969: se busca otro camino.",
+    "10:24:51  Explorando hacia 32550, 31973 · faltan 5 casillas · clic",
+    "10:24:52  Casilla bloqueada 32549,31970: se busca otro camino.",
+    "10:24:52  Esperando datos del mapa… (4/10)"
+   ]
+  },
+  "mapa": {
+   "errores": 0
+  },
+  "registro": [
+   "10:22:11 drop: falló 3286 (arrastre rechazado)",
+   "10:22:12 drop: falló 3264 (arrastre rechazado)",
+   "10:22:13 drop: falló 3286 (arrastre rechazado)",
+   "10:22:14 drop: agregado objeto 3582",
+   "10:22:14 drop: falló 3492 (arrastre rechazado)",
+   "10:22:16 drop: falló 3582 (arrastre rechazado)",
+   "10:22:17 drop: falló 3582 (arrastre rechazado)",
+   "10:22:20 drop: falló 3264 (arrastre rechazado)",
+   "10:22:24 drop: falló 3286 (no bajó la cantidad)",
+   "10:22:27 drop: falló 3582 (no bajó la cantidad)",
+   "10:22:29 drop: falló 3264 (no bajó la cantidad)",
+   "10:22:32 drop: falló 3264 (no bajó la cantidad)",
+   "10:22:35 drop: falló 3286 (no bajó la cantidad)",
+   "10:22:38 drop: falló 3582 (no bajó la cantidad)",
+   "10:22:40 drop: falló 3264 (no bajó la cantidad)",
+   "10:22:42 drop: falló 3264 (no bajó la cantidad)",
+   "10:22:45 drop: falló 3286 (no bajó la cantidad)",
+   "10:22:47 drop: falló 3582 (no bajó la cantidad)",
+   "10:22:48 comer: F10",
+   "10:22:50 drop: falló 3264 (no bajó la cantidad)",
+   "10:22:53 drop: falló 3264 (no bajó la cantidad)",
+   "10:22:55 drop: falló 3286 (no bajó la cantidad)",
+   "10:22:58 drop: falló 3582 (no bajó la cantidad)",
+   "10:23:00 drop: falló 3264 (no bajó la cantidad)",
+   "10:23:02 drop: falló 3582 (no bajó la cantidad)",
+   "10:23:04 drop: falló 3264 (no bajó la cantidad)",
+   "10:23:06 drop: falló 3286 (no bajó la cantidad)",
+   "10:23:09 drop: falló 3582 (no bajó la cantidad)",
+   "10:23:11 drop: falló 3264 (no bajó la cantidad)",
+   "10:23:14 drop: falló 3264 (no bajó la cantidad)",
+   "10:23:17 drop: falló 3286 (no bajó la cantidad)",
+   "10:23:19 drop: falló 3582 (no bajó la cantidad)",
+   "10:23:22 drop: falló 3582 (no bajó la cantidad)",
+   "10:23:24 drop: falló 3264 (no bajó la cantidad)",
+   "10:23:27 drop: falló 3264 (no bajó la cantidad)",
+   "10:23:28 drop: falló 3286 (no bajó la cantidad)",
+   "10:23:47 TODO OFF",
+   "10:23:54 explorar: TODO OFF",
+   "10:23:58 TODO ON",
+   "10:23:58 comer: F10"
+  ],
+  "fallosJS": []
+ }
+}
