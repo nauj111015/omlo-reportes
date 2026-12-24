@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.75.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.76.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.75.0
+// @version      5.76.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -132,7 +132,7 @@
         vigilante:(()=>{try{return window.__omloWatch?.status?.()}catch(e){return String(e)}})(),
         apilablesAprendidos:(()=>{try{const m=window.__omloMapTranslator?.status?.();return {n:m?.stackLearned||0,ids:JSON.parse(localStorage.getItem('omlo.stackIds.v1')||'[]')}}catch(e){return String(e)}})(),
         combate:{intentos:(()=>{try{return window.__omloCombat?.intentos?.()}catch(_){return null}})(),ignorados:(()=>{try{return window.__omloCombat?.ignorados?.()}catch(_){return null}})(),historial:k.historial,ataque:k.attack,loot:k.loot,lootMode:k.lootMode,lootKey:k.lootKey,lootWalk:k.lootWalk,cuerpos:k.corpses,estado:k.status,ultimoLoot:k.lastNativeLoot,monstruos:k.monsters,objetivo:k.target,recuperaciones:k.recoveries,spearOn:k.spearOn},
-        curacion:(()=>{try{return window.__omloAutoHealDiag?.()}catch(e){return String(e)}})(),descansoMana:(()=>{try{return window.__omloManaRest?.status?.()}catch(e){return String(e)}})(),grabador:(()=>{try{return window.__omloRecorder?.status?.()}catch(e){return String(e)}})(),viaje:(()=>{try{return window.__omloTrip?.status?.()}catch(e){return String(e)}})(),alarmaVida:(()=>{try{return window.__omloLowHp?.status?.()}catch(e){return String(e)}})(),runas:(()=>{try{return window.__omloRuneDiag?.()}catch(e){return String(e)}})(),
+        curacion:(()=>{try{return window.__omloAutoHealDiag?.()}catch(e){return String(e)}})(),reconectarYDetector:(()=>{try{return window.__omloRcPdStatus?.()}catch(e){return String(e)}})(),descansoMana:(()=>{try{return window.__omloManaRest?.status?.()}catch(e){return String(e)}})(),grabador:(()=>{try{return window.__omloRecorder?.status?.()}catch(e){return String(e)}})(),viaje:(()=>{try{return window.__omloTrip?.status?.()}catch(e){return String(e)}})(),alarmaVida:(()=>{try{return window.__omloLowHp?.status?.()}catch(e){return String(e)}})(),runas:(()=>{try{return window.__omloRuneDiag?.()}catch(e){return String(e)}})(),
         mapa:buildMapDump(),fallosJS:faults.slice(-8)};}catch(e){return String(e);}}
   window.__omloBuildResumen = () => buildResumen();
   function exportReport(){
@@ -173,9 +173,9 @@
     if(!document.body||document.getElementById('omlo-auto-diagnostic'))return;
     const button=document.createElement('button');button.id='omlo-auto-diagnostic';
     button.textContent='Exportar diagnóstico';
-    button.style.cssText='position:fixed;bottom:8px;left:8px;z-index:2147483647;padding:8px;background:#183c31;color:white;border:1px solid #74b49a;border-radius:6px;font:12px sans-serif';
+    button.style.cssText='display:none!important;position:fixed;bottom:8px;left:8px;z-index:2147483647;padding:8px;background:#183c31;color:white;border:1px solid #74b49a;border-radius:6px;font:12px sans-serif';
     const rb=document.createElement('button');rb.id='omlo-report-btn';rb.textContent='Reporte';
-    rb.style.cssText='position:fixed;bottom:8px;left:150px;z-index:2147483647;padding:8px;background:#183c31;color:white;border:1px solid #74b49a;border-radius:6px;font:12px sans-serif';
+    rb.style.cssText='display:none!important;position:fixed;bottom:8px;left:150px;z-index:2147483647;padding:8px;background:#183c31;color:white;border:1px solid #74b49a;border-radius:6px;font:12px sans-serif';
     rb.addEventListener('click',reportDialog);document.body.appendChild(rb);
     draggable(rb,rb);
     // Los dos botones se pueden mover y recuerdan su sitio.
@@ -3570,7 +3570,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.75.0 prueba</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.76.0</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -10459,6 +10459,7 @@ window.__omloNativeFollowDiagnostics = () => ({
     try{if(window.__omloLowHpWants?.())return 'alarma de vida baja';}catch(_){}
     try{if(window.__omloAutoAmmoWants?.())return 'recogiendo munición';}catch(_){}
     try{if(window.__omloAutoDropWants?.())return 'tirando objetos';}catch(_){}
+    try{if(window.__omloStackWants?.())return 'juntando pilas';}catch(_){}
     if(window.__omloPresenceActive)return window.__omloAntiPresence?.config.enabled ? 'control de presencia: resolviendo solo' : 'control de presencia: resuélvelo tú';
     return '';
   }
@@ -12916,6 +12917,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     try{const c=window.__omloCombat;const h=(c?.status?.()||'');if(cave&&state==='play'&&/atacando|monstruo/i.test(String(h))&&!/^En espera/.test(text))text='En espera: atacando';}catch(_){}
     try{const mr=window.__omloManaRest?.status?.();if(mr&&mr.descansando){text='En espera: descansando por mana ('+Math.round(Number(mr.mana)||0)+' %)';state='play';}}catch(_){}
     try{const tr=window.__omloTrip?.status?.();if(tr&&tr.viajando){text='Viaje '+(tr.viajando==='ida'?'a la ciudad':tr.viajando==='base'?'a la base':'a la cueva')+': '+String(tr.nota||'');state='play';}else if(tr&&tr.grabando){text='Grabando ruta de '+tr.grabando;state='rec';}}catch(_){}
+    try{const pl=window.__omloPlayerSeen?.();if(pl){text='⚠ Jugador: '+pl+(text?' · '+text:'');state='rec';}}catch(_){}
     if(window.__omloPresenceActive){text='En pausa: control de presencia';state='rec';}
     try{if(window.__omloMaster?.status?.().apagado){text='TODO OFF: bot detenido';state='rec';}}catch(_){}
     return text?{text,state}:null;
@@ -14051,7 +14053,23 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     drawChips(c);
     c.querySelector('#omlo-ad-st').textContent = `${st.note} · tirados: ${st.dropped}`;
   }
-  window.__omloAutoDrop = { setEnabled: v => { cfg.enabled = !!v; st.bad.clear(); if (v) st.alerta = ''; save(); render(); }, cfg, scan, status: () => ({ activo: cfg.enabled, objetos: cfg.items.map(e => ({ itemId: e.itemId, name: e.name, fps: e.fps })), tirados: st.dropped, ultimosTirados: st.hist || [], alerta: st.alerta || '', nota: st.note, enMochila: (() => { try { return scan().map(r => ({ w: r.windowId, s: r.slot, id: r.itemId, fp: r.fp })); } catch (_) { return null; } })() }) };
+  // 9.9.6: lista de lo que hay en las mochilas abiertas, para elegir sin tocar el juego (o buscar escribiendo el nombre o el número)
+  function candidates(q) {
+    const input = I(); if (!input) return [];
+    const qq = String(q || '').trim().toLowerCase(); const seen = new Map();
+    for (const r of scan()) {
+      if (input.isBag && !input.isBag(input.containers().find(c => c.windowId === r.windowId) || {})) continue;
+      const id = Number(r.itemId) || 0; if (id && PROTECTED.has(id)) continue;
+      let name = ''; try { name = String(input.nameOf(r.s) || ''); } catch (_) {}
+      const key = id || r.fp; if (!key || seen.has(key)) continue;
+      if (qq && !(name.toLowerCase().includes(qq) || String(id) === qq)) continue;
+      const inList = cfg.items.some(e => (id && e.itemId === id) || (r.fp && (e.fps || []).includes(r.fp)));
+      seen.set(key, { key: String(key), itemId: id, name: name || ('objeto ' + (id || '?')), count: Number(r.count) || 1, thumb: (() => { try { return thumbOf(r.el); } catch (_) { return ''; } })(), inList, el: r.el });
+    }
+    return [...seen.values()].slice(0, 40);
+  }
+  function addKey(key) { const c = candidates('').find(x => x.key === String(key)); if (!c) { st.note = 'ya no está en la mochila'; return false; } const ok = addFromSlot(c.el); chipSig = ''; try { render(); } catch (_) {} return ok; }
+  window.__omloAutoDrop = { candidates, addKey, picking: () => Date.now() < st.capture, setEnabled: v => { cfg.enabled = !!v; st.bad.clear(); if (v) st.alerta = ''; save(); render(); }, cfg, scan, status: () => ({ activo: cfg.enabled, objetos: cfg.items.map(e => ({ itemId: e.itemId, name: e.name, fps: e.fps })), tirados: st.dropped, ultimosTirados: st.hist || [], alerta: st.alerta || '', nota: st.note, enMochila: (() => { try { return scan().map(r => ({ w: r.windowId, s: r.slot, id: r.itemId, fp: r.fp })); } catch (_) { return null; } })() }) };
 })();
 
 // OMLO — Botón maestro: apaga TODAS las funciones de un toque y las reactiva con otro toque. Se puede mover.
@@ -14409,6 +14427,18 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     }
     return { slot, occupied, ammoNow, count, stacks, all, allStack, wantId };
   }
+  // 9.9.6: antes de arrastrar en la mochila el personaje se DETIENE (el explorador queda «En espera») y se espera a que esté quieto:
+  // arrastrar caminando falla. Devuelve true mientras hay que esperar.
+  function stopFirst(what) {
+    const now = Date.now();
+    let pos = null; try { const p = window.__omloMapTranslator?.getPosition?.(); if (p) pos = p.x + ',' + p.y + ',' + p.z; } catch (_) {}
+    if (!st.holdUntil || now > st.holdUntil) { st.holdUntil = now + 6000; st.holdSince = now; st.holdPos = pos; st.holdStill = now; st.note = 'me detengo para ' + what + '…'; return true; }
+    if (pos !== st.holdPos) { st.holdPos = pos; st.holdStill = now; }
+    if (now - st.holdSince < 700 || now - st.holdStill < 600) { if (now - st.holdSince < 4500) { st.note = 'me detengo para ' + what + '…'; return true; } }
+    st.holdUntil = now + 2500;   // sigue quieto mientras arrastra y se confirma
+    return false;
+  }
+  window.__omloStackWants = () => Date.now() < (st.holdUntil || 0);
   // 9.10: juntar pilas de flechas (al hacer flechas con «exevo con» salen de a 10 y llenan la mochila).
   // Junta pilas del mismo tipo con menos de 100: primero en el espacio de munición (si es del mismo tipo), si no en la pila más grande.
   async function stackTick(sc, input) {
@@ -14424,6 +14454,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       const src0 = list[0], big = list[list.length - 1];
       if (src0 === big) continue;
       const before = list.length;
+      if (stopFirst('juntar pilas')) return true;
       st.stackNext = now + 2500; st.busyUntil = now + 1500;
       st.note = 'juntando pilas del ítem ' + id + ' (' + list.length + ' de menos de 100)…';
       try {
@@ -14469,6 +14500,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     }
     const s0 = sc.stacks[0], src = input.slotEl(s0.windowId, s0.slot), dest = input.equipEl(sc.slot);
     if (!src || !dest) { st.note = 'no encuentro la mochila o el espacio de flechas (abre la mochila)'; st.next = now + 2000; return; }
+    if (stopFirst('equipar flechas')) return;
     st.next = now + 2000; st.busyUntil = now + 1200; st.last = 'arrastre';
     st.note = 'equipando flechas desde la mochila…';
     try {
@@ -15524,6 +15556,118 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   setInterval(() => { try { ensure(); } catch (_) {} }, 1500);
 })();
 
+// OMLO 9.9.6 — Auto reconectar y Detector de jugadores (tarjetas junto a «Antipresencia»; también en la vista clásica)
+(() => {
+  'use strict';
+  if (window.__omloRcPd) return; window.__omloRcPd = true;
+  const $ = id => document.getElementById(id);
+  const K = 'omlo.rcpd.v1';
+  const cfg = Object.assign({ rc: false, pd: false, act: 'avisar', friends: '', sound: true }, (() => { try { return JSON.parse(localStorage.getItem(K) || '{}'); } catch (_) { return {}; } })());
+  const save = () => { try { localStorage.setItem(K, JSON.stringify(cfg)); } catch (_) {} };
+  const rc = { note: 'apagado', downSince: 0, wasReady: false, tries: 0, next: 0, last: '' };
+  const pd = { note: 'apagado', seen: new Map(), now: [], alerts: 0, lastAlert: 0 };
+  const mine = el => !!el.closest?.('#minibia-bot-panel,#omlo-classic-host,[id^="omlo-"]');
+  const vis = el => { try { const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0.05; } catch (_) { return false; } };
+  // ---------------- Auto reconectar: solo toca botones del juego; nunca escribe ni guarda contraseñas
+  const RX = /^(reconectar|reconnect|volver a conectar|reconexi[oó]n|conectar|connect|entrar|ingresar|iniciar sesi[oó]n|login|log ?in|jugar|play|enter( game)?|ok|aceptar|continuar|continue|retry|reintentar)$/i;
+  function ready() { try { const s = window.__omloReconnectGuard?.status?.(); if (s && typeof s.ready === 'boolean') return s.ready; } catch (_) {} try { return !!window.__omloMapTranslator?.getPosition?.(); } catch (_) { return false; } }
+  function rcTick() {
+    if (!cfg.rc) { rc.note = 'apagado'; rc.downSince = 0; return; }
+    if (window.__omloPanicModeActive) { rc.note = 'en pausa (pánico)'; return; }
+    const now = Date.now();
+    if (ready()) { if (rc.downSince && rc.tries) rc.last = 'reconectado ' + new Date().toTimeString().slice(0, 5); rc.downSince = 0; rc.tries = 0; rc.wasReady = true; rc.note = 'conectado' + (rc.last ? ' · ' + rc.last : ''); return; }
+    if (!rc.downSince) rc.downSince = now;
+    const down = Math.round((now - rc.downSince) / 1000);
+    if (now - rc.downSince < 8000) { rc.note = 'sin conexión hace ' + down + ' s; espero…'; return; }
+    if (now < rc.next) { rc.note = 'sin conexión hace ' + down + ' s · intento ' + rc.tries + ' (próximo en ' + Math.ceil((rc.next - now) / 1000) + ' s)'; return; }
+    const pw = [...document.querySelectorAll('input[type=password]')].filter(vis);
+    if (pw.length && pw.every(i => !i.value)) { rc.note = 'el juego pide la contraseña: entra tú (no la escribo)'; rc.next = now + 15000; return; }
+    const els = [...document.querySelectorAll('button,a,[role=button],input[type=button],input[type=submit],.button,.btn')]
+      .filter(el => !mine(el) && vis(el) && !el.disabled && RX.test(String(el.value || el.textContent || '').replace(/\s+/g, ' ').trim()));
+    rc.tries++; rc.next = now + (rc.tries < 6 ? 10000 : 60000);
+    if (!els.length) { rc.note = 'sin conexión hace ' + down + ' s: no veo botón para reconectar (intento ' + rc.tries + ')'; return; }
+    const el = els[0]; const t = String(el.value || el.textContent || '').trim();
+    try { el.click(); rc.note = 'toqué «' + t + '» (intento ' + rc.tries + ')'; } catch (_) { rc.note = 'no pude tocar «' + t + '»'; }
+  }
+  // ---------------- Detector de jugadores
+  function friends() { return new Set(String(cfg.friends || '').split(/[,;\n]/).map(x => x.trim().toLowerCase()).filter(Boolean)); }
+  function players() {
+    const T = window.__omloMapTranslator; if (!T?.getCreatures) return [];
+    const self = Number(T.getPlayerId?.() || 0); const me = T.getPosition?.(); const fr = friends();
+    let selfName = ''; try { selfName = String(window.gameClient?.player?.name || '').toLowerCase(); } catch (_) {}
+    return T.getCreatures().filter(c => {
+      const id = Number(c.id) || 0; if (!id || id === self) return false;
+      const name = String(c.name || '').trim(); if (!name || name.toLowerCase() === selfName) return false;
+      if (Number(c.type) === 2 || id >= 0x80000000) return false;                       // NPC
+      const isPl = Number(c.type) === 0 || id < 0x40000000;                             // jugadores: fuera del rango de monstruos
+      if (!isPl) return false;
+      if (me && Array.isArray(c.pos) && c.pos[2] !== me.z) return false;
+      return !fr.has(name.toLowerCase());
+    }).map(c => ({ id: Number(c.id), name: String(c.name), d: (me && Array.isArray(c.pos)) ? Math.max(Math.abs(c.pos[0] - me.x), Math.abs(c.pos[1] - me.y)) : null }));
+  }
+  function beep() {
+    try { if (window.__omloBg?.siren?.()) return; } catch (_) {}
+    try { const C = window.AudioContext || window.webkitAudioContext; const a = new C(); [0, 0.35, 0.7].forEach(t => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = 0.25; o.connect(g).connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + 0.22); }); setTimeout(() => { try { a.close(); } catch (_) {} }, 1500); } catch (_) {}
+  }
+  function toast(msg) {
+    let t = $('omlo-pd-toast');
+    if (!t) { t = document.createElement('div'); t.id = 'omlo-pd-toast'; t.style.cssText = 'position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#b32525;color:#fff;font:bold 14px Tahoma,sans-serif;padding:8px 14px;border:2px solid #fff;border-radius:6px;box-shadow:0 2px 10px #0008;pointer-events:none'; document.body.append(t); }
+    t.textContent = msg; t.style.display = ''; clearTimeout(t._h); t._h = setTimeout(() => { t.style.display = 'none'; }, 6000);
+  }
+  function pdTick() {
+    if (!cfg.pd) { pd.note = 'apagado'; pd.now = []; return; }
+    const now = Date.now(); const list = players(); pd.now = list;
+    const fresh = list.filter(p => !pd.seen.has(p.id) || now - pd.seen.get(p.id) > 60000);
+    for (const p of list) pd.seen.set(p.id, now);
+    for (const [id, t] of pd.seen) if (now - t > 300000) pd.seen.delete(id);
+    if (!list.length) { pd.note = 'vigilando: no hay jugadores' + (pd.alerts ? ' · avisos: ' + pd.alerts : ''); return; }
+    pd.note = 'JUGADOR: ' + list.map(p => p.name + (p.d != null ? ' (' + p.d + ' sqm)' : '')).join(', ');
+    if (!fresh.length) return;
+    pd.alerts++; pd.lastAlert = now;
+    const names = fresh.map(p => p.name).join(', ');
+    toast('⚠ Jugador cerca: ' + names);
+    if (cfg.sound) beep();
+    try { navigator.vibrate?.([300, 150, 300]); } catch (_) {}
+    if (cfg.act === 'pausar') { try { if (!window.__omloMaster?.status?.().apagado) window.__omloMaster?.off?.(); } catch (_) {} }
+    else if (cfg.act === 'ciudad') { try { const tr = window.__omloTrip?.status?.(); if (!tr?.viajando) $('omlo-trip-gi')?.click(); } catch (_) {} }
+  }
+  window.__omloPlayerSeen = () => (cfg.pd && pd.now.length) ? pd.now.map(p => p.name).join(', ') : '';
+  window.__omloRcPdStatus = () => ({ reconectar: { activo: cfg.rc, nota: rc.note, intentos: rc.tries }, detector: { activo: cfg.pd, accion: cfg.act, nota: pd.note, avisos: pd.alerts, ahora: pd.now } });
+  // ---------------- tarjetas
+  function card() {
+    const ap = $('omlo-antipres-card'); if (!ap || !ap.parentElement) return;
+    let c = $('omlo-rcpd-card');
+    if (!c) {
+      c = document.createElement('div'); c.id = 'omlo-rcpd-card'; c.className = 'mb-section mb-column-section';
+      c.innerHTML = '<div class="mb-label">Auto reconectar y detector de jugadores</div>' +
+        '<label class="mb-toggle"><input type="checkbox" id="omlo-rc-on"><span>Auto reconectar (toca el botón del juego para volver a entrar; nunca escribe la contraseña)</span></label>' +
+        '<div class="mb-small-note" id="omlo-rc-st"></div>' +
+        '<label class="mb-toggle"><input type="checkbox" id="omlo-pd-on"><span>Detector de jugadores</span></label>' +
+        '<div style="display:flex;gap:6px;align-items:center;margin:4px 0"><span>Al ver uno:</span><select id="omlo-pd-act"><option value="avisar">Solo avisar</option><option value="pausar">Avisar y TODO OFF</option><option value="ciudad">Avisar e ir a la ciudad</option></select></div>' +
+        '<label class="mb-toggle"><input type="checkbox" id="omlo-pd-snd"><span>Sonar alarma</span></label>' +
+        '<div style="margin:4px 0">Amigos (no avisa por ellos, separa con coma):</div><input id="omlo-pd-fr" type="text" style="width:100%;box-sizing:border-box;padding:6px;color:#000;background:#fff">' +
+        '<div class="mb-small-note" id="omlo-pd-st"></div>';
+      const q = s => c.querySelector(s);
+      q('#omlo-rc-on').onchange = e => { cfg.rc = e.target.checked; rc.tries = 0; rc.next = 0; save(); };
+      q('#omlo-pd-on').onchange = e => { cfg.pd = e.target.checked; pd.seen.clear(); save(); };
+      q('#omlo-pd-act').onchange = e => { cfg.act = e.target.value; save(); };
+      q('#omlo-pd-snd').onchange = e => { cfg.sound = e.target.checked; save(); };
+      const fr = q('#omlo-pd-fr'); fr.oninput = fr.onchange = e => { cfg.friends = e.target.value; save(); };
+    }
+    if (c.parentElement !== ap.parentElement || c.previousElementSibling !== ap) ap.insertAdjacentElement('afterend', c);
+    const q = s => c.querySelector(s);
+    if (q('#omlo-rc-on').checked !== cfg.rc) q('#omlo-rc-on').checked = cfg.rc;
+    if (q('#omlo-pd-on').checked !== cfg.pd) q('#omlo-pd-on').checked = cfg.pd;
+    if (q('#omlo-pd-snd').checked !== cfg.sound) q('#omlo-pd-snd').checked = cfg.sound;
+    if (q('#omlo-pd-act').value !== cfg.act) q('#omlo-pd-act').value = cfg.act;
+    const fr = q('#omlo-pd-fr'); if (document.activeElement !== fr && fr.value !== cfg.friends) fr.value = cfg.friends;
+    q('#omlo-rc-st').textContent = 'Reconectar: ' + rc.note;
+    q('#omlo-pd-st').textContent = 'Detector: ' + pd.note;
+  }
+  setInterval(() => { try { rcTick(); } catch (_) {} }, 2000);
+  setInterval(() => { try { pdTick(); } catch (_) {} try { card(); } catch (_) {} }, 700);
+})();
+
 // OMLO 9.9.3 — VISTA CLÁSICA (prueba): ventana propia, gris y compacta, como los bots antiguos.
 // Va en un Shadow DOM: el estilo del panel no la toca. No duplica funciones: cada control maneja el original de las pestañas.
 (() => {
@@ -15569,6 +15713,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       { t: 'auto', id: 'omlo-ad-sw', l: 'Auto Drop activo (tira estos objetos de la mochila)' },
       { t: 'row', l: '', items: [{ t: 'btn', id: 'omlo-ad-pick', l: 'Elegir objeto', live: true }, { t: 'btn', id: 'omlo-ad-now', l: 'Tirar ahora', live: true }] },
       { t: 'chips', id: 'omlo-ad-chips' },
+      { t: 'adpick' },
       { t: 'stat', id: 'omlo-ad-st' },
     ]],
     ['Training', [
@@ -15589,6 +15734,12 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
         { t: 'auto', id: 'omlo-lh-on', l: 'Alarma de vida ≤' }, { t: 'txt', id: 'omlo-lh-low', w: 38 },
         { t: 'auto', id: 'omlo-mr-on', l: 'Descanso por mana <' }, { t: 'txt', id: 'omlo-mr-low', w: 38 },
         { t: 'auto', id: 'omlo-ap-on', l: 'Antipresencia' }, { t: 'auto', id: 'omlo-wake-sw', l: 'Pantalla encendida' } ] },
+      { t: 'auto', id: 'omlo-rc-on', l: 'Auto reconectar (nunca escribe la contraseña)' },
+      { t: 'stat', id: 'omlo-rc-st' },
+      { t: 'auto', id: 'omlo-pd-on', l: 'Detector de jugadores' },
+      { t: 'row', l: 'Al ver uno', items: [{ t: 'sel', id: 'omlo-pd-act' }, { t: 'auto', id: 'omlo-pd-snd', l: 'Alarma' }] },
+      { t: 'row', l: 'Amigos', items: [{ t: 'txt', id: 'omlo-pd-fr', w: 170 }] },
+      { t: 'stat', id: 'omlo-pd-st' },
     ]],
   ];
   const CSS = `
@@ -15624,14 +15775,23 @@ button.b:active{border-style:inset}
 .hand{background:#e4e1da;color:#000;border:1px solid #777;padding:2px 8px;font:11px Tahoma,sans-serif;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
 .hand.sel{outline:2px solid #2e8b3e;font-weight:bold}.hand:disabled{opacity:.5}
 .offwarn{background:#b32525;color:#fff;font-weight:bold;text-align:center;padding:5px;cursor:pointer;margin:0 0 6px}
+.st{cursor:pointer;background:#1f8a36!important;font-weight:bold}
 .st.offst{background:#b32525!important}
 .win.min .body{display:none}
 @media (max-width:560px){.grid{grid-template-columns:1fr}.g{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}`;
   const isOnText = t => !/DESACTIV|APAGAD|\bOFF\b|DETENID/i.test(t) && /ACTIV|ENCEND|\bON\b/i.test(t);
-  let host = null, root = null, win = null;
+  let host = null, root = null, win = null; const st9 = { nextPick: 0, autoMin: false };
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   function control(it) {
     if (it.t === 'btn') { const b = mk('button', 'b', it.l || '…'); b.type = 'button'; b.onclick = () => { try { $(it.id)?.click(); } catch (_) {} }; b.dataset.src = it.id; b.dataset.kind = 'btn'; if (it.live) b.dataset.live = '1'; return b; }
+    if (it.t === 'adpick') {
+      const d = mk('div', 'adp'); d.dataset.kind = 'adpick';
+      const top = mk('div', 'row'); top.append(mk('span', 'rl', 'Agregar'));
+      const q = mk('input'); q.type = 'text'; q.placeholder = 'nombre o número (vacío = todo)'; q.style.width = '170px'; q.id = 'adq';
+      q.oninput = () => { d.dataset.sig = ''; drawPick(); };
+      top.append(q); const lst = mk('div', 'chips'); lst.id = 'adlist';
+      d.append(top, mk('div', 'stat', 'Toca un objeto de tu mochila para agregarlo a la lista:'), lst); return d;
+    }
     if (it.t === 'stat') { const d = mk('div', 'stat', ''); d.dataset.src = it.id; d.dataset.kind = 'stat'; return d; }
     if (it.t === 'chips') { const d = mk('div', 'chips', ''); d.dataset.src = it.id; d.dataset.kind = 'chips'; if (it.cls) d.dataset.cls = it.cls; return d; }
     const w = mk('label');
@@ -15647,6 +15807,23 @@ button.b:active{border-style:inset}
     f.onchange = () => { const o = $(it.id); if (!o) return; o.value = f.value; o.dispatchEvent(new Event('input', { bubbles: true })); o.dispatchEvent(new Event('change', { bubbles: true })); };
     w.append(f); return w;
   }
+  function drawPick() {
+    const d = root?.querySelector('[data-kind="adpick"]'); if (!d) return;
+    const A = window.__omloAutoDrop; if (!A?.candidates) return;
+    const list = A.candidates(root.getElementById('adq')?.value || '');
+    const sig = list.map(x => x.key + (x.inList ? '1' : '0') + x.count).join('|');
+    if (d.dataset.sig === sig) return; d.dataset.sig = sig;
+    const box = root.getElementById('adlist'); box.textContent = '';
+    if (!list.length) { box.append(mk('span', 'stat', 'No veo objetos (abre la mochila o cambia lo escrito).')); return; }
+    for (const x of list) {
+      const b = mk('button', 'hand'); b.type = 'button'; b.title = 'id ' + x.itemId;
+      if (x.thumb) { const im = mk('img'); im.src = x.thumb; im.width = 20; im.height = 20; im.style.imageRendering = 'pixelated'; b.append(im); }
+      b.append(document.createTextNode(x.name + (x.count > 1 ? ' ×' + x.count : '') + (x.inList ? ' ✓' : ' ＋')));
+      if (x.inList) b.classList.add('sel');
+      b.onclick = () => { try { A.addKey(x.key); } catch (_) {} d.dataset.sig = ''; setTimeout(() => { drawPick(); sync(); }, 120); };
+      box.append(b);
+    }
+  }
   function build() {
     host = document.createElement('div'); host.id = 'omlo-classic-host';
     root = host.attachShadow({ mode: 'open' });
@@ -15656,6 +15833,9 @@ button.b:active{border-style:inset}
     const ver = (document.querySelector('#minibia-bot-panel .mb-titlebar span[style*="font-size"]')?.textContent || '').trim();
     tb.append(mk('b', '', 'OMLO BOT 2.0 ' + ver));
     const stx = mk('span', 'st', '…'); stx.id = 'st'; tb.append(stx);
+    stx.setAttribute('role', 'button'); stx.title = 'Toca para encender / apagar todo';
+    stx.addEventListener('pointerdown', e => e.stopPropagation());
+    stx.onclick = e => { e.stopPropagation(); try { if (window.__omloAutoDrop?.picking?.()) $('omlo-ad-pick')?.click(); else $('omlo-master-btn')?.click(); } catch (_) {} setTimeout(sync, 150); };
     const bMin = mk('button', 'tbb', '–'); bMin.type = 'button'; bMin.title = 'Minimizar'; bMin.setAttribute('aria-label', 'Minimizar');
     const bTabs = mk('button', 'tbb', 'Pestañas'); bTabs.type = 'button'; bTabs.title = 'Volver a la vista con pestañas';
     bMin.onclick = e => { e.stopPropagation(); win.classList.toggle('min'); bMin.textContent = win.classList.contains('min') ? '+' : '–'; place(); };
@@ -15677,7 +15857,7 @@ button.b:active{border-style:inset}
     const log = mk('div', 'log'); log.id = 'log';
     const bar = mk('div', 'bar');
     const master = control({ t: 'btn', id: 'omlo-master-btn', live: true }); master.id = 'master';
-    bar.append(master, control({ t: 'btn', id: 'omlo-report-btn', l: 'Reporte' }));
+    bar.append(master, control({ t: 'btn', id: 'omlo-report-btn', l: 'Reporte' }), control({ t: 'btn', id: 'omlo-auto-diagnostic', l: 'Diagnóstico' }));
     est.append(log, bar); grid.append(est);
     body.append(grid); win.append(tb, body); root.append(win);
     document.body.append(host);
@@ -15721,7 +15901,15 @@ button.b:active{border-style:inset}
       else if (k === 'sel') { if (el.options.length !== o.options.length) { el.innerHTML = ''; for (const op of o.options) el.append(new Option(op.text, op.value)); } if (el.value !== o.value) el.value = o.value; }
       else if (el.value !== String(o.value ?? '')) el.value = String(o.value ?? '');
     }
-    const line = window.__omloStatusLine?.() || '';
+    try { if (!st9.nextPick || Date.now() > st9.nextPick) { st9.nextPick = Date.now() + 1500; drawPick(); } } catch (_) {}
+    try {
+      const picking = !!window.__omloAutoDrop?.picking?.();
+      if (picking && !win.classList.contains('min')) { win.classList.add('min'); st9.autoMin = true; place(); }
+      if (!picking && st9.autoMin) { st9.autoMin = false; win.classList.remove('min'); place(); }
+      const bm = root.querySelector('.tbb'); if (bm) bm.textContent = win.classList.contains('min') ? '+' : '–';
+    } catch (_) {}
+    let line = window.__omloStatusLine?.() || '';
+    try { if (window.__omloAutoDrop?.picking?.()) line = 'Auto Drop: toca objetos en la mochila · aquí = listo'; } catch (_) {}
     let isOff = false; try { isOff = !!window.__omloMaster?.status?.().apagado; } catch (_) {}
     const ow = root.getElementById('offwarn'); if (ow) ow.style.display = isOff ? '' : 'none';
     root.getElementById('st')?.classList.toggle('offst', isOff);
@@ -15745,6 +15933,9 @@ button.b:active{border-style:inset}
       b.style.cssText = 'min-width:30px;height:24px;padding:0 6px;font-size:14px;line-height:1;border-radius:4px;cursor:pointer';
       b.onclick = e => { e.stopPropagation(); setClassic(true); };
       const master = $('omlo-master-btn'); if (master && master.parentElement === bar) bar.insertBefore(b, master); else bar.append(b);
+      const rp = document.createElement('button'); rp.id = 'omlo-tab-report'; rp.type = 'button'; rp.textContent = '📤'; rp.title = 'Enviar reporte';
+      rp.style.cssText = b.style.cssText; rp.onclick = e => { e.stopPropagation(); try { $('omlo-report-btn')?.click(); } catch (_) {} };
+      bar.insertBefore(rp, b);
       let on = false; try { on = localStorage.getItem(KEY) === '1'; } catch (_) {}
       if (on) setClassic(true);
     }
