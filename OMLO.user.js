@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.76.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.77.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.76.0
+// @version      5.77.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3570,7 +3570,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.76.0</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.77.0</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -11460,6 +11460,149 @@ window.__omloNativeFollowDiagnostics = () => ({
     setState('En pausa'); if (msg) message(msg);
   }
 
+  // ===== 9.9.7: cambio de piso (subir y bajar con escalera, escala, rope o pala) =====
+  const LS_FLOORS = 'omlo.explorer.floors.v1', LS_FCT = 'omlo.explorer.fctypes.v1', LS_FCC = 'omlo.explorer.fctiles.v1';
+  const fcCfg = Object.assign({ mode: 'off', max: 2 }, (() => { try { return JSON.parse(localStorage.getItem(LS_FLOORS) || '{}'); } catch (_) { return {}; } })());
+  // tipos de objeto que cambian de piso: id → { dir: 'down'|'up', how: 'walk'|'use'|'rope'|'shovel' } (semillas + lo aprendido)
+  const FCT = new Map([[1948, { dir: 'up', how: 'use' }], [1968, { dir: 'up', how: 'use' }], [386, { dir: 'up', how: 'rope' }],
+    [593, { dir: 'down', how: 'shovel' }], [606, { dir: 'down', how: 'shovel' }], [608, { dir: 'down', how: 'shovel' }]]);
+  try { for (const [id, v] of Object.entries(JSON.parse(localStorage.getItem(LS_FCT) || '{}'))) FCT.set(Number(id), v); } catch (_) {}
+  const fcTiles = new Map();   // 'x,y,z' → { dir, how } casillas concretas aprendidas
+  try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(LS_FCC) || '{}'))) fcTiles.set(k, v); } catch (_) {}
+  const fcFailed = new Map(), floorsDone = new Set();
+  const fc = { goal: null, startZ: null, changes: 0, note: '' };
+  const fcSave = () => { try {
+    const o = {}; for (const [id, v] of FCT) if (![1948, 1968, 386, 593, 606, 608].includes(id)) o[id] = v; localStorage.setItem(LS_FCT, JSON.stringify(o));
+    const c = {}; let n = 0; for (const [k, v] of fcTiles) { if (++n > 400) break; c[k] = v; } localStorage.setItem(LS_FCC, JSON.stringify(c));
+    localStorage.setItem(LS_FLOORS, JSON.stringify(fcCfg)); } catch (_) {} };
+  const floorsOn = () => fcCfg.mode !== 'off';
+  function zAllowed(z) {
+    const s = fc.startZ ?? homeZ, m = Math.max(1, Math.min(5, Number(fcCfg.max) || 2));
+    const lo = s - (fcCfg.mode === 'up' || fcCfg.mode === 'both' ? m : 0), hi = s + (fcCfg.mode === 'down' || fcCfg.mode === 'both' ? m : 0);
+    return z >= lo && z <= hi;
+  }
+  const cheb2 = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  function candOk(x, y, z) {
+    const t = tileAt(x, y, z); if (!t?.items?.length) return false;
+    for (const it of t.items) { const f = defs()?.get(it.typeId), g = datDef(it.typeId); if (f?.isUnpassable && !FCT.has(it.typeId)) return false; if (learnedBlock.has(it.typeId) || isFieldItem(it.typeId, g)) return false; }
+    try { if (window.__omloDanger?.isBad(x, y, z)) return false; } catch (_) {}
+    return true;
+  }
+  function fcInfo(x, y, z) {
+    const k = key(x, y, z); if ((fcFailed.get(k) || 0) >= 2) return null;
+    if (fcTiles.has(k)) return { ...fcTiles.get(k), pri: 0 };
+    const t = tileAt(x, y, z); if (!t?.items?.length) return null;
+    for (const it of t.items) if (FCT.has(it.typeId)) return { ...FCT.get(it.typeId), pri: 0 };
+    if (hazards.has(k)) return { dir: '?', how: 'walk', pri: 1 };
+    // suelo raro que nunca pisamos: puede ser escalera o hueco → se prueba al final
+    const g = t.items.find(it => defs()?.get(it.typeId)?.isGround);
+    if (g && !safeTypes.has(g.typeId) && (typeCounts.get(g.typeId) || 0) < MIN_COMMON) return { dir: '?', how: 'walk', pri: 2 };
+    return null;
+  }
+  function fcPick(p) {
+    refreshCounts(p, true);
+    // distancias desde el jugador por casillas caminables
+    const R = 60, dist = new Map([[key(p.x, p.y, p.z), 0]]), q = [{ x: p.x, y: p.y, d: 0 }];
+    strictUnknown = false;
+    for (let h = 0; h < q.length && q.length < 20000; h++) { const c = q[h];
+      for (const [dx, dy] of STEPS) { const x = c.x + dx, y = c.y + dy, k = key(x, y, p.z);
+        if (dist.has(k) || Math.abs(x - p.x) > R || Math.abs(y - p.y) > R || !walkable(x, y, p.z)) continue; dist.set(k, c.d + 1); q.push({ x, y, d: c.d + 1 }); } }
+    const cands = [];
+    for (let dx = -R; dx <= R; dx++) for (let dy = -R; dy <= R; dy++) {
+      const x = p.x + dx, y = p.y + dy; const inf = fcInfo(x, y, p.z); if (!inf || !candOk(x, y, p.z)) continue;
+      const tz = inf.dir === 'down' ? p.z + 1 : inf.dir === 'up' ? p.z - 1 : null;
+      if (tz != null && !zAllowed(tz)) continue;
+      if (tz == null && !zAllowed(p.z + 1) && !zAllowed(p.z - 1)) continue;
+      if (inf.how === 'rope' && !window.__omloTrip?.config?.teclaRope) continue;
+      if (inf.how === 'shovel' && !window.__omloTrip?.config?.teclaPala) continue;
+      let best = null;
+      for (let ax = -1; ax <= 1; ax++) for (let ay = -1; ay <= 1; ay++) { if (!ax && !ay) continue;
+        const d = dist.get(key(x + ax, y + ay, p.z)); if (d != null && (!best || d < best.d)) best = { x: x + ax, y: y + ay, d }; }
+      if (!best) continue;
+      const fresh = tz == null ? 1 : floorsDone.has(tz) ? 2 : 0;
+      cands.push({ x, y, z: p.z, ...inf, tz, approach: { x: best.x, y: best.y }, d: best.d, fresh });
+    }
+    if (!cands.length) return false;
+    cands.sort((a, b) => a.fresh - b.fresh || a.pri - b.pri || a.d - b.d);
+    let c = cands[0];
+    if (c.fresh === 2) {   // todos los pisos alcanzables ya están recorridos
+      if (endMode !== 'reset') return false;
+      floorsDone.clear(); visited.clear(); covered.clear(); deadUnknown.clear();
+    }
+    floorsDone.add(p.z);
+    fc.goal = { ...c, at: Date.now(), tries: 0, waitUntil: 0 };
+    const what = { walk: 'escalera/hueco', use: 'escala', rope: 'hoyo de rope', shovel: 'hoyo tapado (pala)' }[c.how] || c.how;
+    log('Piso ' + p.z + ' recorrido: voy a ' + what + ' en ' + c.x + ',' + c.y + (c.pri === 2 ? ' (casilla rara, la pruebo)' : '') + ' → ' + (c.tz ?? '?'));
+    message('Piso ' + p.z + ' recorrido: voy a cambiar de piso por ' + what + ' (' + c.x + ', ' + c.y + ').');
+    return true;
+  }
+  function fcFail(g, why) {
+    const k = key(g.x, g.y, g.z); fcFailed.set(k, (fcFailed.get(k) || 0) + 2);
+    if (g.pri === 0 && fcTiles.has(k)) { fcTiles.delete(k); fcSave(); }
+    log('Cambio de piso falló en ' + g.x + ',' + g.y + ': ' + why); fc.goal = null; target = null; pending = null;
+  }
+  function fcAct(p, g, now) {
+    g.tries++;
+    const T = window.__omloTrip?.config || {}, I = window.__omloInput;
+    const tgt = { x: g.x, y: g.y, z: g.z };
+    if (g.how === 'walk') {
+      lastStepTile = { x: g.x, y: g.y, z: g.z };
+      const dir = STEPS.find(([dx, dy]) => p.x + dx === g.x && p.y + dy === g.y)?.[2];
+      if (g.tries % 2 === 0 || !dir) { if (!clickTile(p, tgt) && dir) pressDirection(dir); } else pressDirection(dir);
+      g.waitUntil = now + 1800;
+    } else if (g.how === 'use') {
+      (async () => { try { const r = await I?.menuAction?.(tgt, /^(use|usar|subir|climb)/i); if (!r?.ok) await I?.rightClick?.(tgt); } catch (_) {} })();
+      g.waitUntil = now + 2600;
+    } else if (g.how === 'rope' || g.how === 'shovel') {
+      const k = g.how === 'rope' ? T.teclaRope : T.teclaPala;
+      (async () => { try { pressKeyF(k); await new Promise(r => setTimeout(r, 350)); await I?.click?.(tgt, { force: true }); } catch (_) {} })();
+      if (g.how === 'shovel') { g.how = 'walk'; g.tries = 0; g.waitUntil = now + 1800; return; }   // tras cavar, se entra caminando
+      g.waitUntil = now + 2600;
+    }
+    message('Cambiando de piso (' + g.how + ') en ' + g.x + ', ' + g.y + ' · intento ' + g.tries + '/3');
+  }
+  function pressKeyF(value) {
+    const raw = String(value || '').trim().toUpperCase(); let code, kc;
+    if (/^F([1-9]|1[0-2])$/.test(raw)) { code = raw; kc = 111 + Number(raw.slice(1)); } else if (/^[0-9]$/.test(raw)) { code = 'Digit' + raw; kc = 48 + Number(raw); } else return false;
+    const el = document.getElementById('game') || document.querySelector('canvas') || document.body;
+    const o = { key: /^F/.test(raw) ? raw : raw, code, keyCode: kc, which: kc, bubbles: true, cancelable: true, composed: true, view: window };
+    try { el.dispatchEvent(new KeyboardEvent('keydown', o)); el.dispatchEvent(new KeyboardEvent('keyup', o)); return true; } catch (_) { return false; }
+  }
+  // devuelve true (turno resuelto) o una ruta hacia la casilla de al lado
+  function fcStep(p, now) {
+    const g = fc.goal;
+    if (now - g.at > 90000) { fcFail(g, 'tardé demasiado'); return true; }
+    if (g.waitUntil) { if (now < g.waitUntil) return true; g.waitUntil = 0; if (g.tries >= 3) { fcFail(g, '3 intentos sin cambiar de piso'); return true; } }
+    const d = cheb2(p, g);
+    if (d === 0) { fcFail(g, 'la pisé y no cambió de piso (no era escalera)'); safeTypesFromTile(p); return true; }
+    if (d === 1) { pending = null; fcAct(p, g, now); lastMove = now; return true; }
+    const r = plan(p, g.approach);
+    if (!r) { fcFail(g, 'no hay camino'); return true; }
+    return r;
+  }
+  function safeTypesFromTile(p) { for (const it of tileAt(p.x, p.y, p.z)?.items || []) safeTypes.add(it.typeId); }
+  function onFloorMoved(p) {
+    const prevZ = homeZ, dir = p.z > prevZ ? 'down' : 'up', g = fc.goal;
+    const src = g && g.z === prevZ ? { x: g.x, y: g.y } : lastStepTile;
+    if (src) {
+      const k = key(src.x, src.y, prevZ), how = g && g.z === prevZ ? (g.how === 'walk' && g.shovel ? 'shovel' : g.how) : 'walk';
+      fcTiles.set(k, { dir, how }); hazards.add(k);
+      // se aprende el tipo de objeto (para reconocer la misma escalera/hueco en otras cuevas)
+      const t = tileAt(src.x, src.y, prevZ);
+      for (const it of t?.items || []) { const isG = defs()?.get(it.typeId)?.isGround;
+        if (FCT.has(it.typeId)) continue;
+        if (!isG || (typeCounts.get(it.typeId) || 0) < MIN_COMMON) { FCT.set(it.typeId, { dir, how: how === 'shovel' ? 'walk' : how }); safeTypes.delete(it.typeId); }
+      }
+      fcSave();
+    }
+    fc.changes++;
+    log('Cambio de piso ' + prevZ + ' → ' + p.z + (g ? ' (buscado)' : ' (sin querer)') + '.');
+    homeZ = p.z; fc.goal = null; pending = null; target = null; lastPos = null; stuck = 0; hist.length = 0; blockedUntil.clear(); noRoute = 0;
+    refreshCounts(p, true); onArrive(p);
+    if (!zAllowed(p.z)) { floorsDone.add(p.z); message('Piso ' + p.z + ' está fuera del límite: busco cómo volver.'); }
+    else message('Ahora exploro el piso ' + p.z + '.');
+    lastMove = Date.now() + 800;
+  }
   function persistUnsafe() { /* ya no se guarda: un aprendizaje equivocado dejaba el explorador inútil para siempre */ }
   function onFloorChanged(p) {
     // Se cambió de piso sin querer: se aprende la casilla para no volver a pisarla.
@@ -11485,7 +11628,7 @@ window.__omloNativeFollowDiagnostics = () => ({
     if (window.__omloBg ? window.__omloBg.paused() : document.hidden) { halt('Pausa: pestaña oculta.'); return; }
     const p = readPos();
     if (!p) { message('Esperando una posición válida…'); return; }
-    if (p.z !== homeZ) { onFloorChanged(p); return; }
+    if (p.z !== homeZ) { if (floorsOn() && (fc.goal || zAllowed(p.z) || true)) { onFloorMoved(p); return; } onFloorChanged(p); return; }
     const now = Date.now();
     if (now < completedAt) return; // pausa entre vueltas completas
     if (moved >= 2) noRoute = 0;
@@ -11520,12 +11663,14 @@ window.__omloNativeFollowDiagnostics = () => ({
     }
     if (now - lastMove < stepDelay) return;
 
+    if (floorsOn() && !fc.goal && !zAllowed(p.z) && now - (fc.outAt || 0) > 3000) { fc.outAt = now; if (!fcPick(p)) message('Piso ' + p.z + ' fuera del límite y no encuentro salida conocida: exploro para buscarla.'); else return; }
     refreshCounts(p, false);
     // Si la meta anterior ya no sirve (descubierta o inaccesible), se elige otra.
     refreshCreatureTiles(p);
     strictUnknown = true;
     if (target && !(isGoalTile(target.x, target.y, p.z) && walkable(target.x, target.y, p.z))) target = null;
-    let route = plan(p, target);
+    let route = fc.goal ? fcStep(p, now) : plan(p, target);
+    if (route === true) return;
     if (!route && target) { target = null; route = plan(p, null); }
     // Sin ruta «prudente»: se permite pasar por objetos desconocidos y criaturas (comportamiento anterior).
     if (!route) { strictUnknown = false; route = plan(p, null); if (route) target = null; }
@@ -11542,6 +11687,8 @@ window.__omloNativeFollowDiagnostics = () => ({
       } else if (moved < 2) {
         // Nunca llegó a moverse: no es una exploración completa, es un problema de movimiento.
         halt('No encuentro por dónde explorar (' + steps + ' intentos con teclas y clic, ' + blockedUntil.size + ' casillas bloqueadas, ' + planStats.nodes + ' alcanzables). Pulsa «Exportar diagnóstico» si necesitas revisarlo.');
+      } else if (floorsOn() && fcPick(p)) {
+        lastMove = now + 300;
       } else if (endMode === 'reset') {
         // 9.8: si justo después de reiniciar sigue sin haber ninguna casilla nueva, el mapa de alrededor está incompleto:
         // en vez de repetir «Reiniciando en 3 s» para siempre, se da un paso (refresca el mapa) y se reintenta.
@@ -11587,9 +11734,10 @@ window.__omloNativeFollowDiagnostics = () => ({
     if (!p) { message('No puedo leer tu posición. ' + diag()); return; }
     if (!window.__omloMapTranslator?.getTileWorld) { message('El mapa aún no está listo. ' + diag()); return; }
     if (!tileAt(p.x, p.y, p.z)) { message('No hay datos del mapa en tu casilla. ' + diag()); return; }
+    if (!running) { fc.startZ = p.z; fc.goal = null; floorsDone.clear(); fcFailed.clear(); }
     homeZ = p.z; running = true; pending = null; stuck = 0; target = null; lastPos = null; completedAt = 0; startedAt = Date.now(); moved = 0; blockedUntil.clear();
     refreshCounts(p, true); onArrive(p);
-    setState('Explorando'); message('Explorando el piso ' + homeZ + '. No subirá ni bajará escaleras.');
+    setState('Explorando'); message('Explorando el piso ' + homeZ + (floorsOn() ? '. Al terminarlo cambiará de piso (' + ({ down: 'solo bajar', up: 'solo subir', both: 'subir y bajar' }[fcCfg.mode]) + ', hasta ' + fcCfg.max + ').' : '. No subirá ni bajará escaleras.'));
     try { window.__omloCombat?.setAttack?.(true); } catch (_) {}
   }
   function resetAll() { halt('Memoria de exploración borrada.'); visited.clear(); covered.clear(); deadUnknown.clear(); blockedUntil.clear(); steps = 0; paint(); }
@@ -11617,6 +11765,10 @@ window.__omloNativeFollowDiagnostics = () => ({
         <label class="om-field">Al terminar<select id="om-end-mode"><option value="stop">Detenerse</option><option value="reset">Reiniciar y repetir</option></select></label>
         <label class="om-field">Velocidad<select id="om-speed"><option value="850">Lenta</option><option value="520">Normal</option><option value="380">Rápida</option></select></label>
       </div>
+      <div class="om-grid2">
+        <label class="om-field">Cambiar de piso<select id="om-floors"><option value="off">No (solo este piso)</option><option value="down">Solo bajar</option><option value="up">Solo subir</option><option value="both">Subir y bajar</option></select></label>
+        <label class="om-field">Hasta<select id="om-floors-max"><option value="1">1 piso</option><option value="2">2 pisos</option><option value="3">3 pisos</option><option value="4">4 pisos</option></select></label>
+      </div>
       <label class="mb-toggle"><input type="checkbox" id="om-avoid-rare"><span>Evitar casillas raras (escaleras y huecos)</span></label>
       <div class="om-note">Se pausa solo mientras ataca o recoge loot. Con Escape se detiene.</div>
       <div id="om-loot-slot"></div>`;
@@ -11624,6 +11776,10 @@ window.__omloNativeFollowDiagnostics = () => ({
     msgEl = root.querySelector('#om-message'); diagEl = root.querySelector('#om-diag'); playBtn = root.querySelector('#om-play'); pillEl = root.querySelector('#om-pill-text');
     const end = root.querySelector('#om-end-mode'), speed = root.querySelector('#om-speed'), rare = root.querySelector('#om-avoid-rare');
     end.value = endMode; speed.value = String(stepDelay); rare.checked = avoidRare;
+    const fl = root.querySelector('#om-floors'), fm = root.querySelector('#om-floors-max');
+    fl.value = fcCfg.mode; fm.value = String(fcCfg.max);
+    fl.onchange = () => { fcCfg.mode = fl.value; fcSave(); fl.blur(); };
+    fm.onchange = () => { fcCfg.max = Number(fm.value) || 2; fcSave(); fm.blur(); };
     end.onchange = () => { endMode = end.value === 'reset' ? 'reset' : 'stop'; try { localStorage.setItem(LS_END, endMode); } catch (_) {} end.blur(); };
     speed.onchange = () => { stepDelay = Number(speed.value) || 520; try { localStorage.setItem(LS_SPEED, String(stepDelay)); } catch (_) {} speed.blur(); };
     rare.onchange = () => { avoidRare = rare.checked; try { localStorage.setItem(LS_RARE, avoidRare ? '1' : '0'); } catch (_) {} };
@@ -11646,7 +11802,8 @@ window.__omloNativeFollowDiagnostics = () => ({
 
   window.__omloExplorer = { walkableAt: (x, y, z) => walkable(x, y, z), clickTile, blockers: () => ({ aprendidos: [...learnedBlock], golpes: [...blockHits] }), pressDirection, start, stop: () => halt('Detenido.'), reset: resetAll, status: () => ({
     running, homeZ, visited: visited.size, steps, target, pending, stuck, holdReason, avoidRare, endMode, stepDelay,
-    unsafeTypes: [...unsafeTypes], hazards: hazards.size, planStats, moveMode, moved, position: readPos(), log: logLines.slice(-60).join('\n') }) };
+    unsafeTypes: [...unsafeTypes], hazards: hazards.size, planStats,
+    pisos: { modo: fcCfg.mode, max: fcCfg.max, inicio: fc.startZ, cambios: fc.changes, meta: fc.goal ? { x: fc.goal.x, y: fc.goal.y, how: fc.goal.how, a: fc.goal.tz, intentos: fc.goal.tries } : null, recorridos: [...floorsDone], fallidas: fcFailed.size, tiposAprendidos: [...FCT].map(([id, v]) => id + ':' + v.dir + '/' + v.how), casillas: fcTiles.size }, moveMode, moved, position: readPos(), log: logLines.slice(-60).join('\n') }) };
   // Compatibilidad con el diagnóstico y la barra superior del panel.
   window.__omloStudio28 = { explorer: true, status: () => window.__omloExplorer.status(), stop: () => halt('Detenido.') };
 })();
@@ -14140,7 +14297,9 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       b.id = 'omlo-master-btn'; b.type = 'button';
       // que el arrastre de la barra de título no se robe el toque
       for (const t of ['pointerdown', 'mousedown', 'touchstart']) b.addEventListener(t, e => e.stopPropagation());
-      b.addEventListener('click', e => { e.stopPropagation(); if (saved) restore(); else offAll(); paint(b); });
+      // 9.9.7: en el celular un toque llegaba 2 veces (toque + clic sintético) → se prendía y se volvía a apagar. Se ignora el 2.º dentro de 600 ms.
+      b.addEventListener('click', e => { e.stopPropagation(); const t = Date.now(); if (t - (window.__omloMasterLastTap || 0) < 600) return; window.__omloMasterLastTap = t;
+        if (saved) restore(); else offAll(); paint(b); });
       paint(b);
     }
     const btns = [...bar.querySelectorAll(':scope > button')];
@@ -14150,7 +14309,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   try { document.getElementById('omlo-master-btn')?.remove(); } catch (_) {}
   setInterval(mount, 1000);
   mount();
-  window.__omloMaster = { off: offAll, restore, status: () => ({ apagado: !!saved, guardado: saved }) };
+  window.__omloMaster = { off: offAll, restore, status: () => ({ apagado: !!saved, guardado: saved, ultimoToque: window.__omloMasterLastTap || 0 }) };
 })();
 // OMLO — Vigilante de apagados: anota cuando una funcion pasa de encendida a apagada (y si la pantalla estaba oculta) para el reporte.
 (() => {
@@ -15692,6 +15851,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       { t: 'row', l: '', items: [{ t: 'btn', id: 'om-play', live: true }, { t: 'btn', id: 'om-stop', l: '■ Detener' }, { t: 'btn', id: 'om-reset', l: '↺ Reiniciar' }] },
       { t: 'grid', items: [
         { t: 'sel', id: 'om-end-mode', l: 'Al terminar' }, { t: 'sel', id: 'om-speed', l: 'Velocidad' },
+        { t: 'sel', id: 'om-floors', l: 'Cambiar piso' }, { t: 'sel', id: 'om-floors-max', l: 'Hasta' },
         { t: 'auto', id: 'omc-attack', l: 'Atacar monstruos' }, { t: 'auto', id: 'om-avoid-rare', l: 'Evitar casillas raras' },
         { t: 'auto', id: 'omlo-pal-sw', l: 'Cazar con paladín' }, { t: 'txt', id: 'omlo-pal-keep', l: 'Distancia', w: 34 },
         { t: 'auto', id: 'omlo-pal-ap', l: 'Acercarse al monstruo' }, { t: 'txt', id: 'omlo-pal-fl', l: 'Huir si vida <', w: 38 },
@@ -15712,7 +15872,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     ['Auto Drop', [
       { t: 'auto', id: 'omlo-ad-sw', l: 'Auto Drop activo (tira estos objetos de la mochila)' },
       { t: 'row', l: '', items: [{ t: 'btn', id: 'omlo-ad-pick', l: 'Elegir objeto', live: true }, { t: 'btn', id: 'omlo-ad-now', l: 'Tirar ahora', live: true }] },
-      { t: 'chips', id: 'omlo-ad-chips' },
+      { t: 'chips', id: 'omlo-ad-chips', cls: 'chip ico' },
       { t: 'adpick' },
       { t: 'stat', id: 'omlo-ad-st' },
     ]],
@@ -15751,8 +15911,8 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
 .st{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#0a246a;border:1px solid #ffffff88;border-radius:3px;padding:1px 6px}
 .tbb{height:20px;min-width:22px;padding:0 5px;border:2px outset #f4f1ea;background:#d4d0c8;color:#111;font:bold 11px Tahoma,sans-serif;cursor:pointer;flex:0 0 auto}
 .body{overflow:auto;padding:8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:8px}
-fieldset{border:2px groove #f4f1ea;margin:0;padding:4px 8px 8px;min-width:0;display:flex;flex-direction:column;gap:5px}
+.grid{display:block;columns:330px 3;column-gap:8px}
+fieldset{border:2px groove #f4f1ea;margin:0 0 8px;padding:4px 8px 8px;min-width:0;display:flex;flex-direction:column;gap:5px;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;box-sizing:border-box;width:100%}
 legend{padding:0 4px;color:#111}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
 .row>.rl{min-width:36px}
@@ -15771,6 +15931,8 @@ button.b:active{border-style:inset}
 .off{background:#b32525!important;color:#fff!important;font-weight:bold}
 .stat{font-size:11px;color:#333;margin:2px 0 6px;min-height:12px}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.chip.ico{padding:2px;border-radius:4px;min-width:28px;min-height:28px;justify-content:center;background:#e9b4b4;border-color:#b32525}
+.chip.ico img{width:26px;height:26px;image-rendering:pixelated}
 .chip{background:#b32525;color:#fff;border:1px solid #7a1010;border-radius:10px;padding:2px 8px;font:11px Tahoma,sans-serif;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
 .hand{background:#e4e1da;color:#000;border:1px solid #777;padding:2px 8px;font:11px Tahoma,sans-serif;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
 .hand.sel{outline:2px solid #2e8b3e;font-weight:bold}.hand:disabled{opacity:.5}
@@ -15778,7 +15940,7 @@ button.b:active{border-style:inset}
 .st{cursor:pointer;background:#1f8a36!important;font-weight:bold}
 .st.offst{background:#b32525!important}
 .win.min .body{display:none}
-@media (max-width:560px){.grid{grid-template-columns:1fr}.g{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}`;
+@media (max-width:560px){.grid{columns:1}.g{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}`;
   const isOnText = t => !/DESACTIV|APAGAD|\bOFF\b|DETENID/i.test(t) && /ACTIV|ENCEND|\bON\b/i.test(t);
   let host = null, root = null, win = null; const st9 = { nextPick: 0, autoMin: false };
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -15895,7 +16057,8 @@ button.b:active{border-style:inset}
         const obs = [...o.querySelectorAll('button')]; const sig = obs.map(b => b.textContent + (b.disabled ? '0' : '1') + (b.style.outline ? '*' : '')).join('|') + '#' + (o.textContent || '');
         if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.textContent = '';
           if (!obs.length) el.append(mk('span', 'stat', (o.textContent || '').trim() || 'Lista vacía.'));
-          obs.forEach((ob, i) => { const c = mk('button', el.dataset.cls || 'chip'); c.disabled = !!ob.disabled; if (ob.style.outline) c.classList.add('sel'); c.type = 'button'; const im = ob.querySelector('img'); if (im) { const i2 = mk('img'); i2.src = im.src; i2.width = 20; i2.height = 20; c.append(i2); } c.append(document.createTextNode((ob.textContent || '').trim()));
+          obs.forEach((ob, i) => { const c = mk('button', el.dataset.cls || 'chip'); const ico = /\bico\b/.test(c.className); c.disabled = !!ob.disabled; if (ob.style.outline) c.classList.add('sel'); c.type = 'button'; const im = ob.querySelector('img'); if (im) { const i2 = mk('img'); i2.src = im.src; i2.width = 20; i2.height = 20; c.append(i2); } const tx = (ob.textContent || '').replace(/[✖✕×x]\s*$/, '').trim(); c.title = (ico ? 'Quitar ' : '') + tx;
+            if (!ico || !im) c.append(document.createTextNode(ico ? tx.replace(/^objeto\s*/i, '#') : (ob.textContent || '').trim()));
             c.onclick = () => { try { $(el.dataset.src).querySelectorAll('button')[i]?.click(); } catch (_) {} }; el.append(c); }); } }
       else if (k === 'auto') { const on = o.tagName === 'INPUT' ? !!o.checked : isOnText(o.textContent || ''); if (el.checked !== on) el.checked = on; }
       else if (k === 'sel') { if (el.options.length !== o.options.length) { el.innerHTML = ''; for (const op of o.options) el.append(new Option(op.text, op.value)); } if (el.value !== o.value) el.value = o.value; }
