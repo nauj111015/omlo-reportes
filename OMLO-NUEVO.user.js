@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OMLO NUEVO - Primibia
 // @namespace    local.primibia.omlo.nuevo
-// @version      1.1.0
+// @version      1.2.0
 // @description  OMLO NUEVO: bot reconstruido con una sola ventana (curación, comer, atacar y lootear, explorador, auto drop, reporte).
 // @match        https://play.primibia.com/*
 // @run-at       document-start
@@ -3824,6 +3824,205 @@ window.__omloLoadedOnce = Date.now();
   window.__omloTraining=window.__omloCombat;
 })();
 
+// OMLO — Cazar con paladín: ataca desde lejos y retrocede cuando un monstruo se acerca (kiting), sin perseguir.
+(() => {
+  'use strict';
+  const KEY = 'omlo.paladin.v1';
+  const cfg = { enabled: false, keep: 3, closeKey: '', farKey: '', fleeAt: 35, maxSteps: 4, v: 0 };
+  try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
+  cfg.enabled = false; // siempre arranca apagado
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ keep: cfg.keep, closeKey: cfg.closeKey, farKey: cfg.farKey, fleeAt: cfg.fleeAt, maxSteps: cfg.maxSteps, approach: cfg.approach !== false, v: 2 })); } catch (_) {} };
+  if (cfg.v !== 2) { cfg.maxSteps = 4; cfg.v = 2; }   // versión nueva: más pasos por pelea (antes 2)
+  const st = { retreats: 0, note: 'apagado', last: 0, prevChase: null, minD: null, n: 0, spells: 0, spellAt: 0, trail: [], hp: null, fleeing: false, run: 0, anchor: null, clearAt: 0 };
+  const tk = (x, y, z) => x + ',' + y + ',' + z;
+  function readHp() {
+    try { const p = window.__omloVitals?.()?.hpPct; if (p != null) return Math.round(p); } catch (_) {}
+    const el = document.getElementById('hp-text') || document.getElementById('mobile-hp-text');
+    const m = String(el?.textContent || '').match(/(\d+)\s*\/\s*(\d+)/);
+    return m && Number(m[2]) > 0 ? Math.round(100 * Number(m[1]) / Number(m[2])) : null;
+  }
+  const DIRS = [[0, -1, 'ArrowUp'], [1, 0, 'ArrowRight'], [0, 1, 'ArrowDown'], [-1, 0, 'ArrowLeft']];
+  const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+
+  function setChase(v) {
+    const c = window.__omloCombat; if (!c) return;
+    c.config.chase = v;
+    const sel = document.getElementById('omc-chase'); if (sel) sel.value = v;
+    try { const b = document.querySelector(`.chase-mode-btn[data-chase="${v}"]`); if (b && !b.classList.contains('active')) b.click(); } catch (_) {}
+  }
+  function chaseActive() { try { return document.querySelector('.chase-mode-btn.active')?.getAttribute('data-chase') || null; } catch (_) { return null; } }
+  function setEnabled(v) {
+    v = !!v; if (v === cfg.enabled) return;
+    cfg.enabled = v;
+    const c = window.__omloCombat;
+    if (v) { st.prevChase = c?.config.chase ?? null; setChase('stand'); st.note = 'activo: ataca desde lejos'; }
+    else { if (st.prevChase) setChase(st.prevChase); st.prevChase = null; st.note = 'apagado'; }
+    render();
+  }
+
+  function tick() {
+    { // el rastro se guarda siempre, aunque el modo esté apagado
+      const inp = window.__omloInput, q = inp?.playerPos?.();
+      const l = st.trail[st.trail.length - 1];
+      if (q && (!l || l.x !== q.x || l.y !== q.y || l.z !== q.z)) { st.trail.push({ x: q.x, y: q.y, z: q.z }); if (st.trail.length > 40) st.trail.shift(); }
+    }
+    if (!cfg.enabled) return;
+    const c = window.__omloCombat, ex = window.__omloExplorer, input = window.__omloInput;
+    if (!c || !ex || !input) { st.note = 'faltan módulos'; return; }
+    if (window.__omloPresenceActive || window.__omloPanicModeActive || window.__omloPanicActive) { st.note = 'en pausa'; return; }
+    const p = input.playerPos(); if (!p) { st.note = 'sin posición'; return; }
+    if (Date.now() - (st.enf || 0) > 1000) { st.enf = Date.now(); if (chaseActive() && chaseActive() !== 'stand') setChase('stand'); }
+    st.chaseNow = chaseActive();
+    const mons = (c.monstersDetail?.() || []).filter(m => m.z === p.z);
+    st.n = mons.length; st.hp = readHp();
+    if (!mons.length) { st.minD = null; st.fleeing = false; st.note = 'sin monstruos'; if (!st.clearAt) st.clearAt = Date.now(); if (Date.now() - st.clearAt > 2500) { st.run = 0; st.anchor = null; } return; }
+    st.clearAt = 0;
+    const d0 = Math.min(...mons.map(m => cheb(m, p)));
+    st.minD = d0;
+    const now = Date.now();
+    st.fleeing = cfg.fleeAt > 0 && st.hp !== null && st.hp < cfg.fleeAt + 8 * (window.__omloDanger?.level?.() || 0);
+    // Hechizo según distancia (tecla F; vacío = no usar).
+    const spellKey = d0 <= 2 ? cfg.closeKey : cfg.farKey;
+    if (spellKey && d0 <= 7 && now - st.spellAt > 2200) {
+      try { if (window.__omloAutoEat?.press?.(spellKey)) { st.spellAt = now; st.spells++; } } catch (_) {}
+    }
+    const prev = st.prevD; st.prevD = d0; st.prevAt = now;
+    const receding = prev != null && d0 > prev;           // el monstruo se está alejando: no retroceder, ni seguirlo
+    let dl = 0; try { dl = window.__omloDanger?.level?.() || 0; } catch (_) {}
+    st.danger = dl;
+    let ka = { keep: 0, steps: 0 }; try { ka = window.__omloDanger?.kite?.() || ka; } catch (_) {}
+    st.kiteAdj = ka;
+    const keepEff = cfg.keep + dl + ka.keep;   // monstruos que aprendí que pegan fuerte: más distancia
+    // 9.10: ACERCARSE. Si el monstruo está más lejos que la distancia elegida (y a la vista), se camina hacia él
+    // hasta quedar justo a esa distancia; ahí dispara y, si se acerca más, retrocede como antes.
+    if (cfg.approach !== false && !st.fleeing && d0 > keepEff && d0 <= 8) {
+      let looting = false; try { looting = (c.corpses?.() || 0) > 0 && !!c.config?.loot; } catch (_) {}
+      if (looting) { st.note = 'looteando: no me acerco (monstruo a ' + d0 + ')'; return; }
+      if (now - (st.apAt || 0) < 650 || input.busy?.()) { st.note = 'acercándome · monstruo a ' + d0; return; }
+      const tgt = mons.reduce((a, m) => cheb(m, p) < cheb(a, p) ? m : a);
+      let bestA = null;
+      for (const [dx, dy, key] of DIRS) {
+        const tt = { x: p.x + dx, y: p.y + dy, z: p.z };
+        if (mons.some(m => m.x === tt.x && m.y === tt.y)) continue;
+        let ok = false; try { ok = ex.walkableAt(tt.x, tt.y, tt.z); } catch (_) {}
+        if (!ok) continue;
+        const d = cheb(tgt, tt), dm = Math.min(...mons.map(m => cheb(m, tt)));
+        if (d >= d0 || dm < keepEff) continue;          // tiene que acercarme, sin pasar de la distancia elegida
+        const sc = -d * 10 - (Math.abs(tt.x - tgt.x) + Math.abs(tt.y - tgt.y));
+        if (!bestA || sc > bestA.sc) bestA = { key, sc, d, tt };
+      }
+      if (bestA) {
+        st.apAt = now; st.run = 0; st.anchor = null; st.approaches = (st.approaches || 0) + 1;
+        let clicked = false; try { if (ex.status?.().moveMode === 'click') clicked = !!ex.clickTile?.(p, bestA.tt); } catch (_) {}
+        if (!clicked) ex.pressDirection(bestA.key);
+        st.note = 'me acerco · monstruo a ' + d0 + ' → ' + bestA.d + ' (distancia ' + keepEff + ')';
+        return;
+      }
+    }
+    const must = st.fleeing ? d0 < 6 : (d0 < keepEff && !receding);
+    if (!must) { st.note = st.fleeing ? 'huyendo: ya lejos' : 'a distancia ' + d0 + ': dispara'; return; }
+    if (now - st.last < 900) return;           // un paso a la vez, con pausa para que no se enrede con el ataque
+    if (!st.anchor) st.anchor = { x: p.x, y: p.y, z: p.z };
+    // Límites para no alejarse de la pelea ni del cadáver: pocos pasos por pelea y nunca lejos del punto donde empezó
+    if (!st.fleeing) {
+      if (st.run >= Number(cfg.maxSteps ?? 2) + (st.kiteAdj?.steps || 0)) { st.note = 'ya retrocedí ' + st.run + ' pasos: pelea aquí (monstruo a ' + d0 + ')'; return; }
+      let looting = false; try { looting = (c.corpses?.() || 0) > 0 && !!c.config?.loot; } catch (_) {}
+      if (looting && d0 > 1) { st.note = 'looteando: no retrocedo (monstruo a ' + d0 + ')'; return; }
+    }
+    if (input.busy?.()) return;
+    const inTrail = new Set(st.trail.slice(0, -1).map(q => tk(q.x, q.y, q.z)));
+    let best = null;
+    for (const [dx, dy, key] of DIRS) {
+      const tt = { x: p.x + dx, y: p.y + dy, z: p.z };
+      if (mons.some(m => m.x === tt.x && m.y === tt.y)) continue;
+      let ok = false; try { ok = ex.walkableAt(tt.x, tt.y, tt.z); } catch (_) {}
+      if (!ok) continue;
+      const d = Math.min(...mons.map(m => cheb(m, tt)));
+      if (d <= d0) continue;                    // tiene que alejarme de verdad
+      if (!st.fleeing && st.anchor && cheb(tt, st.anchor) > 5) continue;   // no salirse del radio de 5 casillas
+      let onward = 0;
+      for (const [ex2, ey2] of DIRS) { const u = { x: tt.x + ex2, y: tt.y + ey2 }; if (!(u.x === p.x && u.y === p.y)) { try { if (ex.walkableAt(u.x, u.y, tt.z)) onward++; } catch (_) {} } }
+      const trail = inTrail.has(tk(tt.x, tt.y, tt.z)) ? 1 : 0;   // camino ya recorrido: se prefiere
+      const score = d * 10 + onward + trail * 15;
+      if (!best || score > best.score) best = { key, score, d, trail };
+    }
+    if (!best) {
+      // Arrinconado (pared/esquina): ningún paso directo aleja. Se busca un camino corto (hasta 4 pasos, rodeando monstruos y paredes)
+      // hasta una casilla más lejos de los monstruos y se da el primer paso, aunque ese paso no aleje todavía (deslizarse por la pared).
+      const monT = new Set(mons.map(m => tk(m.x, m.y, p.z)));
+      const seen = new Map([[tk(p.x, p.y, p.z), null]]);
+      let frontier = [{ x: p.x, y: p.y, first: null }], pick = null;
+      for (let depth = 1; depth <= 4 && frontier.length; depth++) {
+        const next = [];
+        for (const f of frontier) for (const [dx, dy, key] of DIRS) {
+          const nx = f.x + dx, ny = f.y + dy, k2 = tk(nx, ny, p.z);
+          if (seen.has(k2) || monT.has(k2)) continue;
+          let ok = false; try { ok = ex.walkableAt(nx, ny, p.z); } catch (_) {}
+          if (!ok) continue;
+          if (!st.fleeing && st.anchor && cheb({ x: nx, y: ny }, st.anchor) > 5) continue;
+          const first = f.first || key; seen.set(k2, first);
+          const d = Math.min(...mons.map(m => cheb(m, { x: nx, y: ny })));
+          const sc = d * 10 - depth;
+          if (d > d0 && (!pick || sc > pick.sc)) pick = { sc, first, d, depth };
+          next.push({ x: nx, y: ny, first });
+        }
+        frontier = next;
+      }
+      if (pick) best = { key: pick.first, score: pick.sc, d: pick.d, trail: 0 };
+    }
+    if (!best) { st.note = (st.fleeing ? 'huir: ' : '') + 'sin espacio para retroceder: pelea aquí'; return; }
+    st.last = now; st.retreats++; st.run++;
+    ex.pressDirection(best.key);
+    st.note = (st.fleeing ? 'HUYE (vida ' + st.hp + '%)' : 'retrocede') + ' · monstruo a ' + d0 + ' → ' + best.d + (best.trail ? ' · por el camino recorrido' : '');
+  }
+  setInterval(() => { try { tick(); render(); } catch (_) {} }, 250);
+
+  function paint(el, on) {
+    const col = on ? '#1f9d3a' : '#b32525';
+    for (const [k, v] of [['background', col], ['background-color', col], ['background-image', 'none'], ['color', '#fff'], ['border', '2px solid ' + (on ? '#6fe08a' : '#ff7a7a')]]) el.style.setProperty(k, v, 'important');
+  }
+  function render() {
+    const grid = document.querySelector('#omlo-tab-pane-other [data-omlo-grid="other"]');
+    if (!grid) return;
+    let c = document.getElementById('omlo-pal-card');
+    if (!c) {
+      c = document.createElement('section');
+      c.id = 'omlo-pal-card'; c.className = 'omlo-tab-card';
+      c.style.cssText = 'border:1px solid #555;border-radius:8px;padding:8px;margin:6px 0;background:rgba(0,0,0,.25);color:#eee;font-size:12px';
+      c.innerHTML = '<div style="font-weight:bold;margin-bottom:6px">Cazar con paladín</div>' +
+        '<button id="omlo-pal-sw" type="button" style="width:100%;padding:8px;border-radius:6px;font-weight:bold;margin-bottom:6px"></button>' +
+        '<label style="display:flex;align-items:center;gap:8px">Mantener distancia mínima de <input id="omlo-pal-keep" type="number" min="2" max="6" style="width:52px;text-align:center"> casillas</label>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px">' +
+        '<label>Hechizo cerca<input id="omlo-pal-ck" maxlength="3" placeholder="F5" style="width:100%;text-align:center"></label>' +
+        '<label>Hechizo lejos<input id="omlo-pal-fk" maxlength="3" placeholder="F6" style="width:100%;text-align:center"></label>' +
+        '<label>Huir si vida &lt; %<input id="omlo-pal-fl" type="number" min="0" max="90" style="width:100%;text-align:center"></label></div>' +
+        '<label style="display:flex;align-items:center;gap:8px;margin-top:6px">Retroceder como máximo <input id="omlo-pal-ms" type="number" min="0" max="6" style="width:52px;text-align:center"> pasos por pelea</label>' +
+        '<label style="display:flex;align-items:center;gap:8px;margin-top:6px"><input id="omlo-pal-ap" type="checkbox"> Acercarse al monstruo hasta esa distancia (no esperarlo quieto)</label>' +
+        '<div style="margin-top:6px;opacity:.8">Combina con «Atacar monstruos» y las lanzas/hechizos de la pestaña Explorar. Con esto activo el personaje no persigue (queda quieto) y retrocede si un monstruo se le acerca.</div>' +
+        '<div id="omlo-pal-st" style="margin-top:6px;opacity:.9"></div>';
+      grid.prepend(c);
+      c.querySelector('#omlo-pal-sw').onclick = () => setEnabled(!cfg.enabled);
+      c.querySelector('#omlo-pal-ap').onchange = e => { cfg.approach = !!e.target.checked; save(); };
+      c.querySelector('#omlo-pal-ck').onchange = e => { cfg.closeKey = e.target.value.trim().toUpperCase(); save(); };
+      c.querySelector('#omlo-pal-fk').onchange = e => { cfg.farKey = e.target.value.trim().toUpperCase(); save(); };
+      c.querySelector('#omlo-pal-fl').onchange = e => { cfg.fleeAt = Math.max(0, Math.min(90, Number(e.target.value) || 0)); save(); };
+      c.querySelector('#omlo-pal-ms').onchange = e => { cfg.maxSteps = Math.max(0, Math.min(6, Number(e.target.value) || 0)); save(); };
+      c.querySelector('#omlo-pal-keep').onchange = e => { cfg.keep = Math.max(2, Math.min(6, Number(e.target.value) || 3)); save(); };
+    }
+    const sw = c.querySelector('#omlo-pal-sw');
+    sw.textContent = cfg.enabled ? 'PALADÍN ACTIVADO' : 'PALADÍN DESACTIVADO';
+    paint(sw, cfg.enabled);
+    const k = c.querySelector('#omlo-pal-keep'); if (document.activeElement !== k) k.value = cfg.keep;
+    { const ms = c.querySelector('#omlo-pal-ms'); if (ms && document.activeElement !== ms) ms.value = cfg.maxSteps; }
+    { const ap = c.querySelector('#omlo-pal-ap'); if (ap) ap.checked = cfg.approach !== false; }
+    for (const [id, v] of [['#omlo-pal-ck', cfg.closeKey], ['#omlo-pal-fk', cfg.farKey], ['#omlo-pal-fl', cfg.fleeAt]]) { const el = c.querySelector(id); if (el && document.activeElement !== el) el.value = v; }
+    c.querySelector('#omlo-pal-st').textContent = `${st.note} · persecución: ${st.chaseNow ?? '?'} · monstruos: ${st.n} · vida: ${st.hp ?? '--'}% · retrocesos: ${st.retreats} · hechizos: ${st.spells}`;
+  }
+  window.__omloPaladin = { cfg, setEnabled, status: () => ({ activo: cfg.enabled, distanciaMin: cfg.keep, nota: st.note, monstruos: st.n, masCercano: st.minD, retrocesos: st.retreats, acercamientos: st.approaches || 0, acercarse: cfg.approach !== false, persecucion: st.chaseNow ?? null, hechizos: st.spells, vida: st.hp, huyendo: st.fleeing, hechizoCerca: cfg.closeKey, hechizoLejos: cfg.farKey, huirBajo: cfg.fleeAt }) };
+})();
+
+
+
 
 // =====================================================================================
 // OMLO NUEVO 1.0 — módulos nuevos (curación, comer, auto drop, ON/OFF, reporte y ventana).
@@ -3831,7 +4030,7 @@ window.__omloLoadedOnce = Date.now();
 // =====================================================================================
 (() => {
   'use strict';
-  const VERSION = '1.1';
+  const VERSION = '1.2';
   const $ = id => document.getElementById(id);
   const LOG = []; const log = s => { LOG.push(new Date().toTimeString().slice(0, 8) + ' ' + s); if (LOG.length > 80) LOG.shift(); };
   const ERR = []; window.addEventListener('error', e => { if (/ResizeObserver/.test(String(e.message))) return; ERR.push({ h: new Date().toTimeString().slice(0, 8), m: String(e.message || '').slice(0, 200), l: e.lineno }); if (ERR.length > 30) ERR.shift(); });
@@ -3895,12 +4094,13 @@ window.__omloLoadedOnce = Date.now();
     const sv = { explorer: false, attack: false, loot: false, eat: EAT.on, drop: DROP.on };
     try { const x = window.__omloExplorer; if (x?.status?.().running) { sv.explorer = true; x.stop(); } } catch (_) {}
     try { const c = window.__omloCombat; if (c?.config?.attack) { sv.attack = true; c.setAttack(false); } if (c?.config?.loot) { sv.loot = true; c.config.loot = false; const cb = $('omc-loot'); if (cb) cb.checked = false; } } catch (_) {}
+    sv.pal = !!pal()?.cfg?.enabled; try { if (sv.pal) pal().setEnabled(false); } catch (_) {} sv.mt = MT.on; sv.rm = RM.on; MT.on = false; RM.on = false;
     EAT.on = false; DROP.on = false; M.saved = sv; M.off = true; log('TODO OFF');
   }
   function masterOn() {
     const sv = M.saved || {}; M.off = false; M.saved = null;
     try { const c = window.__omloCombat; if (sv.attack) c.setAttack(true); if (sv.loot) { c.config.loot = true; const cb = $('omc-loot'); if (cb) cb.checked = true; } } catch (_) {}
-    if (sv.eat) EAT.on = true; if (sv.drop) DROP.on = true;
+    if (sv.eat) EAT.on = true; if (sv.drop) DROP.on = true; if (sv.mt) MT.on = true; if (sv.rm) RM.on = true; try { if (sv.pal) pal().setEnabled(true); } catch (_) {}
     try { if (sv.explorer) window.__omloExplorer.start(); } catch (_) {}
     log('TODO ON');
   }
@@ -3910,6 +4110,7 @@ window.__omloLoadedOnce = Date.now();
   setInterval(() => { if (!M.off) return;
     try { const x = window.__omloExplorer; if (x?.status?.().running) { x.stop(); } } catch (_) {}
     try { const c = window.__omloCombat; if (c?.config?.attack) c.setAttack(false); if (c?.config?.loot) { c.config.loot = false; const cb = $('omc-loot'); if (cb) cb.checked = false; } } catch (_) {}
+    try { if (pal()?.cfg?.enabled) pal().setEnabled(false); } catch (_) {} MT.on = false; RM.on = false;
     EAT.on = false; DROP.on = false; }, 400);
   window.__omloMaster = { toggle: masterToggle, off: masterOff, restore: masterOn, status: () => ({ apagado: M.off, guardado: M.saved }) };
 
@@ -3999,6 +4200,93 @@ window.__omloLoadedOnce = Date.now();
   setInterval(() => { dropTick(); }, 1200);
   window.__omloAutoDropWants = () => DROP.on && ds.busy;
 
+
+  // ---------- Hablar por el chat (magias)
+  function chatInput() {
+    const vis = el => !!el && el.isConnected && el.getClientRects().length > 0;
+    for (const sel of ['#chat-input', 'input[placeholder*="chat" i]', 'textarea[placeholder*="chat" i]', '#mobile-chat-input', 'input[id*="chat" i]']) {
+      const all = [...document.querySelectorAll(sel)].filter(e => !e.disabled && !e.closest?.('#minibia-bot-panel'));
+      const e = all.find(vis) || all[0]; if (e) return e; }
+    return null;
+  }
+  function say(text) {
+    const input = chatInput(); if (!input || !String(text || '').trim()) return false;
+    try {
+      input.focus({ preventScroll: true });
+      try { const proto = input.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, 'value').set.call(input, String(text).trim()); } catch (_) { input.value = String(text).trim(); }
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      const o = { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true, composed: true };
+      for (const t of ['keydown', 'keypress', 'keyup']) input.dispatchEvent(new KeyboardEvent(t, o));
+      setTimeout(() => { try { if (document.activeElement === input) input.blur(); } catch (_) {} }, 120);
+      return true;
+    } catch (_) { return false; }
+  }
+  window.__omloAutoEat = { press: pressKey };   // el módulo paladín lanza sus hechizos con esto
+
+  // ---------- Entrenar magia: lanza la magia cuando la mana llega al %
+  const MT = load('omlo.nuevo.magic', { on: false, spell: 'utevo lux', pct: 95, gap: 2 });
+  const ms = { note: 'apagado', n: 0, last: 0 };
+  setInterval(() => {
+    if (!MT.on) { ms.note = 'apagado'; return; }
+    if (!inGame()) { ms.note = 'esperando al personaje'; return; }
+    const v = vitals(); if (v.manaPct == null) { ms.note = 'no leo la mana'; return; }
+    const now = Date.now(), gap = Math.max(2, Number(MT.gap) || 2) * 1000;
+    if (v.manaPct < Number(MT.pct)) { ms.note = 'esperando mana ' + Math.round(v.manaPct) + '% / ' + MT.pct + '% · lanzadas: ' + ms.n; return; }
+    if (now - ms.last < gap) return;
+    if (say(MT.spell)) { ms.last = now; ms.n++; ms.note = 'lancé «' + MT.spell + '» · lanzadas: ' + ms.n; log('magia: ' + MT.spell); }
+    else ms.note = 'no encuentro el chat';
+  }, 500);
+
+  // ---------- Rune Maker: blank rune a la mano derecha → magia → runa hecha a la mochila
+  const RM = load('omlo.nuevo.rune', { on: false, spell: 'adori gran', mana: 240 });
+  const rs = { note: 'apagado', n: 0, busy: false, mine: false, castAt: 0 };
+  const BLANK = new Set([3147, 2260]), HAND = 5;
+  const idOf = e => { for (const k of ['itemId', 'typeId', 'id', 'clientId']) { const n = Number(e?.[k]); if (n > 0) return n; } return 0; };
+  function handItem() { try { const e = (window.__omloInput?.equipment?.() || []).find(x => Number(x.slot) === HAND); return e && idOf(e) ? e : null; } catch (_) { return null; } }
+  async function runeTick() {
+    if (!RM.on) { rs.note = 'apagado'; return; }
+    if (rs.busy) return;
+    const I = window.__omloInput; if (!I || !inGame()) { rs.note = 'esperando al personaje'; return; }
+    if (I.busy?.()) return;
+    const h = handItem(), hid = idOf(h), now = Date.now();
+    rs.busy = true;
+    try {
+      if (h && !BLANK.has(hid)) {
+        if (!rs.mine) { rs.note = 'deja la mano derecha vacía (tiene el objeto ' + hid + ')'; return; }
+        // runa recién hecha: a la mochila
+        const bag = (I.containers() || []).find(c => !I.isCorpse?.(c)); const body = bag ? I.bodyEl(bag.windowId) : null;
+        if (!body) { rs.note = 'abre la mochila para guardar la runa'; return; }
+        rs.note = 'guardando la runa en la mochila…';
+        await I.run(() => I.drag(I.equipEl(HAND), body)); await I.wait(800);
+        if (!handItem()) { rs.mine = false; rs.n++; log('runa hecha y guardada (' + rs.n + ')'); }
+        return;
+      }
+      if (!h) {
+        // poner una blank rune en la mano
+        let row = null; for (const c of I.containers() || []) { if (I.isCorpse?.(c)) continue; const s = (c.slots || []).find(x => x.occupied && BLANK.has(Number(x.itemId))); if (s) { row = { w: c.windowId, slot: s.slot }; break; } }
+        if (!row) { rs.note = 'no veo Blank Runes (abre la mochila)'; return; }
+        rs.note = 'pongo una blank rune en la mano…';
+        await I.run(() => I.drag(I.slotEl(row.w, row.slot), I.equipEl(HAND))); await I.wait(800);
+        if (BLANK.has(idOf(handItem()))) rs.mine = true;
+        return;
+      }
+      // blank en la mano: magia cuando hay mana
+      rs.mine = true;
+      const v = vitals(); if (v.mana == null) { rs.note = 'no leo la mana'; return; }
+      if (v.mana < Number(RM.mana)) { rs.note = 'esperando mana ' + v.mana + ' / ' + RM.mana + ' · runas: ' + rs.n; return; }
+      if (now - rs.castAt < 2500) return;
+      if (say(RM.spell)) { rs.castAt = now; rs.note = 'lancé «' + RM.spell + '»'; log('rune maker: ' + RM.spell); }
+      else rs.note = 'no encuentro el chat';
+    } catch (e) { rs.note = 'error: ' + (e?.message || e); }
+    finally { rs.busy = false; }
+  }
+  setInterval(() => { runeTick(); }, 1500);
+
+  // ---------- Cazar con paladín (motor del bot anterior; aquí solo se maneja)
+  const PALK = 'omlo.paladin.v1';
+  const pal = () => window.__omloPaladin;
+  const palSave = () => { const c = pal()?.cfg; if (!c) return; store(PALK, { keep: c.keep, closeKey: c.closeKey, farKey: c.farKey, fleeAt: c.fleeAt, maxSteps: c.maxSteps, approach: c.approach !== false, v: 2 }); };
+
   // ---------- Reporte (archivo nuevo.json del mismo repositorio)
   const REPO = 'nauj111015/omlo-reportes', TOKEN_KEY = 'omlo.report.token.v1';
   const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (_) { return ''; } };
@@ -4011,6 +4299,8 @@ window.__omloLoadedOnce = Date.now();
       maestro: { apagado: M.off, guardado: M.saved },
       curacion: { ...HEAL, nota: hs.note, usos: hs.casts, ultima: hs.lastKey },
       comer: { ...EAT, nota: es.note, veces: es.n },
+      magia: { ...MT, nota: ms.note, lanzadas: ms.n }, runas: { ...RM, nota: rs.note, hechas: rs.n, mano: idOf(handItem()) || null },
+      paladin: sOf(() => pal()?.status?.()),
       drop: { activo: DROP.on, objetos: DROP.items.map(e => e.id + ' ' + e.name), nota: ds.note, tirados: ds.dropped, historial: ds.hist },
       combate: sOf(() => { const c = window.__omloCombat; const s = c?.status?.() || {}; return { ataque: !!c?.config?.attack, loot: !!c?.config?.loot, caminar: !!c?.config?.lootWalk, teclaAtaque: c?.config?.attackKey, teclaLoot: c?.config?.lootKey, estado: s.estado || s.state || null, monstruos: (s.monsters || []).length, historial: (s.historial || s.history || []).slice?.(-15) }; }),
       explorador: sOf(() => { const s = window.__omloExplorer?.status?.() || {}; return { activo: s.running, piso: s.homeZ, visitadas: s.visited, pasos: s.steps, pisos: s.pisos, log: String(s.log || '').split('\n').slice(-25) }; }),
@@ -4105,6 +4395,7 @@ button.b:active{border-style:inset}
       row(txt('Tecla ataque', ...elVal('omc-key'), 40), txt('Tecla loot', ...elVal('omc-lootkey'), 40)),
       chk('Lootear cadáveres', ...elChk('omc-loot')),
       chk('Caminar al cadáver', ...elChk('omc-walk')),
+      row(sel('Persecución', [['keep', 'No cambiar'], ['chase', 'Perseguir al monstruo'], ['stand', 'Quieto']], ...elVal('omc-chase')), txt('Distancia máx.', ...elVal('omc-dist'), 30)),
       stat(() => { try { const s = window.__omloCombat?.status?.() || {}; return String(s.estado || s.state || '').slice(0, 120); } catch (_) { return ''; } })));
     grid.append(fs('Explorar',
       row(btn('▶ Explorar', () => { const x = window.__omloExplorer; if (M.off) { log('explorar: TODO OFF'); return; } if (x?.status?.().running) x.stop(); else x?.start?.(); }),
@@ -4113,6 +4404,22 @@ button.b:active{border-style:inset}
       row(sel('Cambiar piso', [['off', 'No'], ['down', 'Solo bajar'], ['up', 'Solo subir'], ['both', 'Subir y bajar']], ...elVal('om-floors')), sel('Hasta', [['1', '1 piso'], ['2', '2 pisos'], ['3', '3 pisos'], ['4', '4 pisos']], ...elVal('om-floors-max'))),
       chk('Evitar casillas raras', ...elChk('om-avoid-rare')),
       stat(() => window.__omloCaveStatus?.text || '')));
+    const saveM = () => store('omlo.nuevo.magic', MT), saveR = () => store('omlo.nuevo.rune', RM);
+    const pc = k => [() => pal()?.cfg?.[k], v => { const c = pal()?.cfg; if (!c) return; c[k] = v; palSave(); }];
+    grid.append(fs('Cazar con paladín',
+      chk('Cazar con paladín (ataca de lejos y retrocede)', () => !!pal()?.cfg?.enabled, v => { if (v && M.off) return; try { pal()?.setEnabled(v); } catch (_) {} }),
+      row(txt('Distancia', pc('keep')[0], v => pc('keep')[1](Math.max(2, Math.min(6, Number(v) || 3))), 30), txt('Huir si vida <', pc('fleeAt')[0], v => pc('fleeAt')[1](Math.max(0, Math.min(90, Number(v) || 0))), 30), mk('span', '', '%')),
+      row(chk('Acercarse al monstruo', () => pal()?.cfg?.approach !== false, v => pc('approach')[1](!!v)), txt('Retroceder máx.', pc('maxSteps')[0], v => pc('maxSteps')[1](Math.max(0, Math.min(6, Number(v) || 0))), 30)),
+      row(txt('Hechizo cerca', pc('closeKey')[0], v => pc('closeKey')[1](v.toUpperCase()), 40), txt('Hechizo lejos', pc('farKey')[0], v => pc('farKey')[1](v.toUpperCase()), 40)),
+      stat(() => { try { const s = pal()?.status?.() || {}; return (s.nota || '') + ' · monstruos: ' + (s.monstruos ?? 0) + ' · retrocesos: ' + (s.retrocesos ?? 0); } catch (_) { return ''; } })));
+    grid.append(fs('Entrenar magia',
+      chk('Entrenar magia', () => MT.on, v => { if (v && M.off) return; MT.on = v; saveM(); }),
+      row(txt('Magia', () => MT.spell, v => { MT.spell = v; saveM(); }, 110), txt('Mana ≥', () => MT.pct, v => { MT.pct = Number(v) || 95; saveM(); }, 34), mk('span', '', '%'), txt('cada (s)', () => MT.gap, v => { MT.gap = Number(v) || 2; saveM(); }, 30)),
+      stat(() => ms.note)));
+    grid.append(fs('Rune Maker',
+      chk('Hacer runas (usa la mano derecha)', () => RM.on, v => { if (v && M.off) return; RM.on = v; saveR(); }),
+      row(txt('Magia', () => RM.spell, v => { RM.spell = v; saveR(); }, 110), txt('Mana mín.', () => RM.mana, v => { RM.mana = Number(v) || 240; saveR(); }, 44)),
+      stat(() => rs.note + ' · runas: ' + rs.n)));
     // Auto Drop
     const icons = mk('div', 'row'), cands = mk('div', 'row'); const q = mk('input'); q.type = 'text'; q.placeholder = 'buscar: nombre o número'; q.style.width = '170px';
     q.oninput = () => { cands.dataset.sig = ''; drawDrop(); };
