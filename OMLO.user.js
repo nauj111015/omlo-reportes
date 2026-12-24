@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.66.1 - Primibia (PC)
+// @name         OMLO Ordenado 5.67.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.66.1
+// @version      5.67.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -117,7 +117,7 @@
   function buildResumen(){try{
       const m=window.__omloMapTranslator?.status?.()||{},f=window.__omloFoodSelectorStatus?.()||{},c=window.__omloStudio28?.status?.()||{},k=window.__omloCombat?.status?.()||{};
       return {version:window.__omloBuildVersion??null,ext:m.extLevel,resync:m.resync,mapLoads:m.mapLoads,tiles:m.tileCount,posicion:window.__omloMapTranslator?.getPosition?.()??null,
-        erroresMapa:{parseErrors:m.parseErrors,rechazados:m.rejectedPackets,porOpcode:m.rejectedOpcodeCounts,muestrasRechazo:m.rejectSamples,paquetesCompletos:m.fullSamples,ultimosAgregados:m.addLog,tramasLanza:m.frameTrace,ultimoError:m.lastError,ultimos:(m.errorLog||[]).slice(-8)},
+        erroresMapa:{parseErrors:m.parseErrors,rechazados:m.rejectedPackets,porOpcode:m.rejectedOpcodeCounts,muestrasRechazo:m.rejectSamples,paquetesCompletos:m.fullSamples,paquetesConError:m.errorSamples,ultimosAgregados:m.addLog,tramasLanza:m.frameTrace,ultimoError:m.lastError,ultimos:(m.errorLog||[]).slice(-8)},
         comida:{segundos:f.timerSeconds,intentos:f.attempts,confirmados:f.eatenConfirmed,accion:f.lastAction,error:f.lastError,gesto:window.__omloLastFoodUseGesture??null,entrenar:window.__omloPaladinTrain?.status?.()??null,pantalla:window.__omloWake?.status?.()??null,presencia:window.__omloPresence?.status?.()??null,paladin:window.__omloPaladin?.status?.()??null,autoDrop:window.__omloAutoDrop?.status?.()??null,autoEatTecla:window.__omloAutoEat?.status?.()??null},
         explorador:{activo:c.running,pasos:c.steps,espera:c.holdReason,atasco:c.stuck,evitarRaras:c.avoidRare,plan:c.planStats,peligros:c.hazards,visitadas:c.visited,destino:c.target,tiposInseguros:c.unsafeTypes,casillasPeligro:c.hazards,log:String(c.log||'').split('\n').slice(-60)},
         paneles:(()=>{try{return window.__omloLayoutDiag?.();}catch(e){return String(e);}})(),
@@ -355,7 +355,7 @@
     lastGoodPosition: state.lastGoodPosition ? {...state.lastGoodPosition} : null,
     floor: state.floor, tileCount: tiles.size, creatureCount: creatures.size,
     stackLearned: state.stackLearned||0, definitions: definitions.size, lastMapAt: state.lastMapAt, lastPacketAt: state.lastPacketAt,
-    rejectSamples: state.rejectSamples||{}, fullSamples: state.fullSamples||[], extLevel: state.extLevel, lastLootResponse: state.lastLootResponse ? { ...state.lastLootResponse } : null,
+    rejectSamples: state.rejectSamples||{}, fullSamples: state.fullSamples||[], errorSamples: state.errorSamples||[], extLevel: state.extLevel, lastLootResponse: state.lastLootResponse ? { ...state.lastLootResponse } : null,
     mapReady: isValidWorldPosition(state.position) && tiles.size > 0,
   });
 
@@ -490,7 +490,7 @@
   }
   // Aprendizaje de largos: un opcode desconocido que aparece al FINAL de la trama con siempre los mismos bytes detras
   // es de largo fijo. Tras verlo varias veces se aprende (se guarda) y se salta en cualquier posicion de la trama.
-  const KNOWN_OPS = new Set([6,10,20,21,30,50,100,150,215,217,101,102,103,104,105,106,107,108,109,110,111,112,113,114,120,121,122,123,130,131,132,133,134,140,141,142,143,144,145,146,160,161,162,163,170,172,180,181,190,191,210,211,212,218,220,221,222,223,224,225,226,230,232,233,234,235,240,242,243,244,245,246,248,249,250,251,252,253,254]);
+  const KNOWN_OPS = new Set([6,10,20,21,30,50,100,150,185,215,217,101,102,103,104,105,106,107,108,109,110,111,112,113,114,120,121,122,123,130,131,132,133,134,140,141,142,143,144,145,146,160,161,162,163,170,172,180,181,190,191,210,211,212,218,220,221,222,223,224,225,226,230,232,233,234,235,240,242,243,244,245,246,248,249,250,251,252,253,254]);
   const opLenObs = (() => { try { return JSON.parse(localStorage.getItem('omlo.opObs.v1') || '{}') || {}; } catch (_) { return {}; } })();
   // 7.9: marcadores de longitud fija (ext 58): se saltan solo si el largo cuadra con el final del paquete o con un opcode conocido
   function skipFixed(r, lens) {
@@ -809,7 +809,12 @@
           case 246: { const n=r.u16(); if(n>4096) throw new Error("invalid creature ID list count"); r.skip(n*4); break; }
           case 253: { const n=r.u16(); if(n>512) throw new Error("invalid feature count"); r.skip(n*2); break; }
           case 254: { const flag=r.u8(), n=r.u16(); if(n>4096) throw new Error("invalid loot entry count"); r.skip(n*(state.extLevel>=32?9:7)); break; }
-          case 252: { const n=r.u16(); if(n>512) throw new Error("invalid creature flag count"); r.skip(n*(state.extLevel>=27?7:6)); break; }
+          case 252: {   // marcas de criatura: ext 27–58 = 7 bytes por entrada; ext 70 = 10 (id u32 + 6). Se elige el largo que cuadra con lo que sigue.
+            const n=r.u16(); if(n>512) throw new Error("invalid creature flag count");
+            const sizes=state.extLevel>=70?[10,7,6]:state.extLevel>=27?[7,10,6]:[6,7,10];
+            const fit=sizes.find(L=>r.remaining>=n*L&&(r.remaining===n*L||KNOWN_OPS.has(r.b[r.p+n*L])));
+            r.skip(n*(fit||sizes[0])); break; }
+          case 185: if (!skipFixed(r, [6])) { if (!learnOpLen(r, op)) resyncToMap(r, bytes, op); } break; // ext 70
           case 220: r.skip(8); break; // live skill bonuses, Age
           case 245: break; // native ping; no payload
           case 226: r.skip(1); break; // one-byte client state
@@ -972,6 +977,10 @@
       state.lastErrorPacketPrefix=packetPrefixHex(bytes);
       (state.errorLog=state.errorLog||[]).push({op:state.lastErrorOpcode,at:r.p,len:bytes.length,hex:packetPrefixHex(bytes,72)});
       if(state.errorLog.length>3)state.errorLog.shift();
+      try{ // 9.6: paquete completo de los errores de lectura (máx. 3) para corregirlos fuera de línea
+        const pe=state.errorSamples||(state.errorSamples=[]);
+        if(pe.length<3&&bytes.length<=6000)pe.push({op:state.lastErrorOpcode,at:r.p,ext:state.extLevel,err:String(state.lastError||''),pos:state.position?{...state.position}:null,hex:Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('')});
+      }catch(_){}
       if(touched) state.parsedPackets++;
       state.tileCount=tiles.size; state.creatureCount=creatures.size;
       return touched;
@@ -3468,7 +3477,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.66.1</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.67.0</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
