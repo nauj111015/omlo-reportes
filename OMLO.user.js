@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.79.0 - Primibia (PC)
+// @name         OMLO Ordenado 6.0.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.79.0
+// @version      6.0.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3575,7 +3575,7 @@ window.__omloLoadedOnce = Date.now();
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.79.0</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 6.0.0</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -16012,8 +16012,7 @@ button.b:active{border-style:inset}
     const bMin = mk('button', 'tbb', '–'); bMin.type = 'button'; bMin.title = 'Minimizar'; bMin.setAttribute('aria-label', 'Minimizar');
     const bTabs = mk('button', 'tbb', 'Pestañas'); bTabs.type = 'button'; bTabs.title = 'Volver a la vista con pestañas';
     bMin.onclick = e => { e.stopPropagation(); win.classList.toggle('min'); bMin.textContent = win.classList.contains('min') ? '+' : '–'; place(); };
-    bTabs.onclick = e => { e.stopPropagation(); setClassic(false); };
-    tb.append(bMin, bTabs);
+    tb.append(bMin);   // 9.9.10: la vista con pestañas se eliminó; esta es la única ventana del bot
     const body = mk('div', 'body'), grid = mk('div', 'grid');
     const warn = mk('div', 'offwarn', '⚠ TODO OFF: el bot apaga todo lo que actives. Toca aquí para reactivar.'); warn.id = 'offwarn'; warn.style.display = 'none';
     warn.onclick = () => { try { window.__omloMaster?.toggle?.(); } catch (_) {} setTimeout(sync, 150); }; body.append(warn);
@@ -16053,7 +16052,12 @@ button.b:active{border-style:inset}
     try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (_) {}
     if (on && !host) build();
     if (host) host.style.display = on ? '' : 'none';
-    const panel = $('minibia-bot-panel'); if (panel) panel.style.visibility = on ? 'hidden' : '';
+    hidePanel();
+  }
+  // 9.9.10: el panel viejo (pestañas) queda oculto para siempre; solo se conserva por dentro porque las funciones del bot viven ahí
+  function hidePanel() {
+    if (!$('omlo-hide-old-panel')) { const st = document.createElement('style'); st.id = 'omlo-hide-old-panel';
+      st.textContent = '#minibia-bot-panel{visibility:hidden!important;pointer-events:none!important;opacity:0!important}'; (document.head || document.documentElement).append(st); }
   }
   function sync() {
     if (!host || host.style.display === 'none') return;
@@ -16099,9 +16103,10 @@ button.b:active{border-style:inset}
     }
   }
   function ensure() {
+    hidePanel();
     const panel = $('minibia-bot-panel'); if (!panel || !panel.querySelector('#omlo-tabbed-interface')) return;
-    const bar = panel.querySelector('.mb-titlebar');
-    if (bar && !$('omlo-classic-toggle')) {
+    if (!host || host.style.display === 'none') setClassic(true);
+    if (false) {
       const b = document.createElement('button');
       b.id = 'omlo-classic-toggle'; b.type = 'button'; b.textContent = '▦'; b.title = 'Vista clásica'; b.setAttribute('aria-label', 'Abrir vista clásica');
       b.style.cssText = 'min-width:30px;height:24px;padding:0 6px;font-size:14px;line-height:1;border-radius:4px;cursor:pointer';
