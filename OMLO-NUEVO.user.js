@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OMLO NUEVO - Primibia
 // @namespace    local.primibia.omlo.nuevo
-// @version      1.0.0
+// @version      1.1.0
 // @description  OMLO NUEVO: bot reconstruido con una sola ventana (curación, comer, atacar y lootear, explorador, auto drop, reporte).
 // @match        https://play.primibia.com/*
 // @run-at       document-start
@@ -3831,7 +3831,7 @@ window.__omloLoadedOnce = Date.now();
 // =====================================================================================
 (() => {
   'use strict';
-  const VERSION = '1.0';
+  const VERSION = '1.1';
   const $ = id => document.getElementById(id);
   const LOG = []; const log = s => { LOG.push(new Date().toTimeString().slice(0, 8) + ' ' + s); if (LOG.length > 80) LOG.shift(); };
   const ERR = []; window.addEventListener('error', e => { if (/ResizeObserver/.test(String(e.message))) return; ERR.push({ h: new Date().toTimeString().slice(0, 8), m: String(e.message || '').slice(0, 200), l: e.lineno }); if (ERR.length > 30) ERR.shift(); });
@@ -3864,7 +3864,15 @@ window.__omloLoadedOnce = Date.now();
   }
   function vitals() {
     let s = {}; try { s = window.gameClient?.player?.state || {}; } catch (_) {}
-    const dH = pairFromDom(['hp-text', 'mobile-hp-text']), dM = pairFromDom(['mana-text', 'mobile-mana-text', 'mp-text', 'mobile-mp-text']);
+    // fuente principal: el resumen del juego (__stateDigest → __omloNoTrap): hp/mana = [actual, máximo]
+    let dH = null, dM = null;
+    try { const pl = window.__omloNoTrap?.()?.player || {}; const ph = pl.hp, pm = pl.mana;
+      if (Array.isArray(ph) && +ph[1] > 0) dH = { cur: +ph[0], max: +ph[1] }; if (Array.isArray(pm) && +pm[1] > 0) dM = { cur: +pm[0], max: +pm[1] }; } catch (_) {}
+    // respaldo: barras de la pantalla
+    const hud = cls => { try { const f = document.querySelector('.character-status .energy-fill.' + cls) || document.querySelector('.energy-fill.' + cls); const t = f?.closest?.('.energy-bar')?.querySelector('.energy-value')?.textContent || ''; const m = t.replace(/,/g, '').match(/(\d+)\s*\/\s*(\d+)/); return m && +m[2] > 0 ? { cur: +m[1], max: +m[2] } : null; } catch (_) { return null; } };
+    dH = dH || pairFromDom(['hp-text', 'mobile-hp-text']) || hud('hitpoints');
+    dM = dM || pairFromDom(['mana-text', 'mobile-mana-text', 'mp-text', 'mobile-mp-text']) || hud('mana');
+    if (dH) s = { ...s, health: dH.cur }; if (dM) s = { ...s, mana: dM.cur };
     let hp = Number(s.health), mana = Number(s.mana);
     if (!Number.isFinite(hp) && dH) hp = dH.cur; if (!Number.isFinite(mana) && dM) mana = dM.cur;
     let maxHp = dH?.max || Number(s.maxHealth) || 0, maxMana = dM?.max || Number(s.maxMana) || 0;
@@ -3980,7 +3988,7 @@ window.__omloLoadedOnce = Date.now();
       const same = () => { const f = bagRows().find(r => r.w === row.w && r.slot === row.slot); return !!f && f.id === row.id; };
       if (!same()) { ds.note = 'la mochila cambió, reintento'; return; }
       const before = rows.filter(r => r.id === row.id).reduce((a, r) => a + r.count, 0);
-      const ok = await I.run(() => I.drag(row.el, { x: pos.x, y: pos.y, z: pos.z }, { before: same, ctrl: true }));
+      const ok = await I.run(() => I.drag(row.el, { x: pos.x, y: pos.y, z: pos.z }, { before: same }));
       await I.wait(900);
       const after = bagRows().filter(r => r.id === row.id).reduce((a, r) => a + r.count, 0);
       if (ok && after < before) { ds.dropped++; ds.note = 'tirado · total: ' + ds.dropped; ds.hist.push(new Date().toTimeString().slice(0, 8) + ' ' + row.id + '×' + (before - after)); if (ds.hist.length > 20) ds.hist.shift(); }
@@ -4057,10 +4065,11 @@ button.b:active{border-style:inset}
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   let host, root, win, stEl;
   const binds = [];   // { el, get, set }
-  function chk(label, get, set) { const w = mk('label'), c = mk('input'); c.type = 'checkbox'; c.onchange = () => { set(c.checked); refresh(); }; w.append(c, mk('span', '', label)); binds.push({ el: c, get: () => !!get(), kind: 'chk' }); return w; }
+  function chk(label, get, set) { const w = mk('label'), c = mk('input'); c.type = 'checkbox';
+    c.onchange = () => { const t = Date.now(); if (t - (c._t || 0) < 500) { c.checked = !c.checked; return; } c._t = t; set(c.checked); log((c.checked ? 'activé: ' : 'desactivé: ') + label); setTimeout(refresh, 120); }; w.append(c, mk('span', '', label)); binds.push({ el: c, get: () => !!get(), kind: 'chk' }); return w; }
   function txt(label, get, set, width) { const w = mk('label'); if (label) w.append(mk('span', '', label)); const i = mk('input'); i.type = 'text'; i.style.width = (width || 50) + 'px'; i.onchange = () => set(i.value.trim()); w.append(i); binds.push({ el: i, get: () => String(get() ?? ''), kind: 'txt' }); return w; }
   function sel(label, opts, get, set) { const w = mk('label'); if (label) w.append(mk('span', '', label)); const s = mk('select'); for (const [v, t] of opts) s.append(new Option(t, v)); s.onchange = () => set(s.value); w.append(s); binds.push({ el: s, get: () => String(get() ?? ''), kind: 'txt' }); return w; }
-  function btn(label, fn, cls) { const b = mk('button', 'b' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.onclick = () => { try { fn(b); } catch (e) { log('error botón: ' + e.message); } setTimeout(refresh, 150); }; return b; }
+  function btn(label, fn, cls) { const b = mk('button', 'b' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.onclick = () => { const t = Date.now(); if (t - (b._t || 0) < 500) return; b._t = t; try { fn(b); } catch (e) { log('error botón: ' + e.message); } setTimeout(refresh, 150); }; return b; }
   function stat(get) { const d = mk('div', 'stat'); binds.push({ el: d, get, kind: 'stat' }); return d; }
   function row(...xs) { const r = mk('div', 'row'); r.append(...xs); return r; }
   function fs(title, ...xs) { const f = mk('fieldset'); f.append(mk('legend', '', title), ...xs); return f; }
@@ -4169,6 +4178,12 @@ button.b:active{border-style:inset}
     const t = statusLine(); if (stEl.textContent !== '● ' + t) stEl.textContent = '● ' + t; stEl.classList.toggle('off', M.off);
     try { drawDrop(); } catch (_) {}
   }
+  // El bot hace clics/arrastres «sobre» el mapa buscando el elemento en ese punto. Si la ventana tapa el mapa, el clic caía en la ventana
+  // (por eso el Drop y el loot fallaban). Ahora, para esa búsqueda, la ventana se ignora y se devuelve lo que hay debajo.
+  (() => { const orig = document.elementFromPoint.bind(document);
+    document.elementFromPoint = (x, y) => { let el = orig(x, y);
+      if (host && el === host) { const v = host.style.visibility; host.style.visibility = 'hidden'; try { el = orig(x, y); } finally { host.style.visibility = v; } }
+      return el; }; })();
   const start = () => { build(); setInterval(() => { try { refresh(); } catch (_) {} }, 700); log('OMLO NUEVO ' + VERSION + ' iniciado'); };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start, { once: true });
   window.__omloNuevo = { version: VERSION, resumen, upload, log: () => LOG.slice() };
