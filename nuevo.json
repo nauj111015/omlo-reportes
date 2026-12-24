@@ -1,12 +1,12 @@
 {
- "enviado": "2026-12-24T19:56:13.492Z",
+ "enviado": "2026-12-24T19:59:12.298Z",
  "motivo": "manual",
  "resumen": {
   "bot": "OMLO NUEVO 1.3",
   "inyecciones": 1,
   "posicion": {
-   "x": 32624,
-   "y": 31936,
+   "x": 32630,
+   "y": 31938,
    "z": 11
   },
   "vitales": {
@@ -75,9 +75,13 @@
    "huirBajo": 35
   },
   "drop": {
-   "activo": false,
-   "objetos": [],
-   "nota": "apagado",
+   "activo": true,
+   "objetos": [
+    "3505 objeto 3505",
+    "3276 objeto 3276",
+    "3378 objeto 3378"
+   ],
+   "nota": "no logro tirar objetos; reintento en 8 s",
    "tirados": 0,
    "metodo": 1,
    "historial": []
@@ -96,14 +100,16 @@
     "16:53:10 Activado.",
     "16:53:11 Sin monstruos a 5 casillas.",
     "16:53:31 Activado.",
-    "16:53:32 Sin monstruos a 5 casillas."
+    "16:53:32 Sin monstruos a 5 casillas.",
+    "16:59:03 Activado.",
+    "16:59:04 Sin monstruos a 5 casillas."
    ]
   },
   "explorador": {
    "activo": true,
    "piso": 11,
-   "visitadas": 1,
-   "pasos": 151,
+   "visitadas": 2,
+   "pasos": 162,
    "pisos": {
     "modo": "off",
     "max": 2,
@@ -123,31 +129,31 @@
     "casillas": 0
    },
    "log": [
-    "16:56:02  Casilla bloqueada 32625,31936: se busca otro camino.",
-    "16:56:02  Meta nueva 32624,31940 (a 4 pasos, estoy en 32624,31936)",
-    "16:56:02  Explorando hacia 32624, 31940 · faltan 4 casillas · teclas",
-    "16:56:02  Explorando hacia 32624, 31940 · faltan 4 casillas · clic",
-    "16:56:03  Casilla bloqueada 32624,31937: se busca otro camino.",
-    "16:56:03  Meta nueva 32623,31940 (a 5 pasos, estoy en 32624,31936)",
-    "16:56:03  Explorando hacia 32623, 31940 · faltan 5 casillas · teclas",
-    "16:56:04  Explorando hacia 32623, 31940 · faltan 5 casillas · clic",
-    "16:56:05  Casilla bloqueada 32623,31936: se busca otro camino.",
-    "16:56:05  Esperando datos del mapa… (9/10)",
-    "16:56:06  Meta nueva 32628,31936 (a 4 pasos, estoy en 32624,31936)",
-    "16:56:06  Explorando hacia 32628, 31936 · faltan 4 casillas · teclas",
-    "16:56:07  Explorando hacia 32628, 31936 · faltan 4 casillas · clic",
-    "16:56:08  Casilla bloqueada 32625,31936: se busca otro camino.",
-    "16:56:08  Meta nueva 32624,31940 (a 4 pasos, estoy en 32624,31936)",
-    "16:56:08  Explorando hacia 32624, 31940 · faltan 4 casillas · teclas",
-    "16:56:09  Explorando hacia 32624, 31940 · faltan 4 casillas · clic",
-    "16:56:10  Casilla bloqueada 32624,31937: se busca otro camino.",
-    "16:56:10  Meta nueva 32623,31940 (a 5 pasos, estoy en 32624,31936)",
-    "16:56:10  Explorando hacia 32623, 31940 · faltan 5 casillas · teclas",
-    "16:56:11  Explorando hacia 32623, 31940 · faltan 5 casillas · clic",
-    "16:56:12  Casilla bloqueada 32623,31936: se busca otro camino.",
-    "16:56:12  Autorreparación: se olvidó lo aprendido ({\"nodes\":1,\"wall\":1,\"rare\":0,\"empty\":0,\"blocked\":3}) y se reintenta.",
-    "16:56:13  Meta nueva 32628,31936 (a 4 pasos, estoy en 32624,31936)",
-    "16:56:13  Explorando hacia 32628, 31936 · faltan 4 casillas · teclas"
+    "16:56:13  Explorando hacia 32628, 31936 · faltan 4 casillas · teclas",
+    "16:56:13  Explorando hacia 32628, 31936 · faltan 4 casillas · clic",
+    "16:56:14  Casilla bloqueada 32625,31936: se busca otro camino.",
+    "16:56:14  Meta nueva 32624,31940 (a 4 pasos, estoy en 32624,31936)",
+    "16:56:14  Explorando hacia 32624, 31940 · faltan 4 casillas · teclas",
+    "16:56:15  Explorando hacia 32624, 31940 · faltan 4 casillas · clic",
+    "16:56:16  Casilla bloqueada 32624,31937: se busca otro camino.",
+    "16:56:16  Meta nueva 32623,31940 (a 5 pasos, estoy en 32624,31936)",
+    "16:56:16  Explorando hacia 32623, 31940 · faltan 5 casillas · teclas",
+    "16:56:17  Explorando hacia 32623, 31940 · faltan 5 casillas · clic",
+    "16:56:18  Detenido.",
+    "16:59:03  Explorando el piso 11. No subirá ni bajará escaleras.",
+    "16:59:04  Meta nueva 32626,31940 (a 6 pasos, estoy en 32630,31938)",
+    "16:59:04  Explorando hacia 32626, 31940 · faltan 6 casillas · teclas",
+    "16:59:04  Explorando hacia 32626, 31940 · faltan 6 casillas · clic",
+    "16:59:05  Casilla bloqueada 32629,31938: se busca otro camino.",
+    "16:59:05  Autorreparación: se olvidó lo aprendido ({\"nodes\":1,\"wall\":3,\"rare\":0,\"empty\":0,\"blocked\":1}) y se reintenta.",
+    "16:59:06  Explorando hacia 32626, 31940 · faltan 6 casillas · teclas",
+    "16:59:07  Explorando hacia 32626, 31940 · faltan 6 casillas · clic",
+    "16:59:08  Casilla bloqueada 32629,31938: se busca otro camino.",
+    "16:59:08  Esperando datos del mapa… (1/10)",
+    "16:59:09  Explorando hacia 32626, 31940 · faltan 6 casillas · teclas",
+    "16:59:10  Explorando hacia 32626, 31940 · faltan 6 casillas · clic",
+    "16:59:11  Casilla bloqueada 32629,31938: se busca otro camino.",
+    "16:59:11  Esperando datos del mapa… (2/10)"
    ]
   },
   "mapa": {
@@ -157,32 +163,34 @@
   "alrededor": {
    "aqui": {
     "ids": [
-     351
+     353
     ],
     "criaturas": 0,
     "pasa": true
    },
    "arriba": {
     "ids": [
-     355,
-     4460
+     351,
+     4463
     ],
     "criaturas": 0,
     "pasa": false
    },
    "derecha": {
     "ids": [
-     351
+     354,
+     4457
     ],
     "criaturas": 0,
-    "pasa": true
+    "pasa": false
    },
    "abajo": {
     "ids": [
-     351
+     351,
+     4459
     ],
     "criaturas": 0,
-    "pasa": true
+    "pasa": false
    },
    "izquierda": {
     "ids": [
@@ -193,7 +201,27 @@
    }
   },
   "registro": [
-   "16:47:56 OMLO NUEVO 1.3 iniciado"
+   "16:47:56 OMLO NUEVO 1.3 iniciado",
+   "16:56:49 activé: Auto Drop activo",
+   "16:56:50 drop: agregado objeto 3505",
+   "16:56:51 drop: agregado objeto 3276",
+   "16:56:52 drop: agregado objeto 3378",
+   "16:56:53 desactivé: Auto Drop activo",
+   "16:56:53 drop: falló 3505 (no bajó la cantidad) [método 1]",
+   "16:56:54 activé: Auto Drop activo",
+   "16:56:56 drop: falló 3276 (no bajó la cantidad) [método 2]",
+   "16:56:58 drop: falló 3505 (no bajó la cantidad) [método 3]",
+   "16:57:00 drop: falló 3276 (no bajó la cantidad) [método 1]",
+   "16:57:02 drop: falló 3505 (no bajó la cantidad) [método 2]",
+   "16:57:05 drop: falló 3276 (no bajó la cantidad) [método 3]",
+   "16:57:05 drop: 6 fallos seguidos, pausa de 60 s",
+   "16:58:07 drop: falló 3505 (no bajó la cantidad) [método 1]",
+   "16:58:09 drop: falló 3276 (no bajó la cantidad) [método 2]",
+   "16:58:12 drop: falló 3505 (no bajó la cantidad) [método 3]",
+   "16:58:14 drop: falló 3276 (no bajó la cantidad) [método 1]",
+   "16:58:17 drop: falló 3505 (no bajó la cantidad) [método 2]",
+   "16:58:19 drop: falló 3276 (no bajó la cantidad) [método 3]",
+   "16:58:19 drop: 6 fallos seguidos, pausa de 60 s"
   ],
   "fallosJS": []
  }
