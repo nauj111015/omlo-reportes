@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.70.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.71.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.70.0
+// @version      5.71.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3570,7 +3570,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.70.0</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.71.0</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -14167,7 +14167,7 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   const cfg = { enabled: false, keep: 3, closeKey: '', farKey: '', fleeAt: 35, maxSteps: 4, v: 0 };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
   cfg.enabled = false; // siempre arranca apagado
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ keep: cfg.keep, closeKey: cfg.closeKey, farKey: cfg.farKey, fleeAt: cfg.fleeAt, maxSteps: cfg.maxSteps, v: 2 })); } catch (_) {} };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ keep: cfg.keep, closeKey: cfg.closeKey, farKey: cfg.farKey, fleeAt: cfg.fleeAt, maxSteps: cfg.maxSteps, approach: cfg.approach !== false, v: 2 })); } catch (_) {} };
   if (cfg.v !== 2) { cfg.maxSteps = 4; cfg.v = 2; }   // versión nueva: más pasos por pelea (antes 2)
   const st = { retreats: 0, note: 'apagado', last: 0, prevChase: null, minD: null, n: 0, spells: 0, spellAt: 0, trail: [], hp: null, fleeing: false, run: 0, anchor: null, clearAt: 0 };
   const tk = (x, y, z) => x + ',' + y + ',' + z;
@@ -14228,6 +14228,32 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     let ka = { keep: 0, steps: 0 }; try { ka = window.__omloDanger?.kite?.() || ka; } catch (_) {}
     st.kiteAdj = ka;
     const keepEff = cfg.keep + dl + ka.keep;   // monstruos que aprendí que pegan fuerte: más distancia
+    // 9.10: ACERCARSE. Si el monstruo está más lejos que la distancia elegida (y a la vista), se camina hacia él
+    // hasta quedar justo a esa distancia; ahí dispara y, si se acerca más, retrocede como antes.
+    if (cfg.approach !== false && !st.fleeing && d0 > keepEff && d0 <= 8) {
+      let looting = false; try { looting = (c.corpses?.() || 0) > 0 && !!c.config?.loot; } catch (_) {}
+      if (looting) { st.note = 'looteando: no me acerco (monstruo a ' + d0 + ')'; return; }
+      if (now - (st.apAt || 0) < 650 || input.busy?.()) { st.note = 'acercándome · monstruo a ' + d0; return; }
+      const tgt = mons.reduce((a, m) => cheb(m, p) < cheb(a, p) ? m : a);
+      let bestA = null;
+      for (const [dx, dy, key] of DIRS) {
+        const tt = { x: p.x + dx, y: p.y + dy, z: p.z };
+        if (mons.some(m => m.x === tt.x && m.y === tt.y)) continue;
+        let ok = false; try { ok = ex.walkableAt(tt.x, tt.y, tt.z); } catch (_) {}
+        if (!ok) continue;
+        const d = cheb(tgt, tt), dm = Math.min(...mons.map(m => cheb(m, tt)));
+        if (d >= d0 || dm < keepEff) continue;          // tiene que acercarme, sin pasar de la distancia elegida
+        const sc = -d * 10 - (Math.abs(tt.x - tgt.x) + Math.abs(tt.y - tgt.y));
+        if (!bestA || sc > bestA.sc) bestA = { key, sc, d, tt };
+      }
+      if (bestA) {
+        st.apAt = now; st.run = 0; st.anchor = null; st.approaches = (st.approaches || 0) + 1;
+        let clicked = false; try { if (ex.status?.().moveMode === 'click') clicked = !!ex.clickTile?.(p, bestA.tt); } catch (_) {}
+        if (!clicked) ex.pressDirection(bestA.key);
+        st.note = 'me acerco · monstruo a ' + d0 + ' → ' + bestA.d + ' (distancia ' + keepEff + ')';
+        return;
+      }
+    }
     const must = st.fleeing ? d0 < 6 : (d0 < keepEff && !receding);
     if (!must) { st.note = st.fleeing ? 'huyendo: ya lejos' : 'a distancia ' + d0 + ': dispara'; return; }
     if (now - st.last < 900) return;           // un paso a la vez, con pausa para que no se enrede con el ataque
@@ -14306,10 +14332,12 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
         '<label>Hechizo lejos<input id="omlo-pal-fk" maxlength="3" placeholder="F6" style="width:100%;text-align:center"></label>' +
         '<label>Huir si vida &lt; %<input id="omlo-pal-fl" type="number" min="0" max="90" style="width:100%;text-align:center"></label></div>' +
         '<label style="display:flex;align-items:center;gap:8px;margin-top:6px">Retroceder como máximo <input id="omlo-pal-ms" type="number" min="0" max="6" style="width:52px;text-align:center"> pasos por pelea</label>' +
+        '<label style="display:flex;align-items:center;gap:8px;margin-top:6px"><input id="omlo-pal-ap" type="checkbox"> Acercarse al monstruo hasta esa distancia (no esperarlo quieto)</label>' +
         '<div style="margin-top:6px;opacity:.8">Combina con «Atacar monstruos» y las lanzas/hechizos de la pestaña Explorar. Con esto activo el personaje no persigue (queda quieto) y retrocede si un monstruo se le acerca.</div>' +
         '<div id="omlo-pal-st" style="margin-top:6px;opacity:.9"></div>';
       grid.prepend(c);
       c.querySelector('#omlo-pal-sw').onclick = () => setEnabled(!cfg.enabled);
+      c.querySelector('#omlo-pal-ap').onchange = e => { cfg.approach = !!e.target.checked; save(); };
       c.querySelector('#omlo-pal-ck').onchange = e => { cfg.closeKey = e.target.value.trim().toUpperCase(); save(); };
       c.querySelector('#omlo-pal-fk').onchange = e => { cfg.farKey = e.target.value.trim().toUpperCase(); save(); };
       c.querySelector('#omlo-pal-fl').onchange = e => { cfg.fleeAt = Math.max(0, Math.min(90, Number(e.target.value) || 0)); save(); };
@@ -14321,10 +14349,11 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     paint(sw, cfg.enabled);
     const k = c.querySelector('#omlo-pal-keep'); if (document.activeElement !== k) k.value = cfg.keep;
     { const ms = c.querySelector('#omlo-pal-ms'); if (ms && document.activeElement !== ms) ms.value = cfg.maxSteps; }
+    { const ap = c.querySelector('#omlo-pal-ap'); if (ap) ap.checked = cfg.approach !== false; }
     for (const [id, v] of [['#omlo-pal-ck', cfg.closeKey], ['#omlo-pal-fk', cfg.farKey], ['#omlo-pal-fl', cfg.fleeAt]]) { const el = c.querySelector(id); if (el && document.activeElement !== el) el.value = v; }
     c.querySelector('#omlo-pal-st').textContent = `${st.note} · persecución: ${st.chaseNow ?? '?'} · monstruos: ${st.n} · vida: ${st.hp ?? '--'}% · retrocesos: ${st.retreats} · hechizos: ${st.spells}`;
   }
-  window.__omloPaladin = { cfg, setEnabled, status: () => ({ activo: cfg.enabled, distanciaMin: cfg.keep, nota: st.note, monstruos: st.n, masCercano: st.minD, retrocesos: st.retreats, persecucion: st.chaseNow ?? null, hechizos: st.spells, vida: st.hp, huyendo: st.fleeing, hechizoCerca: cfg.closeKey, hechizoLejos: cfg.farKey, huirBajo: cfg.fleeAt }) };
+  window.__omloPaladin = { cfg, setEnabled, status: () => ({ activo: cfg.enabled, distanciaMin: cfg.keep, nota: st.note, monstruos: st.n, masCercano: st.minD, retrocesos: st.retreats, acercamientos: st.approaches || 0, acercarse: cfg.approach !== false, persecucion: st.chaseNow ?? null, hechizos: st.spells, vida: st.hp, huyendo: st.fleeing, hechizoCerca: cfg.closeKey, hechizoLejos: cfg.farKey, huirBajo: cfg.fleeAt }) };
 })();
 
 
@@ -14336,9 +14365,9 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
   const cfg = { enabled: false, at: 5, key: '', lastId: 0 };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) {}
   cfg.enabled = false;
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ at: cfg.at, key: cfg.key, lastId: cfg.lastId })); } catch (_) {} };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ at: cfg.at, key: cfg.key, lastId: cfg.lastId, stack: cfg.stack !== false })); } catch (_) {} };
   const ARROW_IDS = new Set([3446, 3447, 3448, 3449, 3450, 3445, 3451]);
-  const st = { note: 'apagado', next: 0, fails: 0, keyFails: 0, equips: 0, busyUntil: 0, last: null, count: null, bag: null };
+  const st = { note: 'apagado', next: 0, fails: 0, keyFails: 0, equips: 0, busyUntil: 0, last: null, count: null, bag: null, stacked: 0, stackFails: 0, stackNext: 0 };
   const I = () => window.__omloInput;
   const isAmmo = r => { if (!r) return false; const id = Number(r.itemId); if (ARROW_IDS.has(id)) return true; let n = ''; try { n = String(I()?.nameOf?.(r) || r.name || ''); } catch (_) {} return /\b(arrows?|bolts?|flechas?|virotes?)\b/i.test(n); };
   function scan() {
@@ -14357,13 +14386,52 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     let stacks = wantId ? all.filter(x => x.id === wantId) : all.filter(x => x.id === cfg.lastId);
     if (!stacks.length && !wantId) stacks = all;
     stacks.sort((a, b) => b.count - a.count);
-    return { slot, occupied, ammoNow, count, stacks };
+    // 9.10: todo lo apilable de las mochilas (bolts, flechas, munición, monedas, etc.) para juntar pilas
+    const defs = window.__omloMapTranslator?.definitions;
+    const stackable = (id, n) => { try { const d = defs?.get?.(id); if (d && typeof d.isStackable === 'boolean') return d.isStackable; } catch (_) {} return n > 1; };
+    const allStack = [];
+    for (const c of input.containers().filter(input.isBag)) for (const sl of (c.slots || [])) {
+      if (!sl.occupied) continue;
+      const id = Number(sl.itemId), n = Number(sl.count) || 1;
+      if (id && (isAmmo(sl) || stackable(id, n))) allStack.push({ windowId: c.windowId, slot: sl.slot, count: n, id });
+    }
+    return { slot, occupied, ammoNow, count, stacks, all, allStack, wantId };
+  }
+  // 9.10: juntar pilas de flechas (al hacer flechas con «exevo con» salen de a 10 y llenan la mochila).
+  // Junta pilas del mismo tipo con menos de 100: primero en el espacio de munición (si es del mismo tipo), si no en la pila más grande.
+  async function stackTick(sc, input) {
+    if (cfg.stack === false) return false;
+    const now = Date.now();
+    if (now < (st.stackNext || 0) || now < st.busyUntil || input.busy?.()) return false;
+    const byId = new Map();
+    for (const x of (sc.allStack || sc.all)) if (x.count < 100) { const a = byId.get(x.id) || []; a.push(x); byId.set(x.id, a); }
+    for (const [id, list] of byId) {
+      const intoAmmo = sc.ammoNow && sc.wantId === id && sc.count < 100;
+      if (list.length < (intoAmmo ? 1 : 2)) continue;
+      list.sort((a, b) => a.count - b.count);
+      const src0 = list[0];
+      const dst = intoAmmo ? input.equipEl(sc.slot) : (() => { const big = list[list.length - 1]; return big === src0 ? null : input.slotEl(big.windowId, big.slot); })();
+      const src = input.slotEl(src0.windowId, src0.slot);
+      if (!src || !dst) continue;
+      const before = (sc.allStack || sc.all).filter(x => x.id === id).length, ammoBefore = sc.count;
+      st.stackNext = now + 2500; st.busyUntil = now + 1200;
+      st.note = 'juntando pilas del ítem ' + id + ' (' + list.length + ' de menos de 100)…';
+      try { await input.run(() => input.drag(src, dst, { ctrl: true })); } catch (_) {}
+      setTimeout(() => { try { const a = scan(); const after = a ? (a.allStack || a.all).filter(x => x.id === id).length : before; if (after < before || (a && a.count > ammoBefore)) { st.stacked = (st.stacked || 0) + 1; st.stackFails = 0; } else if (++st.stackFails >= 3) st.stackNext = Date.now() + 60000; } catch (_) {} }, 1100);
+      return true;
+    }
+    return false;
   }
   async function tick() {
-    if (!cfg.enabled) { st.note = 'apagado'; return; }
     const input = I(); if (!input) { st.note = 'faltan módulos'; return; }
     if (window.__omloPresenceActive || window.__omloPanicModeActive || window.__omloPanicActive) { st.note = 'en pausa'; return; }
+    if (!cfg.enabled) {
+      // aunque «Flechas automáticas» esté apagado, se juntan las pilas (si «Juntar flechas» está activo)
+      const sc0 = scan(); if (sc0 && await stackTick(sc0, input)) return;
+      st.note = 'apagado'; return;
+    }
     const sc = scan(); if (!sc) return;
+    if (sc.count > cfg.at && await stackTick(sc, input)) return;
     st.count = sc.count; st.bag = sc.stacks.reduce((n, x) => n + x.count, 0);
     if (sc.occupied && !sc.ammoNow) { st.note = 'el espacio de flechas tiene otro objeto'; return; }
     if (sc.count > cfg.at) { st.note = 'flechas: ' + sc.count + ' · mochila ' + st.bag; st.fails = 0; st.keyFails = 0; return; }
@@ -14397,8 +14465,10 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><label>Reponer con ≤ flechas<input id="omlo-arr-at" type="number" min="0" max="50" style="width:100%;text-align:center"></label>' +
         '<label>Tecla F (opcional)<input id="omlo-arr-key" maxlength="3" placeholder="vacío = arrastrar" style="width:100%;text-align:center"></label></div>' +
         '<div style="margin-top:4px;opacity:.8">Cuando las flechas del espacio de munición bajan al número elegido, equipa otra pila desde la mochila abierta. Con tecla, usa la F que configuraste en el juego para equipar flechas; si no repone, arrastra.</div>' +
+        '<label style="display:flex;align-items:center;gap:8px;margin-top:6px"><input id="omlo-arr-stack" type="checkbox"> Juntar pilas en la mochila: flechas, bolts y todo lo apilable (hasta 100)</label>' +
         '<div id="omlo-arr-st" style="margin-top:4px;opacity:.9"></div>';
       card.appendChild(box);
+      box.querySelector('#omlo-arr-stack').onchange = e => { cfg.stack = !!e.target.checked; save(); };
       box.querySelector('#omlo-arr-sw').onclick = () => { cfg.enabled = !cfg.enabled; st.fails = 0; st.keyFails = 0; save(); };
       box.querySelector('#omlo-arr-at').onchange = e => { cfg.at = Math.max(0, Math.min(50, Number(e.target.value) || 0)); save(); };
       box.querySelector('#omlo-arr-key').onchange = e => { cfg.key = e.target.value.trim().toUpperCase(); st.keyFails = 0; save(); };
@@ -14408,9 +14478,10 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
     const col = cfg.enabled ? '#1f9d3a' : '#b32525';
     for (const [k, v] of [['background', col], ['background-color', col], ['background-image', 'none'], ['color', '#fff'], ['border', '2px solid ' + (cfg.enabled ? '#6fe08a' : '#ff7a7a')]]) sw.style.setProperty(k, v, 'important');
     for (const [id, v] of [['#omlo-arr-at', cfg.at], ['#omlo-arr-key', cfg.key]]) { const el = box.querySelector(id); if (el && document.activeElement !== el) el.value = v; }
-    box.querySelector('#omlo-arr-st').textContent = st.note + (st.equips ? ' · repuestas: ' + st.equips : '');
+    { const cb = box.querySelector('#omlo-arr-stack'); if (cb) cb.checked = cfg.stack !== false; }
+    box.querySelector('#omlo-arr-st').textContent = st.note + (st.equips ? ' · repuestas: ' + st.equips : '') + (st.stacked ? ' · pilas juntadas: ' + st.stacked : '');
   }
-  window.__omloArrows = { cfg, status: () => ({ activo: cfg.enabled, nota: st.note, flechas: st.count, mochila: st.bag, repuestas: st.equips, fallos: st.fails, fallosTecla: st.keyFails, via: st.last }) };
+  window.__omloArrows = { cfg, status: () => ({ activo: cfg.enabled, nota: st.note, flechas: st.count, mochila: st.bag, repuestas: st.equips, fallos: st.fails, fallosTecla: st.keyFails, via: st.last, juntar: cfg.stack !== false, pilasJuntadas: st.stacked }) };
 })();
 
 // ============================================================================
