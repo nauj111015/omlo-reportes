@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.67.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.68.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.67.0
+// @version      5.68.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -117,7 +117,7 @@
   function buildResumen(){try{
       const m=window.__omloMapTranslator?.status?.()||{},f=window.__omloFoodSelectorStatus?.()||{},c=window.__omloStudio28?.status?.()||{},k=window.__omloCombat?.status?.()||{};
       return {version:window.__omloBuildVersion??null,ext:m.extLevel,resync:m.resync,mapLoads:m.mapLoads,tiles:m.tileCount,posicion:window.__omloMapTranslator?.getPosition?.()??null,
-        erroresMapa:{parseErrors:m.parseErrors,rechazados:m.rejectedPackets,porOpcode:m.rejectedOpcodeCounts,muestrasRechazo:m.rejectSamples,paquetesCompletos:m.fullSamples,paquetesConError:m.errorSamples,ultimosAgregados:m.addLog,tramasLanza:m.frameTrace,ultimoError:m.lastError,ultimos:(m.errorLog||[]).slice(-8)},
+        erroresMapa:{parseErrors:m.parseErrors,rechazados:m.rejectedPackets,porOpcode:m.rejectedOpcodeCounts,muestrasRechazo:m.rejectSamples,paquetesCompletos:m.fullSamples,paquetesConError:m.errorSamples,autoaprendizaje:m.autoLearn,ultimosAgregados:m.addLog,tramasLanza:m.frameTrace,ultimoError:m.lastError,ultimos:(m.errorLog||[]).slice(-8)},
         comida:{segundos:f.timerSeconds,intentos:f.attempts,confirmados:f.eatenConfirmed,accion:f.lastAction,error:f.lastError,gesto:window.__omloLastFoodUseGesture??null,entrenar:window.__omloPaladinTrain?.status?.()??null,pantalla:window.__omloWake?.status?.()??null,presencia:window.__omloPresence?.status?.()??null,paladin:window.__omloPaladin?.status?.()??null,autoDrop:window.__omloAutoDrop?.status?.()??null,autoEatTecla:window.__omloAutoEat?.status?.()??null},
         explorador:{activo:c.running,pasos:c.steps,espera:c.holdReason,atasco:c.stuck,evitarRaras:c.avoidRare,plan:c.planStats,peligros:c.hazards,visitadas:c.visited,destino:c.target,tiposInseguros:c.unsafeTypes,casillasPeligro:c.hazards,log:String(c.log||'').split('\n').slice(-60)},
         paneles:(()=>{try{return window.__omloLayoutDiag?.();}catch(e){return String(e);}})(),
@@ -355,7 +355,7 @@
     lastGoodPosition: state.lastGoodPosition ? {...state.lastGoodPosition} : null,
     floor: state.floor, tileCount: tiles.size, creatureCount: creatures.size,
     stackLearned: state.stackLearned||0, definitions: definitions.size, lastMapAt: state.lastMapAt, lastPacketAt: state.lastPacketAt,
-    rejectSamples: state.rejectSamples||{}, fullSamples: state.fullSamples||[], errorSamples: state.errorSamples||[], extLevel: state.extLevel, lastLootResponse: state.lastLootResponse ? { ...state.lastLootResponse } : null,
+    rejectSamples: state.rejectSamples||{}, fullSamples: state.fullSamples||[], errorSamples: state.errorSamples||[], autoLearn: { log: state.autoLearnLog||[], usados: state.autoFixUsed||0, adaptaciones: state.autoAdapted||0, recuperados: state.autoRecovered||0, tabla: opFix[state.extLevel]||{} }, extLevel: state.extLevel, lastLootResponse: state.lastLootResponse ? { ...state.lastLootResponse } : null,
     mapReady: isValidWorldPosition(state.position) && tiles.size > 0,
   });
 
@@ -497,7 +497,82 @@
     for (const L of lens) { if (r.remaining >= L && (r.remaining === L || KNOWN_OPS.has(r.b[r.p + L]))) { r.skip(L); return true; } }
     return false;
   }
+  // ===== 9.7: AUTOADAPTACIÓN AL PROTOCOLO =====
+  // Si Primibia cambia el largo de un paquete, el bot prueba largos alternativos para los últimos paquetes de la trama
+  // y acepta uno solo si TODO el resto de la trama se lee sin errores (lectura de prueba que no toca el mapa real).
+  // Lo aprendido se guarda por versión de protocolo (omlo.opFix.v1) y se usa desde la 2.ª confirmación.
+  const STRUCT_OPS = new Set([100,101,102,103,104,190,191]);
+  const TEXT_OPS = new Set([110,122,123,132,170,172,180,181,210,211,212]);   // llevan textos o listas: su largo no es fijo   // mapa completo, franjas y pisos: estructurales, no se «adivinan»
+  const opFix = (() => { try { return JSON.parse(localStorage.getItem('omlo.opFix.v1') || '{}') || {}; } catch (_) { return {}; } })();
+  function fixFor(op) { const e = opFix[state.extLevel]; const f = e && e[op]; return f && f.n >= 2 ? f.L : null; }
+  function noteFix(op, L) {
+    const e = opFix[state.extLevel] || (opFix[state.extLevel] = {});
+    const f = e[op];
+    if (f && f.L === L) f.n++; else e[op] = { L, n: 1, at: Date.now() };
+    e[op].last = Date.now();
+    try { localStorage.setItem('omlo.opFix.v1', JSON.stringify(opFix)); } catch (_) {}
+    const log = state.autoLearnLog || (state.autoLearnLog = []);
+    log.push({ h: new Date().toTimeString().slice(0, 8), ext: state.extLevel, op, largo: L, confirmado: e[op].n >= 2 });
+    if (log.length > 12) log.shift();
+    if (e[op].n === 2) { try { protoNotice(`Primibia cambió el protocolo (v${state.extLevel}): aprendí que el paquete ${op} mide ${L} bytes.`); } catch (_) {} }
+  }
+  // aviso discreto en pantalla (8 s) cuando el bot aprende algo nuevo del protocolo
+  function protoNotice(msg) {
+    const d = document.createElement('div');
+    d.textContent = '🔧 ' + msg;
+    d.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483647;background:#1d3b2a;color:#d8ffe6;border:1px solid #3c8a5c;border-radius:8px;padding:8px 12px;font:13px sans-serif;max-width:90vw;box-shadow:0 2px 10px #0008;pointer-events:none';
+    (document.body || document.documentElement).appendChild(d);
+    setTimeout(() => { try { d.remove(); } catch (_) {} }, 8000);
+  }
+  function trialParse(bytes, from) {
+    if (state.__trial) return false;
+    const snap = { ...state }, nest = {};
+    for (const k of ['opcodeCounts', 'rejectedOpcodeCounts', 'rejectSamples', 'resyncOps']) { try { nest[k] = JSON.stringify(state[k] || {}); } catch (_) {} }
+    const T = [tiles, creatures];
+    for (const m of T) { m.set = function () { return this; }; m.delete = () => false; m.clear = () => {}; }
+    state.__trial = true; state.__trialFail = false;
+    let ok = false;
+    try { ingest(bytes.subarray(from)); ok = !state.__trialFail; } catch (_) { ok = false; }
+    finally {
+      for (const m of T) { delete m.set; delete m.delete; delete m.clear; }
+      for (const k of Object.keys(state)) if (!(k in snap)) delete state[k];
+      Object.assign(state, snap);
+      for (const k in nest) { try { state[k] = JSON.parse(nest[k]); } catch (_) {} }
+    }
+    return ok;
+  }
+  // ops: [[op, offset], …] de esta trama. failAt: donde se rompió. Devuelve el offset desde donde seguir, o -1.
+  function autoAdapt(bytes, ops, failAt) {
+    if (state.__trial || (state.__adaptDepth || 0) > 1 || bytes.length > 12000) return -1;
+    let budget = 90;
+    const last = ops[ops.length - 1];
+    // 1.º: corregir el largo de un paquete CONOCIDO reciente (el error suele venir de uno anterior que quedó corto o largo);
+    // 2.º: solo si no, suponer que el paquete donde se rompió es nuevo y aprender su largo.
+    const prev = ops.slice(0, -1);
+    const cands = [];
+    for (let i = prev.length - 1; i >= Math.max(0, prev.length - 3); i--) {
+      const [op, off] = prev[i];
+      if (!KNOWN_OPS.has(op) || STRUCT_OPS.has(op) || TEXT_OPS.has(op)) continue;
+      const nextOff = i + 1 < ops.length ? ops[i + 1][1] : failAt;
+      cands.push([op, off, Math.max(0, nextOff - off - 1), false]);   // largo con que se leyó
+    }
+    if (last && !STRUCT_OPS.has(last[0])) cands.push([last[0], last[1], Math.max(0, failAt - last[1] - 1), true]);
+    for (const [op, off, cur, isLast] of cands) {
+      if (off >= bytes.length) continue;
+      const span = isLast ? 40 : 8;   // a un paquete conocido solo se le prueba un cambio pequeño de largo
+      const tryL = []; for (let d = 0; d <= span; d++) { if (cur + d <= 64 || !isLast) tryL.push(cur + d); if (d && cur - d >= 0) tryL.push(cur - d); }
+      for (const L of tryL) {
+        const e = off + 1 + L; if (e > bytes.length) continue;
+        if (!isLast && L === cur) continue;               // ese largo es justo el que falló
+        if (--budget < 0) return -1;
+        const ok = e === bytes.length ? L <= 24 : trialParse(bytes, e);
+        if (ok) { noteFix(op, L); state.autoAdapted = (state.autoAdapted || 0) + 1; return e; }
+      }
+    }
+    return -1;
+  }
   function learnOpLen(r, op) {
+    if (state.__trial) { const L0 = fixFor(op); if (L0 != null && r.remaining >= L0) { r.skip(L0); return true; } return false; }
     const key = state.extLevel + ':' + op;
     const learned = state.opLenLearned || (state.opLenLearned = (() => { try { return JSON.parse(localStorage.getItem('omlo.opLen.v1') || '{}') || {}; } catch (_) { return {}; } })());
     const L = learned[key];
@@ -518,6 +593,7 @@
   // Autorreparacion: ante un paquete desconocido busca el siguiente mapa completo (op 100) valido
   // (se valida decodificandolo entero) y continua desde ahi; si no hay, descarta el resto de la trama.
   function resyncToMap(r,bytes,op){
+    if(state.__trial){ state.__trialFail=true; r.p=bytes.length; return false; }
     let found=-1;
     for(let j=r.p;j<bytes.length-6;j++){
       if(bytes[j]!==100) continue;
@@ -763,11 +839,13 @@
     else return false;
     if(!bytes.length) return false;
     state.packetCount++; state.lastPacketAt=Date.now();
-    const r=new Reader(bytes); let touched=false, firstOpcode=null, currentOpcode=null; const trail=[], allOps=[]; const traceFrame=(rej)=>{try{if(allOps.indexOf(133)<0)return;const T=state.frameTrace||(state.frameTrace=[]);T.push({h:new Date().toTimeString().slice(0,8),n:bytes.length,rej:rej||0,ops:allOps.join(','),hex:Array.from(bytes.slice(0,70),v=>v.toString(16).padStart(2,'0')).join('')});if(T.length>8)T.shift();}catch(_){}};
+    const r=new Reader(bytes); let touched=false, firstOpcode=null, currentOpcode=null; const trail=[], allOps=[], opPos=[]; const traceFrame=(rej)=>{try{if(allOps.indexOf(133)<0)return;const T=state.frameTrace||(state.frameTrace=[]);T.push({h:new Date().toTimeString().slice(0,8),n:bytes.length,rej:rej||0,ops:allOps.join(','),hex:Array.from(bytes.slice(0,70),v=>v.toString(16).padStart(2,'0')).join('')});if(T.length>8)T.shift();}catch(_){}};
     try {
       while(r.remaining>0) {
         const opAt=r.p; const op=r.u8(); currentOpcode=op; if(firstOpcode===null) firstOpcode=op; state.lastOpcode=op; (allOps.length<40&&allOps.push(op)); (trail.length>=10&&trail.shift(),trail.push(op+'@'+opAt));
-        state.opcodeCounts[op] = (state.opcodeCounts[op] || 0) + 1;
+        (opPos.length>=12&&opPos.shift(),opPos.push([op,opAt]));
+        { const fx=STRUCT_OPS.has(op)?null:fixFor(op); if(fx!=null&&r.remaining>=fx&&(r.remaining===fx||KNOWN_OPS.has(r.b[r.p+fx])||fixFor(r.b[r.p+fx])!=null)){ r.skip(fx); state.autoFixUsed=(state.autoFixUsed||0)+1; continue; } }
+        if(!state.__trial) state.opcodeCounts[op] = (state.opcodeCounts[op] || 0) + 1;
         switch(op) {
           // Player/session bootstrap and Primibia native settings packets.
           // A WebSocket frame may concatenate several server messages; consume each
@@ -944,6 +1022,8 @@
           case 191: if(!handleBottomFloor(r)) return touched; touched=true; break;
           default:
             if(learnOpLen(r,op)) break;
+            if(state.__trial){ state.__trialFail=true; return touched; }
+            { const e=autoAdapt(bytes,opPos,r.p-1); if(e>=0){ r.p=e; break; } }
             if(state.extLevel>=40 && r.p>0 && resyncToMap(r,bytes,op)) { state.resyncUnknown=(state.resyncUnknown||0)+1; break; }
             // Packet frames may also carry chat/container/UI data. Stop at the first
             // opcode not needed by the world translator; never guess a packet length.
@@ -970,6 +1050,9 @@
       state.tileCount=tiles.size; state.creatureCount=creatures.size;
       return touched;
     } catch(error) {
+      if(state.__trial){ state.__trialFail=true; return touched; }
+      { const e=autoAdapt(bytes,opPos,r.p);
+        if(e>=0){ state.__adaptDepth=(state.__adaptDepth||0)+1; try{ const t2=ingest(bytes.subarray(e)); state.autoRecovered=(state.autoRecovered||0)+1; return touched||t2; } finally { state.__adaptDepth--; } } }
       state.parseErrors++;
       state.lastError=String(error?.message||error);
       state.lastErrorOpcode=currentOpcode ?? firstOpcode;
@@ -3477,7 +3560,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.67.0</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.68.0</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
