@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.69.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.70.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.69.0
+// @version      5.70.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3570,7 +3570,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.69.0</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.70.0</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -8892,7 +8892,7 @@ window.__omloNativeFollowDiagnostics = () => ({
       if (ad) { ad.dataset.omloHide = ''; ad.style.removeProperty('display'); if (hunt.lastElementChild !== ad) hunt.appendChild(ad); } }
     // Utilidades: solo Entrenar magias, Rune Maker y Entrenar paladín (en ese orden)
     const byTitle = re => { for (const g of [train, other, hunt]) for (const el of Array.from(g.children)) { if (re.test(String(el.querySelector('.mb-label, summary, .mb-title')?.textContent || el.firstElementChild?.textContent || '').trim())) return el; } return null; };
-    const keep = ['omlo-magic-train-section', 'omlo-rune-maker-section', 'omlo-train-card'].map(id => $(id)).concat([byTitle(/^Alarma de vida baja/i) || $('omlo-lowhp-card'), $('omlo-manarest-card') || byTitle(/^Descanso por mana baja/i), $('omlo-antipres-card')]).filter(Boolean);
+    const keep = ['omlo-magic-train-section', 'omlo-rune-maker-section', 'omlo-train-card'].map(id => $(id)).concat([byTitle(/^Alarma de vida baja/i) || $('omlo-lowhp-card'), $('omlo-manarest-card') || byTitle(/^Descanso por mana baja/i)]).filter(Boolean);   // 9.9: la antipresencia vive en «Viaje y extras»
     for (const k of keep) { k.style.removeProperty('display'); if (k.parentElement !== other) other.appendChild(k); }
     for (const el of Array.from(other.children)) {
       if (keep.includes(el)) continue;
