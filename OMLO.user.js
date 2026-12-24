@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OMLO Ordenado 5.74.0 - Primibia (PC)
+// @name         OMLO Ordenado 5.75.0 - Primibia (PC)
 // @namespace    local.primibia.minibia.bridge.friend.116126
-// @version      5.74.0
+// @version      5.75.0
 // @description  OMLO BOT para PC: pestaña 1 Explorar y atacar (explorador sin cambio de piso + ataque por tecla F), pestaña 2 Curación y comida (Auto Eat con cualquier comida), pestaña 3 Otros. Misma lógica que la versión Android.
 // @match        https://play.primibia.com/*
 // @updateURL    https://raw.githubusercontent.com/nauj111015/omlo-reportes/main/OMLO.user.js
@@ -3570,7 +3570,7 @@
       // Make the shared visible fields accurately describe their new purpose: the Auto Mana Fluid
       // threshold and hotbar slot are configurable from this existing panel section.
       const panelLabelPatches = [
-        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.74.0 prueba</span></div>'],
+        ['<div class="mb-title">Minibia Bot</div>', '<div class="mb-title">OMLO BOT 2.0 <span style="font-size:10px;opacity:.8;vertical-align:middle">PC 5.75.0 prueba</span></div>'],
         ['Xray', 'Rayos X'],
         ['Disable Overlay', 'Ocultar superposición'],
         ['Overlay: on • all floors', 'Superposición: activada · todos los pisos'],
@@ -15578,7 +15578,11 @@ html.om-touch #minibia-bot-panel#minibia-bot-panel #omlo-studio td:nth-child(2) 
       { t: 'auto', id: 'omlo-rune-maker-enabled', l: 'Rune Maker' },
       { t: 'row', l: 'Magia', items: [{ t: 'txt', id: 'omlo-rune-maker-spell', w: 110 }, { t: 'txt', id: 'omlo-rune-maker-mana', l: 'Mana mín.', w: 46 }] },
       { t: 'stat', id: 'omlo-rune-maker-status' },
-      { t: 'auto', id: 'omlo-train-sw', l: 'Entrenar paladín (lanzas)' },
+      { t: 'auto', id: 'omlo-train-sw', l: 'Entrenar paladín (lanzas y piedras)' },
+      { t: 'row', l: 'Munición', items: [{ t: 'chips', id: 'omlo-train-hands', cls: 'hand' }, { t: 'btn', id: 'omlo-train-pick', l: 'Tocar en mochila' }] },
+      { t: 'row', l: 'Tecla ataque', items: [{ t: 'txt', id: 'omlo-train-key', w: 34 }, { t: 'txt', id: 'omlo-train-spkey', l: 'Equipar lanza', w: 34 }] },
+      { t: 'row', l: 'Modo', items: [{ t: 'sel', id: 'omlo-train-mode' }] },
+      { t: 'stat', id: 'omlo-train-st' },
     ]],
     ['Protección y extras', [
       { t: 'grid', items: [
@@ -15617,6 +15621,8 @@ button.b:active{border-style:inset}
 .stat{font-size:11px;color:#333;margin:2px 0 6px;min-height:12px}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
 .chip{background:#b32525;color:#fff;border:1px solid #7a1010;border-radius:10px;padding:2px 8px;font:11px Tahoma,sans-serif;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.hand{background:#e4e1da;color:#000;border:1px solid #777;padding:2px 8px;font:11px Tahoma,sans-serif;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.hand.sel{outline:2px solid #2e8b3e;font-weight:bold}.hand:disabled{opacity:.5}
 .offwarn{background:#b32525;color:#fff;font-weight:bold;text-align:center;padding:5px;cursor:pointer;margin:0 0 6px}
 .st.offst{background:#b32525!important}
 .win.min .body{display:none}
@@ -15627,7 +15633,7 @@ button.b:active{border-style:inset}
   function control(it) {
     if (it.t === 'btn') { const b = mk('button', 'b', it.l || '…'); b.type = 'button'; b.onclick = () => { try { $(it.id)?.click(); } catch (_) {} }; b.dataset.src = it.id; b.dataset.kind = 'btn'; if (it.live) b.dataset.live = '1'; return b; }
     if (it.t === 'stat') { const d = mk('div', 'stat', ''); d.dataset.src = it.id; d.dataset.kind = 'stat'; return d; }
-    if (it.t === 'chips') { const d = mk('div', 'chips', ''); d.dataset.src = it.id; d.dataset.kind = 'chips'; return d; }
+    if (it.t === 'chips') { const d = mk('div', 'chips', ''); d.dataset.src = it.id; d.dataset.kind = 'chips'; if (it.cls) d.dataset.cls = it.cls; return d; }
     const w = mk('label');
     if (it.t === 'auto') {
       const c = mk('input'); c.type = 'checkbox'; c.dataset.src = it.id; c.dataset.kind = 'auto';
@@ -15706,10 +15712,10 @@ button.b:active{border-style:inset}
       if (k === 'btn') { if (el.dataset.live) { let t = (o.textContent || '').trim() || '…'; if (el.dataset.src === 'omlo-ad-pick') t = /Toca los/.test(t) ? 'Toca objetos en la mochila (aquí = terminar)' : 'Elegir objeto'; t = t.slice(0, 48); if (el.textContent !== t) el.textContent = t; if (el.id === 'master') { el.classList.toggle('on', /TODO ON/i.test(t)); el.classList.toggle('off', /TODO OFF/i.test(t)); } } }
       else if (k === 'stat') { const t = (o.textContent || '').trim(); if (el.textContent !== t) el.textContent = t; }
       else if (k === 'chips') {
-        const obs = [...o.querySelectorAll('button')]; const sig = obs.map(b => b.textContent).join('|') + '#' + (o.textContent || '');
+        const obs = [...o.querySelectorAll('button')]; const sig = obs.map(b => b.textContent + (b.disabled ? '0' : '1') + (b.style.outline ? '*' : '')).join('|') + '#' + (o.textContent || '');
         if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.textContent = '';
           if (!obs.length) el.append(mk('span', 'stat', (o.textContent || '').trim() || 'Lista vacía.'));
-          obs.forEach((ob, i) => { const c = mk('button', 'chip'); c.type = 'button'; const im = ob.querySelector('img'); if (im) { const i2 = mk('img'); i2.src = im.src; i2.width = 20; i2.height = 20; c.append(i2); } c.append(document.createTextNode((ob.textContent || '').trim()));
+          obs.forEach((ob, i) => { const c = mk('button', el.dataset.cls || 'chip'); c.disabled = !!ob.disabled; if (ob.style.outline) c.classList.add('sel'); c.type = 'button'; const im = ob.querySelector('img'); if (im) { const i2 = mk('img'); i2.src = im.src; i2.width = 20; i2.height = 20; c.append(i2); } c.append(document.createTextNode((ob.textContent || '').trim()));
             c.onclick = () => { try { $(el.dataset.src).querySelectorAll('button')[i]?.click(); } catch (_) {} }; el.append(c); }); } }
       else if (k === 'auto') { const on = o.tagName === 'INPUT' ? !!o.checked : isOnText(o.textContent || ''); if (el.checked !== on) el.checked = on; }
       else if (k === 'sel') { if (el.options.length !== o.options.length) { el.innerHTML = ''; for (const op of o.options) el.append(new Option(op.text, op.value)); } if (el.value !== o.value) el.value = o.value; }
